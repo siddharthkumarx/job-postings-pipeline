@@ -16,7 +16,7 @@ analytics_engineer,senior,hybrid,22,18,194850.0
 analytics_engineer,senior,onsite,14,11,191500.0
 analytics_engineer,senior,remote,10,9,150000.0
 analytics_engineer,senior,unknown,1,0,
-analytics_engineer,staff_principal,hybrid,12,10,222500.0
+analytics_engineer,staff_principal,hybrid,11,9,220000.0
 analytics_engineer,staff_principal,onsite,5,5,200000.0
 analytics_engineer,staff_principal,remote,2,2,251245.0
 data_analyst,director,hybrid,1,1,179100.0
@@ -55,7 +55,7 @@ data_engineer,manager,hybrid,1,1,199700.0
 data_engineer,manager,onsite,1,1,497500.0
 data_engineer,manager,remote,2,1,209500.0
 data_engineer,mid,hybrid,31,22,175000.0
-data_engineer,mid,onsite,70,40,158750.0
+data_engineer,mid,onsite,69,39,157500.0
 data_engineer,mid,remote,23,16,147500.0
 data_engineer,mid,unknown,7,1,157000.0
 data_engineer,senior,hybrid,44,35,193300.0
@@ -70,7 +70,7 @@ data_engineer,vp_exec,hybrid,2,2,452500.0
 data_engineer,vp_exec,onsite,2,2,298475.0
 data_engineer,vp_exec,unknown,2,0,
 ml_engineer,director,hybrid,2,2,336900.0
-ml_engineer,intern,hybrid,8,6,141960.0
+ml_engineer,intern,hybrid,7,5,145600.0
 ml_engineer,intern,onsite,26,11,99840.0
 ml_engineer,intern,remote,1,0,
 ml_engineer,intern,unknown,3,2,197800.0
@@ -84,11 +84,11 @@ ml_engineer,mid,hybrid,190,133,208500.0
 ml_engineer,mid,onsite,244,155,212500.0
 ml_engineer,mid,remote,72,39,195000.0
 ml_engineer,mid,unknown,18,7,202500.0
-ml_engineer,senior,hybrid,150,110,214130.0
-ml_engineer,senior,onsite,166,117,225000.0
+ml_engineer,senior,hybrid,149,109,214500.0
+ml_engineer,senior,onsite,165,116,225000.0
 ml_engineer,senior,remote,128,84,202500.0
 ml_engineer,senior,unknown,14,8,214500.0
 ml_engineer,staff_principal,hybrid,181,114,270000.0
 ml_engineer,staff_principal,onsite,139,107,260000.0
-ml_engineer,staff_principal,remote,90,70,246488.0
+ml_engineer,staff_principal,remote,90,71,242500.0
 ml_engineer,staff_principal,unknown,28,9,250000.0
