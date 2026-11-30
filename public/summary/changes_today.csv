@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,17,2026-11-28
-closed_total,,79,2026-11-28
-most_new,Samsara,4,
-most_new,Decima International,2,
-most_new,Unframe,2,
-most_closed,GiveWell,8,
-most_closed,Strava,6,
-salary_changed,,1,
-title_changed,,9,
+new_total,,693,2026-11-29
+closed_total,,39,2026-11-29
+most_new,SpaceX,161,
+most_new,Anduril Industries,27,
+most_new,Qualtrics,16,
+most_closed,Brex,4,
+most_closed,Lucid Motors,3,
+salary_changed,,60,
+title_changed,,132,
