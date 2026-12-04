@@ -22,7 +22,7 @@ configs:
 
 # US tech job postings (daily)
 
-Open jobs at 1,500 US tech companies, collected every day from their public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The latest run, on 2026-12-03, counts 64,328 open roles: 64,328 open = 62,669 listed today + 1,096 missing once (closed after a 2nd miss) + 563 on 14 boards not read today.
+Open jobs at 1,500 US tech companies, collected every day from their public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The latest run, on 2026-12-04, counts 64,568 open roles: 64,568 open = 62,641 listed today + 1,364 missing once (closed after a 2nd miss) + 563 on 14 boards not read today.
 
 ## Dataset summary
 

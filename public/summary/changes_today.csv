@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,1093,2026-12-02
-closed_total,,1596,2026-12-02
-most_new,SpaceX,66,
-most_new,Anduril Industries,37,
-most_new,OpenAI,21,
-most_closed,Anduril Industries,76,
-most_closed,Sprinter Health,47,
-salary_changed,,166,
-title_changed,,259,
+new_total,,1214,2026-12-03
+closed_total,,1073,2026-12-03
+most_new,SpaceX,111,
+most_new,Anduril Industries,46,
+most_new,Anthropic,21,
+most_closed,SpaceX,58,
+most_closed,Anduril Industries,37,
+salary_changed,,226,
+title_changed,,243,
