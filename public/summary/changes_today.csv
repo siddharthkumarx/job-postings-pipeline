@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,1214,2026-12-03
-closed_total,,1073,2026-12-03
-most_new,SpaceX,111,
-most_new,Anduril Industries,46,
-most_new,Anthropic,21,
-most_closed,SpaceX,58,
-most_closed,Anduril Industries,37,
-salary_changed,,226,
-title_changed,,243,
+new_total,,730,2026-12-04
+closed_total,,1345,2026-12-04
+most_new,Anduril Industries,35,
+most_new,SpaceX,34,
+most_new,Anthropic,19,
+most_closed,Anduril Industries,79,
+most_closed,Amca,36,
+salary_changed,,124,
+title_changed,,140,
