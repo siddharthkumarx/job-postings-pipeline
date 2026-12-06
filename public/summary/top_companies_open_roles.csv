@@ -1,101 +1,101 @@
 company_name,provider,open_postings,open_us_postings
-SpaceX,greenhouse,3401,3367
-Anduril Industries,greenhouse,2637,2499
-OpenAI,ashby,894,681
-Databricks,greenhouse,862,439
-Stripe,greenhouse,765,352
-Accenture Federal Services,greenhouse,705,702
-Anthropic,greenhouse,673,500
-Rocket Lab Corporation,greenhouse,555,469
-Lucid Motors,greenhouse,527,389
-Axon,greenhouse,485,396
-Esri,greenhouse,458,433
-Everpure,greenhouse,444,227
-Alpaca Health,ashby,438,434
-Relativity Space,greenhouse,414,414
-Snowflake,ashby,404,229
-Datadog,greenhouse,394,219
-Braze,greenhouse,393,288
-Harvey,ashby,374,261
-ATOMS Careers page,greenhouse,346,271
-Verkada,greenhouse,343,266
-Waymo,greenhouse,341,274
-Olsson,greenhouse,339,296
-CoreWeave,greenhouse,337,329
-Saronic,ashby,327,325
-Palantir,lever,304,239
-Zipline,greenhouse,303,267
-Samsara,greenhouse,301,120
+SpaceX,greenhouse,3363,3329
+Anduril Industries,greenhouse,2613,2476
+OpenAI,ashby,884,671
+Databricks,greenhouse,847,424
+Stripe,greenhouse,750,341
+Accenture Federal Services,greenhouse,693,690
+Anthropic,greenhouse,668,496
+Rocket Lab Corporation,greenhouse,544,459
+Lucid Motors,greenhouse,525,383
+Axon,greenhouse,479,390
+Esri,greenhouse,455,430
+Everpure,greenhouse,437,223
+Alpaca Health,ashby,429,425
+Relativity Space,greenhouse,412,412
+Snowflake,ashby,399,223
+Datadog,greenhouse,392,217
+Braze,greenhouse,389,284
+Harvey,ashby,367,254
+ATOMS Careers page,greenhouse,344,269
+Verkada,greenhouse,341,264
+Olsson,greenhouse,334,291
+Waymo,greenhouse,333,268
+CoreWeave,greenhouse,331,323
+Saronic,ashby,324,322
+Palantir,lever,302,238
+Samsara,greenhouse,300,120
 SpaceXSI,greenhouse,300,255
-Crusoe,ashby,298,285
-Holder Construction,greenhouse,295,291
+Zipline,greenhouse,299,263
+Crusoe,ashby,296,283
+Holder Construction,greenhouse,294,290
 Formlabs,greenhouse,278,206
-AST SpaceMobile,greenhouse,275,231
-Brex,greenhouse,275,228
-Xometry,greenhouse,271,241
-Coinbase,greenhouse,264,191
-Roblox,greenhouse,262,236
-K2 Space,greenhouse,250,234
-Zoox,lever,249,246
-ALTEN Technology USA,greenhouse,241,240
-Fluidstack,ashby,235,230
-GitLab,greenhouse,233,81
+AST SpaceMobile,greenhouse,273,229
+Xometry,greenhouse,270,241
+Brex,greenhouse,262,216
+Coinbase,greenhouse,259,187
+Roblox,greenhouse,257,232
+K2 Space,greenhouse,248,232
+Zoox,lever,247,244
+ALTEN Technology USA,greenhouse,239,238
+GitLab,greenhouse,231,80
 Rubrik Job Board,greenhouse,230,88
+Fluidstack,ashby,227,222
 True Anomaly,greenhouse,213,212
 "Atwell, LLC",greenhouse,207,129
 Point72,greenhouse,206,105
-Horizon3 AI,ashby,204,166
-Vast,greenhouse,204,201
-"Voyager Technologies, Inc.",greenhouse,204,183
-PlayStation Global,greenhouse,203,127
-Scout Motors,greenhouse,203,202
+Horizon3 AI,ashby,203,165
 Sierra,ashby,203,120
-Qualtrics,greenhouse,199,147
+"Voyager Technologies, Inc.",greenhouse,203,182
+PlayStation Global,greenhouse,202,126
+Vast,greenhouse,201,198
+Scout Motors,greenhouse,200,199
+Qualtrics,greenhouse,197,145
 Hadrian Automation,ashby,196,196
-Airbnb,greenhouse,195,91
+Airbnb,greenhouse,191,89
 CHAOS Industries,greenhouse,188,174
-Fivetran,greenhouse,187,129
 Form Energy,ashby,187,187
-Ramp,ashby,187,170
-Astera Labs,greenhouse,183,98
-Robinhood,greenhouse,182,157
-Notion,ashby,178,92
-Reddit,greenhouse,172,141
-Rivian and VW Group Technology,ashby,172,141
-Astranis,greenhouse,165,165
-STR,greenhouse,162,149
-Scale AI,greenhouse,162,119
-SharkNinja,greenhouse,160,131
-Appian Corporation,greenhouse,156,107
-Pinterest,greenhouse,152,114
-Divergent,greenhouse,149,149
+Fivetran,greenhouse,186,129
+Ramp,ashby,185,168
+Astera Labs,greenhouse,184,98
+Robinhood,greenhouse,181,156
+Notion,ashby,177,92
+Reddit,greenhouse,171,140
+Rivian and VW Group Technology,ashby,168,137
+Astranis,greenhouse,164,164
+STR,greenhouse,161,148
+Scale AI,greenhouse,160,119
+SharkNinja,greenhouse,159,130
+Appian Corporation,greenhouse,155,106
 DRW,greenhouse,148,75
-Lyft,greenhouse,148,74
-DLR Group,greenhouse,145,145
+Divergent,greenhouse,148,148
+Lyft,greenhouse,147,74
+Pinterest,greenhouse,145,110
 Box,greenhouse,144,82
 General Matter,greenhouse,144,144
-Perplexity,ashby,144,123
-Commonwealth Fusion Systems,lever,143,143
-Re:Build Manufacturing,greenhouse,143,143
+Perplexity,ashby,143,122
 Apex Technology,ashby,141,141
-Benesch,greenhouse,141,134
+Commonwealth Fusion Systems,lever,141,141
+DLR Group,greenhouse,141,141
+Benesch,greenhouse,140,133
+Re:Build Manufacturing,greenhouse,140,140
 Tenstorrent,greenhouse,140,84
-Figma,greenhouse,136,91
-Ursa Major,greenhouse,135,130
-Valar Atomics,greenhouse,135,135
-Klaviyo,greenhouse,132,101
+Ursa Major,greenhouse,133,128
+Figma,greenhouse,132,87
+Valar Atomics,greenhouse,132,132
+Klaviyo,greenhouse,131,100
 "Gotion, Inc.",greenhouse,129,121
-Varda Space Industries,greenhouse,129,129
 Cognition,ashby,127,77
-CannonDesign,greenhouse,126,122
-BETA Technologies,greenhouse,125,121
 Radiant Industries,ashby,125,125
+CannonDesign,greenhouse,124,120
+BETA Technologies,greenhouse,123,119
 Muon Space,greenhouse,123,97
-Epic Games,greenhouse,122,44
+Epic Games,greenhouse,119,42
 Etched,ashby,119,111
-Glean,greenhouse,118,94
-Lincoln Property Company,greenhouse,118,116
-Planet,greenhouse,117,55
+Glean,greenhouse,116,92
 North Point Technology,greenhouse,116,97
-"Flagship Pioneering, Inc.",greenhouse,115,111
-Baseten,ashby,114,106
+Varda Space Industries,greenhouse,116,116
+Lincoln Property Company,greenhouse,114,112
+Baseten,ashby,113,105
+Cohere,ashby,113,38
+TRM Labs,ashby,112,93
