@@ -1,18 +1,18 @@
 {
   "first_run": "2026-11-04",
-  "last_run": "2026-12-06",
+  "last_run": "2026-12-07",
   "last_status": "published",
-  "last_published": "2026-12-06",
-  "days_running": 33,
-  "runs_published": 32,
+  "last_published": "2026-12-07",
+  "days_running": 34,
+  "runs_published": 33,
   "runs_held": 0,
   "runs_failed": 0,
   "missed_runs": 1,
-  "attempts": 39,
+  "attempts": 40,
   "failed_attempts": 1,
   "held_attempts": 1,
-  "jobs_tracked": 63266,
-  "rows_today": 62528,
+  "jobs_tracked": 64010,
+  "rows_today": 62337,
   "companies_tracked": 1500,
-  "updated_at": "2026-12-06T16:43:55+00:00"
+  "updated_at": "2026-12-07T21:08:56+00:00"
 }
