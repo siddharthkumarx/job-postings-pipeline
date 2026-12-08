@@ -1,22 +1,22 @@
 [
   {
     "role_family": "ml_engineer",
-    "open_roles": 1467,
+    "open_roles": 1454,
     "median_salary_usd": 225000.0
   },
   {
     "role_family": "data_engineer",
-    "open_roles": 454,
-    "median_salary_usd": 182500.0
+    "open_roles": 457,
+    "median_salary_usd": 183763.0
   },
   {
     "role_family": "data_analyst",
-    "open_roles": 258,
-    "median_salary_usd": 151400.0
+    "open_roles": 254,
+    "median_salary_usd": 152500.0
   },
   {
     "role_family": "analytics_engineer",
-    "open_roles": 115,
-    "median_salary_usd": 190900.0
+    "open_roles": 116,
+    "median_salary_usd": 191200.0
   }
 ]
