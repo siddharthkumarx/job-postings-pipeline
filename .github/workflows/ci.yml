@@ -44,7 +44,7 @@ jobs:
         run: uv run --no-sync mypy
       - name: pytest
         run: uv run --no-sync pytest -p no:logging
-      - name: dbt build on synthetic fixtures
+      - name: dbt build on test fixtures
         run: uv run --no-sync jobpipe fixtures-build --dir "$RUNNER_TEMP/fixtures"
       - name: pip-audit
         run: uv export --frozen --format requirements-txt --no-emit-project > "$RUNNER_TEMP/req.txt" && uvx pip-audit==2.10.1 --strict -r "$RUNNER_TEMP/req.txt"

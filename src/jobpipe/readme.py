@@ -3,12 +3,18 @@
 Called by every daily run after publishing (``jobpipe readme``), so numbers that grow
 (days running, rows, runs) are never hard-coded: they come from ``public/`` files or
 from shields.io badges that read ``public/badges/*.json``.
+
+The owner's wording rule: no public text uses a word in ``BANNED`` ("free sample" is
+the one allowed use of "sample"). ``check_rendered`` fails the render on one, in the
+templates' own words and in the rendered files; the companies' own text (names, job
+titles, locations of the real rows) is theirs and is left out of that check.
 """
 
 from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -19,7 +25,14 @@ import yaml
 from jobpipe.readme_data import ReadmeData, load
 
 ROOT_TEMPLATES = Path("templates")
+TEMPLATES = ("README.md.j2", "dataset-card.md.j2")
 FORBIDDEN = ("{{", "{%", "<!--", "TODO", "TBD", "lorem", "placeholder", "XXX")
+BANNED = re.compile(
+    r"\b(?:exampl\w*|sampl\w*|illustrative|synthetic|invented|dumm(?:y|ies)|"
+    r"placeholders?|mock\s+data|demo\s+data|fakes?|lorem)\b",
+    re.IGNORECASE,
+)
+ALLOWED = re.compile(r"\bfree\s+samples?\b", re.IGNORECASE)
 
 WORKTYPE = {"remote": "Remote", "hybrid": "Hybrid", "onsite": "On-site", "unknown": "Not stated"}
 
@@ -110,7 +123,7 @@ PLAIN_MEANINGS = {
 }
 
 
-def dictionary(example: dict[str, Any]) -> list[dict[str, str]]:
+def dictionary(real: dict[str, Any]) -> list[dict[str, str]]:
     from jobpipe.contracts import parse
 
     cols = parse().get("fct_job_postings", [])
@@ -119,7 +132,7 @@ def dictionary(example: dict[str, Any]) -> list[dict[str, str]]:
             "name": name,
             "type": PLAIN_TYPES.get(dtype, dtype),
             "meaning": PLAIN_MEANINGS.get(name, meaning.replace("|", "/")),
-            "example": _example(name, example.get(name)),
+            "real_value": _example(name, real.get(name)),
         }
         for name, dtype, meaning in cols
     ]
@@ -153,7 +166,7 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
         "open_line": d.open_line,
         "run_date": d.run_date,
         "minutes": d.minutes,
-        "sample": d.sample,
+        "real_rows": d.sample,
         "first_day": first_day,
         "prev_date": ch.get("new_total", {}).get("detail", ""),
         "new_total": ch.get("new_total", {}).get("count", 0),
@@ -226,10 +239,36 @@ def environment() -> jinja2.Environment:
     return env
 
 
-def check_rendered(text: str) -> list[str]:
+def banned_words(text: str) -> list[str]:
+    """Words of the owner's wording rule in ``text``, as written ("free sample" allowed)."""
+    return BANNED.findall(ALLOWED.sub(" ", text))
+
+
+def data_text(d: ReadmeData) -> list[str]:
+    """The companies' own text shown in the README: every value of the real rows, the
+    change lists and the dictionary's real posting (names, titles, locations, URLs)."""
+    values: list[str] = []
+    for row in [*d.sample, *d.changes, d.example]:
+        values += [str(v) for v in row.values() if v not in (None, "")]
+    return values
+
+
+def template_words(source: str) -> list[str]:
+    """Banned words in a template's own text: every branch, Jinja code left out."""
+    static = re.sub(r"\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\}", " ", source, flags=re.S)
+    return banned_words(static)
+
+
+def check_rendered(text: str, data: Iterable[str] = ()) -> list[str]:
     problems = [f"contains {f!r}" for f in FORBIDDEN if f.lower() in text.lower()]
     if re.search(r"\]\(\s*\)", text):
         problems.append("empty link target")
+    # The companies' own text (longest first, so a title is removed before its words).
+    owner_text = text
+    for value in sorted(set(data), key=len, reverse=True):
+        if len(value) >= 3:
+            owner_text = owner_text.replace(value, " ")
+    problems += [f"banned word {w!r}" for w in banned_words(owner_text)]
     return problems
 
 
@@ -240,12 +279,19 @@ def render(root: Path = Path("."), out: Path = Path("README.md")) -> str:
     ctx = context(d, cfg)
     text = env.get_template("README.md.j2").render(**ctx)
     text = re.sub(r"\n{3,}", "\n\n", text)
-    problems = check_rendered(text)
+    card = env.get_template("dataset-card.md.j2").render(**ctx)
+    card = re.sub(r"\n{3,}", "\n\n", card)
+    # Both files are checked before either is written: a banned word fails the run.
+    problems = [
+        f"template {name}: banned word {w!r}"
+        for name in TEMPLATES
+        for w in template_words((ROOT_TEMPLATES / name).read_text(encoding="utf-8"))
+    ]
+    problems += check_rendered(text, data_text(d))
+    problems += [f"dataset card: {p}" for p in check_rendered(card, data_text(d))]
     if problems:
         raise RuntimeError(f"README did not render cleanly: {problems}")
     out.write_text(text, encoding="utf-8")
-    card = env.get_template("dataset-card.md.j2").render(**ctx)
-    card = re.sub(r"\n{3,}", "\n\n", card)
     Path("docs/dataset-card.md").write_text(card, encoding="utf-8")
     return text
 

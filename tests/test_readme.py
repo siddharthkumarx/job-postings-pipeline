@@ -46,6 +46,48 @@ def test_check_rendered_catches_leftovers() -> None:
     assert readme.check_rendered("all good") == []
 
 
+# -- the owner's wording rule ---------------------------------------------------------
+@pytest.mark.parametrize(
+    "word",
+    ["Example", "examples", "for example", "a sample of", "sampled", "illustrative",
+     "synthetic data", "invented", "dummy", "placeholder", "mock data", "demo data",
+     "fake", "Lorem"],
+)  # fmt: skip
+def test_a_banned_word_fails_the_guard(word: str) -> None:
+    problems = readme.check_rendered(f"Rows below: {word} rows.")
+    assert any("banned word" in p for p in problems), word
+
+
+def test_the_guard_allows_free_sample_and_the_companies_own_text() -> None:
+    assert readme.check_rendered("**[Get a free sample](https://steadydata.co/contact/)**") == []
+    assert readme.check_rendered("Free samples first. Real value (2026-12-08)") == []
+    # A real job title is the company's text, not the README's words.
+    row = "| Acme Bio | Sample Prep Technician | Boston, MA |"
+    assert readme.check_rendered(row, ["Acme Bio", "Sample Prep Technician"]) == []
+    assert readme.check_rendered(row + " A sample row.", ["Sample Prep Technician"])
+
+
+def test_templates_and_rendered_files_pass_the_wording_rule(tmp_path: Path) -> None:
+    for name in readme.TEMPLATES:
+        assert readme.template_words(Path("templates", name).read_text()) == [], name
+    text = readme.render(out=tmp_path / "README.md")
+    assert "| Field | Type | Meaning | Real value (" in text
+    assert "Real values are from the run of" in text
+    assert readme.banned_words(Path("docs/dataset-card.md").read_text()) == []
+
+
+def test_a_banned_word_in_a_template_branch_not_taken_is_caught() -> None:
+    assert readme.template_words("{% if never %}An example row.{% endif %}") == ["example"]
+    assert readme.template_words("{{ spot.sample }} random jobs, {{ f.real_value }}") == []
+
+
+def test_workflow_step_names_pass_the_wording_rule() -> None:
+    for wf in sorted(Path(".github/workflows").glob("*.yml")):
+        names = re.findall(r"^\s*-?\s*name:\s*(.+)$", wf.read_text(), re.M)
+        assert readme.banned_words("\n".join(names)) == [], wf.name
+    assert "- name: dbt build on test fixtures" in Path(".github/workflows/ci.yml").read_text()
+
+
 def test_incidents_have_plain_words() -> None:
     incidents = parse_incidents(Path("docs/incidents.md"))
     assert incidents

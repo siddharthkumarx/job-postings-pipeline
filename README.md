@@ -34,7 +34,7 @@ Compared with the run of 2026-12-07:
 
 ## Why you can trust this data
 
-- **Spot-checked against a second source.** Every run re-reads a sample of 30 random jobs one by one from a second official address at the job board and compares the title and location. Latest run (2026-12-08): 30 of 30 matched.
+- **Spot-checked against a second source.** Every run re-reads 30 random jobs one by one from a second official address at the job board and compares the title and location. Latest run (2026-12-08): 30 of 30 matched.
 - **Doubtful values are held back, not guessed.** In the latest run, 86 salary figures that looked wrong (far outside any normal yearly pay once converted) were left empty instead of published, and 13 malformed job ads were set aside. If a whole run looks wrong, it is not published at all and yesterday's data stays up until it is fixed.
 - **Nothing silently missing.** 1,482 of 1,500 company job boards were read in the latest run; a board that could not be read keeps its open jobs until it is read again. A job only counts as closed after it is missing on two days in a row, so one bad day cannot wipe out real openings.
 - **Polite collection.** One request per company per day, plus the 30 spot checks (1,530 requests in the latest run), a short pause between requests, no logins, and only the official public job-board feeds that the companies use for their own career pages.
@@ -45,7 +45,7 @@ Compared with the run of 2026-12-07:
 ![Animation of the pipeline: source (3 job boards), collect (Python), check (dbt and pytest), store (DuckDB), deliver (GitHub); 1,500 job boards in about 10 minutes, once a day](assets/pipeline.svg)
 
 1. **Collect.** Once a day, the pipeline reads the public job board of every tracked company: 779 on Greenhouse, 669 on Ashby and 52 on Lever.
-2. **Check.** Every job is cleaned and tested. Titles become role types (for example "data engineer"), locations become city and state, and salaries become yearly US dollars.
+2. **Check.** Every job is cleaned and tested. Titles become role types (such as "data engineer"), locations become city and state, and salaries become yearly US dollars.
 3. **Store.** Each day's raw data is kept, so history (when a job opened, when it closed, when its salary changed) can always be rebuilt.
 4. **Deliver.** The clean table, the [dashboard](https://siddharthkumar.com/job-postings-pipeline/) and a monthly download are refreshed. A full run takes about 10 minutes.
 
@@ -78,7 +78,7 @@ Every pipeline breaks sometimes. What matters is that problems are caught before
 SteadyData builds custom data feeds like this one for your own target sites: job boards, competitor career pages, marketplaces, price lists and other public data.
 
 - **Free sample first.** Up to 1,000 real rows from your own target sites within 48 hours, before you pay anything.
-- **Fixed quote.** After the sample you get a fixed quote, with no hourly billing.
+- **Fixed quote.** After the free sample you get a fixed quote, with no hourly billing.
 - **Data on schedule.** Delivered daily or weekly as Excel, CSV, JSON or Google Sheets.
 
 No sales calls needed. Everything by email.
@@ -107,9 +107,9 @@ Custom feeds get a fixed quote after the free sample, once both sides know exact
 
 ## Data dictionary
 
-One row per job posting ever seen. The examples are real values from the run of 2026-12-08.
+One row per job posting ever seen. Real values are from the run of 2026-12-08.
 
-| Field | Type | Meaning | Example |
+| Field | Type | Meaning | Real value (2026-12-08) |
 |---|---|---|---|
 | `posting_key` | text | Unique ID of the job posting in this dataset | `001d38d84cc2…` |
 | `provider` | text | Job-board software the company uses: Greenhouse, Lever or Ashby | greenhouse |
@@ -191,11 +191,11 @@ uv run jobpipe fixtures-build --dir data/fixtures
 uv run jobpipe site --duckdb data/fixtures/warehouse.duckdb --public data/fixtures/public --out site
 ```
 
-`jobpipe fixtures-build` runs the full dbt project on synthetic data, offline. A live run (`uv run jobpipe run`) needs network access and a `GITHUB_TOKEN` with `contents: write`, because state is stored in Release assets. `jobpipe backfill --from A --to B` replays stored snapshots, and `jobpipe rebuild` rebuilds the warehouse from every snapshot.
+`jobpipe fixtures-build` runs the full dbt project on test fixtures, offline. A live run (`uv run jobpipe run`) needs network access and a `GITHUB_TOKEN` with `contents: write`, because state is stored in Release assets. `jobpipe backfill --from A --to B` replays stored snapshots, and `jobpipe rebuild` rebuilds the warehouse from every snapshot.
 
 ### Tests and CI
 
-`ruff`, `mypy --strict`, `pytest` (unit tests, golden fixtures from 5 real boards, end-to-end runs against a fake GitHub API), a dbt build with 95 data tests on synthetic data, `pip-audit`, `gitleaks`, an internal link check, a 50 MB file guard and a commit-message check. Workflows: [ci.yml](.github/workflows/ci.yml), [daily.yml](.github/workflows/daily.yml), [checks.yml](.github/workflows/checks.yml).
+`ruff`, `mypy --strict`, `pytest` (unit tests, golden fixtures from 5 real boards, end-to-end runs against a local stand-in for the GitHub API), a dbt build with 95 data tests on test fixtures, `pip-audit`, `gitleaks`, an internal link check, a 50 MB file guard and a commit-message check. Workflows: [ci.yml](.github/workflows/ci.yml), [daily.yml](.github/workflows/daily.yml), [checks.yml](.github/workflows/checks.yml).
 
 ### Key decisions
 

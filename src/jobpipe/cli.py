@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("rebuild", help="rebuild the warehouse from every bronze snapshot")
 
-    p_fx = sub.add_parser("fixtures-build", help="dbt build on synthetic fixtures (offline)")
+    p_fx = sub.add_parser("fixtures-build", help="dbt build on test fixtures (offline)")
     p_fx.add_argument("--dir", type=Path, default=Path("data/fixtures"))
 
     p_site = sub.add_parser("site", help="build the dashboard into site/")
