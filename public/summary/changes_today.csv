@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,862,2026-12-07
-closed_total,,935,2026-12-07
-most_new,SpaceX,60,
-most_new,Anduril Industries,32,
-most_new,Lucid Motors,18,
-most_closed,Anduril Industries,51,
-most_closed,SpaceX,35,
-salary_changed,,133,
-title_changed,,187,
+new_total,,1307,2026-12-08
+closed_total,,1044,2026-12-08
+most_new,SpaceX,74,
+most_new,Anduril Industries,55,
+most_new,Snowflake,26,
+most_closed,SpaceX,74,
+most_closed,Stripe,26,
+salary_changed,,264,
+title_changed,,289,
