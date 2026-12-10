@@ -1,10 +1,16 @@
 # Daily pipeline run (docs/architecture.md). Bronze and the warehouse snapshot live in
 # GitHub Release assets; small public outputs are committed to public/.
+# Keep the cron line identical to CRONS in src/jobpipe/schedule.py (tested).
 name: daily
+run-name: ${{ inputs.slot && format('daily, slot {0}', inputs.slot) || format('daily, {0}', github.event_name) }}
 
 on:
   schedule:
     - cron: "41 7 * * *" # 07:41 UTC, an odd minute to avoid the top-of-hour rush
+  # GitHub starts the schedule above hours late, so the owner's own cron dispatches each
+  # slot on time with the fixed input `slot: auto` (docs/decisions.md D-021). The late
+  # schedule event then finds the slot filled and skips. Without `slot`, a manual run
+  # always runs, in any mode.
   workflow_dispatch:
     inputs:
       mode:
@@ -21,6 +27,16 @@ on:
       to:
         description: backfill end date (YYYY-MM-DD)
         required: false
+      slot:
+        description: "slot this run fills, UTC (such as 2026-12-11T07:41Z); auto = the slot within 10 minutes of now, else skip; check = test the trigger only; empty = manual run"
+        required: false
+        type: string
+        default: ""
+      by:
+        description: "who dispatched the slot: empty = the on-time trigger; watchdog = the watchdog; manual = by hand (counted as late)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -31,13 +47,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decides whether this start runs the pipeline (jobpipe.schedule gate, D-021): at most
+  # one pipeline run fills a slot. A manual run without a slot always runs.
+  slot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      slot: ${{ steps.decide.outputs.slot }}
+      by: ${{ steps.decide.outputs.by }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          sparse-checkout: |
+            public/runs.jsonl
+            src/jobpipe
+          sparse-checkout-cone-mode: false
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          SLOT: ${{ inputs.slot }}
+          BY: ${{ inputs.by }}
+          MODE: ${{ inputs.mode || 'run' }}
+        run: |
+          # Fails open: if the gate itself fails, the pipeline runs (a check never does).
+          if ! PYTHONPATH=src python3 -m jobpipe.schedule gate --event="$EVENT" --slot="$SLOT" \
+            --by="$BY" --mode="$MODE" --runs public/runs.jsonl > gate.txt; then
+            if [ "$SLOT" = "check" ]; then echo "run=false" > gate.txt; else echo "run=true" > gate.txt; fi
+            echo "reason=gate failed" >> gate.txt
+          fi
+          cat gate.txt
+          wait_s="$(sed -n 's/^wait_s=//p' gate.txt)"
+          if grep -qx "run=true" gate.txt && [ "${wait_s:-0}" -gt 0 ]; then
+            echo "waiting ${wait_s}s for the slot"
+            sleep "$wait_s"
+          fi
+          grep -E '^(run|slot|by|reason)=' gate.txt >> "$GITHUB_OUTPUT"
+          echo "### $(sed -n 's/^reason=//p' gate.txt)" >> "$GITHUB_STEP_SUMMARY"
+
   pipeline:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     outputs:
       status: ${{ steps.run.outputs.status }}
     steps:
+      # The branch head, not the event's commit: a start that waited behind another run
+      # must build on the run log that run committed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
@@ -54,6 +116,10 @@ jobs:
           RUN_DATE: ${{ inputs.date }}
           FROM: ${{ inputs.from }}
           TO: ${{ inputs.to }}
+          # The slot the gate resolved (so `auto` is logged as the slot it filled), and who
+          # dispatched it; both empty for a manual run.
+          DISPATCH_SLOT: ${{ needs.slot.outputs.slot }}
+          DISPATCH_BY: ${{ needs.slot.outputs.by }}
         run: |
           set +e
           case "$MODE" in
