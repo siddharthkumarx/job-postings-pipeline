@@ -28,6 +28,7 @@ import json
 import os
 import sys
 from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -305,6 +306,102 @@ def gate(
     if c["covered"] == "true":
         return out(False, f"slot {at} already filled by run {c['run_id']}: skipped", at)
     return out(True, f"dispatch for slot {at}: runs", at, wait)
+
+
+# ---- honest accounting ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SlotState:
+    slot: datetime
+    state: str  # on_time | late | held | missed | pending
+    run_id: str = ""
+    by: str = ""
+
+
+def trigger_since(runs: list[dict[str, Any]]) -> datetime | None:
+    """The first slot the external trigger dispatched; None until it has started a run.
+    Watchdog, manual and schedule runs never start the on-time count."""
+    seen = [
+        parse(str(r["slot"]["at"]))
+        for r in _daily(runs)
+        if isinstance(r.get("slot"), dict) and r["slot"].get("by") == BY_TRIGGER
+    ]
+    return min(seen) if seen else None
+
+
+def slot_states(
+    runs: list[dict[str, Any]], now: datetime, since: datetime, crons: tuple[str, ...] = CRONS
+) -> list[SlotState]:
+    """Every slot from ``since`` up to ``now``, judged from the run log.
+
+    The first published run of a slot decides it: on time if the external trigger
+    dispatched it and it started within ``ON_TIME``, late otherwise (GitHub's schedule
+    event, the watchdog, a manual run). A slot with only held runs is held; an empty
+    slot is pending until its window ends, then missed.
+    """
+    daily = sorted(_daily(runs), key=lambda r: parse(str(r["started_at"])))
+    by_slot: dict[datetime, list[dict[str, Any]]] = {}
+    for r in daily:
+        if r.get("status") in COVERING:
+            s = run_slot(r, crons)
+            if s is not None:
+                by_slot.setdefault(s, []).append(r)
+    out: list[SlotState] = []
+    for s in slots(since, now + timedelta(seconds=1), crons):
+        here = by_slot.get(s, [])
+        published = [r for r in here if r.get("status") == "published"]
+        if published:
+            r = published[0]
+            named = r.get("slot")
+            by = str(named.get("by", BY_MANUAL)) if isinstance(named, dict) else BY_MANUAL
+            state = timing(fmt(s), str(r["started_at"]), by)
+            out.append(SlotState(s, state, _run_id(r), by))
+        elif here:
+            out.append(SlotState(s, "held", _run_id(here[0])))
+        elif now < window_end(s, crons):
+            out.append(SlotState(s, "pending"))
+        else:
+            out.append(SlotState(s, "missed"))
+    return out
+
+
+def accounting(
+    runs: list[dict[str, Any]], now: datetime, crons: tuple[str, ...] = CRONS
+) -> dict[str, Any]:
+    """The on-time block of ``status.json`` (D-021).
+
+    It counts slots only from the first slot the external trigger dispatched
+    (``on_time_since``); earlier runs keep what they recorded, and the run-date counts
+    (days running, missed runs) stay as they are. Before that slot every count is zero
+    and ``on_time_pct`` is None.
+    """
+    since = trigger_since(runs)
+    states = slot_states(runs, now, since, crons) if since else []
+    judged = [s for s in states if s.state != "pending"]
+
+    def count(kind: str) -> int:
+        return sum(1 for s in judged if s.state == kind)
+
+    def recent(kind: str) -> list[str]:
+        return [fmt(s.slot) for s in judged if s.state == kind][-10:]
+
+    on_time = count("on_time")
+    first = crons[0].split()
+    return {
+        "slot_utc": f"{int(first[1]):02d}:{int(first[0]):02d}",
+        "on_time_since": fmt(since) or None,
+        "on_time_window_h": int(ON_TIME.total_seconds() // 3600),
+        "slots": len(judged),
+        "on_time": on_time,
+        "late": count("late"),
+        "held": count("held"),
+        "missed": count("missed"),
+        "pending": sum(1 for s in states if s.state == "pending"),
+        "on_time_pct": round(100 * on_time / len(judged), 1) if judged else None,
+        "late_slots": recent("late"),
+        "missed_slots": recent("missed"),
+    }
 
 
 # ---- command line --------------------------------------------------------------------------

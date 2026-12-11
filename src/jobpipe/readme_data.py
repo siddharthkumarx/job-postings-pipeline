@@ -12,11 +12,11 @@ import json
 import re
 import statistics
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-SCHEDULE_UTC = (7, 41)  # .github/workflows/daily.yml: cron "41 7 * * *"
+from jobpipe import schedule
 
 ROLE_LABELS = {
     "data_engineer": "Data engineer", "analytics_engineer": "Analytics engineer",
@@ -93,40 +93,125 @@ class ReadmeData:
     def schedule_note(self, last: int = 14) -> dict[str, Any]:
         return schedule_note(self.runs, last)
 
+    @property
+    def schedule_text(self) -> str:
+        return schedule_text(self.runs, self.status)
+
+    @property
+    def on_time(self) -> bool:
+        """True once the on-time badge exists (the first trigger-dispatched slot)."""
+        sched = self.status.get("schedule") or {}
+        return bool(sched.get("on_time_since") and sched.get("slots"))
+
+
+def _day(value: str) -> str:
+    d = datetime.fromisoformat(value[:10])
+    return f"{d.day} {d:%b %Y}"
+
 
 def start_delays(runs: list[dict[str, Any]], last: int = 14) -> list[float]:
-    """Hours between the scheduled 07:41 UTC and the start of each day's final run.
-
-    Read from ``started_at`` in the run log, for the last ``last`` run dates whose final
-    run started on its own run date.
-    """
-    final: dict[str, dict[str, Any]] = {}
-    for r in runs:
-        if r.get("run_date") and r.get("started_at"):
-            final[r["run_date"]] = r
-    hours: list[float] = []
-    for run_date in sorted(final)[-last:]:
-        started = datetime.fromisoformat(final[run_date]["started_at"]).astimezone(UTC)
-        due = datetime.fromisoformat(run_date).replace(
-            hour=SCHEDULE_UTC[0], minute=SCHEDULE_UTC[1], tzinfo=UTC
-        )
-        if started.date().isoformat() == run_date:
-            hours.append(max(0.0, (started - due).total_seconds() / 3600))
-    return hours
+    """Hours between 07:41 UTC and the start of each day's first published daily run,
+    over the last ``last`` days before the on-time trigger (``schedule_note``)."""
+    return list(schedule_note(runs, last).get("hours", []))
 
 
 def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
-    """Start delay of the scheduled run over the last ``last`` days, in hours."""
-    h = start_delays(runs, last)
-    if not h:
+    """GitHub's start delay over the last ``last`` days before the on-time trigger.
+
+    Read from the run log as recorded (run dates and ``started_at``), never re-assigned
+    to slots: a day is delivered when a daily run published data for its run date, and
+    its delay is that of its first published run that started at or after 07:41 UTC on
+    that date. A run that started before 07:41 delivered its day but is not a delay of
+    that day's schedule, so it is left out of the hours. ``before`` is the day the
+    on-time trigger took over (D-021), empty until then.
+    """
+    since = schedule.trigger_since(runs)
+    cut = since.date().isoformat() if since else "9999-12-31"
+    daily = [
+        r
+        for r in runs
+        if r.get("kind", "daily") == "daily"
+        and r.get("run_date")
+        and r.get("started_at")
+        and r["run_date"] < cut
+    ]
+    if not daily:
+        return {}
+    last_day = datetime.fromisoformat(max(r["run_date"] for r in daily)).date()
+    days = [(last_day - timedelta(days=k)).isoformat() for k in range(last - 1, -1, -1)]
+    first_day = min(r["run_date"] for r in daily)
+    days = [d for d in days if d >= first_day]
+    hh, mm = (int(x) for x in schedule.CRONS[0].split()[1::-1])
+    delivered = 0
+    hours: list[float] = []
+    for day in days:
+        pub = sorted(
+            (r for r in daily if r["run_date"] == day and r.get("status") == "published"),
+            key=lambda r: str(r["started_at"]),
+        )
+        if not pub:
+            continue
+        delivered += 1
+        due = datetime.fromisoformat(day).replace(hour=hh, minute=mm, tzinfo=UTC)
+        after = [
+            datetime.fromisoformat(r["started_at"]).astimezone(UTC)
+            for r in pub
+            if datetime.fromisoformat(r["started_at"]).astimezone(UTC) >= due
+        ]
+        if after and after[0].date().isoformat() == day:
+            hours.append((after[0] - due).total_seconds() / 3600)
+    if not hours:
         return {}
     return {
-        "runs": len(h),
-        "late": sum(x > 0.25 for x in h),
-        "min_h": round(min(h), 1),
-        "median_h": round(statistics.median(h), 1),
-        "max_h": round(max(h), 1),
+        "days": len(days),
+        "delivered": delivered,
+        "runs": len(hours),
+        "hours": hours,
+        "late": sum(x > 0.25 for x in hours),
+        "min_h": round(min(hours), 1),
+        "median_h": round(statistics.median(hours), 1),
+        "max_h": round(max(hours), 1),
+        "before": _day(since.isoformat()) if since else "",
     }
+
+
+def schedule_text(runs: list[dict[str, Any]], status: dict[str, Any]) -> str:
+    """The README's and the dashboard's sentences on when the run starts (D-018, D-021)."""
+    sched = schedule_note(runs)
+    on_time = status.get("schedule") or {}
+    since = on_time.get("on_time_since") or ""
+    slot = on_time.get("slot_utc") or "07:41"
+    parts: list[str] = []
+    if since:
+        line = f"Since {_day(since)}, an external trigger starts the run at {slot} UTC"
+        if on_time.get("slots"):
+            line += (
+                f": {on_time['on_time']} of {on_time['slots']} runs started on time (within "
+                f"{on_time.get('on_time_window_h', 2)} hours, by that trigger), "
+                f"{on_time.get('late', 0)} late and {on_time.get('missed', 0)} missed"
+            )
+            if on_time.get("held"):
+                line += f", {on_time['held']} held"
+        parts.append(line + ".")
+    if sched and sched.get("late"):
+        kept = (
+            "every one of those days was still delivered"
+            if sched["delivered"] == sched["days"]
+            else f"{sched['delivered']} of those {sched['days']} days were delivered"
+        )
+        span = f"{sched['min_h']} to {sched['max_h']} hours late (median {sched['median_h']} hours)"
+        if since:
+            parts.append(
+                f"Before that, over the last {sched['days']} days, GitHub's own scheduler "
+                f"started it {span}; {kept}."
+            )
+        else:
+            parts.append(
+                f"The run is scheduled for {slot} UTC, but GitHub's scheduler has started it "
+                f"late: over the last {sched['days']} days, {span}, so new data usually "
+                f"arrives in the afternoon UTC. {kept[0].upper()}{kept[1:]}."
+            )
+    return " ".join(parts)
 
 
 def open_roles_line(b: dict[str, Any]) -> str:

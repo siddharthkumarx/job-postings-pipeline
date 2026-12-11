@@ -1,18 +1,20 @@
-"""The daily gate and the watchdog check (D-021)."""
+"""The daily gate, the watchdog check and the on-time accounting (D-021)."""
 
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
 
+from jobpipe import publish, readme_data
 from jobpipe.schedule import (
     CRONS,
     WATCHDOG_CRONS,
+    accounting,
     check_slot,
     gate,
     main,
@@ -273,3 +275,121 @@ def test_daily_workflow_passes_the_gate_to_the_run_record() -> None:
         checkout = jobs[job]["steps"][0]
         assert checkout["with"]["ref"] == "${{ github.ref_name }}"
     assert daily["concurrency"] == {"group": "daily-pipeline", "cancel-in-progress": False}
+
+
+# ---- honest accounting ----------------------------------------------------------------------
+
+
+def test_no_on_time_count_before_the_first_trigger_run() -> None:
+    runs = [
+        run("2026-12-09T22:43:56Z"),  # GitHub's late schedule event, logged before the gate
+        run("2026-12-10T10:12:00Z", slot="2026-12-10T07:41Z", by="watchdog"),
+        run("2026-12-10T17:00:00Z", slot="2026-12-10T07:41Z", by="schedule", status="failed"),
+    ]
+    acc = accounting(runs, at(10, 23))
+    assert acc["on_time_since"] is None
+    assert (acc["slots"], acc["on_time"], acc["late"], acc["missed"]) == (0, 0, 0, 0)
+    assert acc["on_time_pct"] is None
+
+
+def test_slots_from_the_first_trigger_run_on_time_late_held_missed_pending() -> None:
+    runs = [
+        run("2026-12-09T22:43:56Z"),  # before the trigger: never re-judged
+        run("2026-12-11T07:42:10Z", slot="2026-12-11T07:41Z", by="trigger"),  # on time
+        run("2026-12-12T07:42:00Z", "failed", slot="2026-12-12T07:41Z", by="trigger"),
+        run("2026-12-12T10:12:30Z", slot="2026-12-12T07:41Z", by="watchdog"),  # late
+        run("2026-12-13T16:55:00Z", slot="2026-12-13T07:41Z", by="schedule"),  # late
+        run("2026-12-14T07:42:00Z", "held", slot="2026-12-14T07:41Z", by="trigger"),  # held
+        # 15 Dec: nothing ran (missed); a manual run on 16 Dec after the slot is late.
+        run("2026-12-16T12:00:00Z"),
+        run("2026-12-17T10:00:00Z", slot="2026-12-17T07:41Z", by="trigger"),  # > 2 h: late
+        run("2026-12-17T03:00:00Z", kind="backfill"),  # not a daily run
+    ]
+    acc = accounting(runs, at(18, 7, 45))  # 18 Dec: slot open, nothing yet
+    assert acc["on_time_since"] == "2026-12-11T07:41:00Z"
+    assert (acc["slots"], acc["on_time"], acc["late"], acc["held"], acc["missed"]) == (
+        7,
+        1,
+        4,
+        1,
+        1,
+    )
+    assert acc["pending"] == 1
+    assert acc["on_time_pct"] == round(100 / 7, 1)
+    assert acc["missed_slots"] == ["2026-12-15T07:41:00Z"]
+    assert "2026-12-12T07:41:00Z" in acc["late_slots"]
+    assert accounting(runs, at(19, 1))["missed_slots"][-1] == "2026-12-18T07:41:00Z"
+
+
+def test_status_keeps_run_date_counts_and_adds_the_on_time_block(tmp_path: Path) -> None:
+    before = [
+        run("2026-11-30T20:29:36Z"),
+        run("2026-12-02T04:56:52Z"),  # 1 Dec had no run of its own
+        run("2026-12-09T22:43:56Z"),
+    ]
+    after = [
+        *before,
+        run("2026-12-11T07:42:10Z", slot="2026-12-11T07:41Z", by="trigger"),
+        run("2026-12-12T16:00:00Z", slot="2026-12-12T07:41Z", by="schedule"),
+    ]
+    st0 = publish.status(before, date(2026, 12, 9), at(9, 23))
+    st1 = publish.status(after, date(2026, 12, 12), at(12, 23))
+    for key in ("first_run", "days_running", "missed_runs", "runs_published"):
+        assert key in st1
+    assert (st0["days_running"], st0["missed_runs"]) == (10, 7)
+    assert (st1["days_running"], st1["missed_runs"]) == (13, 8)  # 10 Dec added, nothing else
+    assert st0["schedule"]["on_time_since"] is None
+    assert st1["schedule"]["on_time_since"] == "2026-12-11T07:41:00Z"
+    assert (st1["schedule"]["on_time"], st1["schedule"]["late"]) == (1, 1)
+    # The run log itself is never rewritten.
+    log = tmp_path / "public" / "runs.jsonl"
+    for r in after:
+        publish.append_run(log, r)
+    text = log.read_text()
+    publish.write_status(tmp_path / "public", date(2026, 12, 12), at(12, 23))
+    assert log.read_text() == text
+    assert "slot" not in json.loads(text.splitlines()[0])
+    badge = json.loads((tmp_path / "public" / "badges" / "on-time.json").read_text())
+    assert badge["label"] == "on time since 2026-12-11"
+    assert (badge["message"], badge["color"]) == ("1 of 2", "D98E14")
+
+
+def test_no_on_time_badge_before_the_trigger(tmp_path: Path) -> None:
+    for r in (run("2026-12-09T22:43:56Z"),):
+        publish.append_run(tmp_path / "runs.jsonl", r)
+    publish.write_status(tmp_path, date(2026, 12, 9), at(9, 23))
+    assert not (tmp_path / "badges" / "on-time.json").exists()
+
+
+def test_committed_status_matches_the_committed_run_log() -> None:
+    runs = publish.read_runs(ROOT / "public" / "runs.jsonl")
+    committed = json.loads((ROOT / "public" / "status.json").read_text())
+    st = publish.status(runs, date.fromisoformat(committed["last_run"]))
+    for key in ("first_run", "days_running", "runs_published", "missed_runs", "attempts"):
+        assert st[key] == committed[key], key
+
+
+def test_readme_sentence_before_and_after_the_trigger() -> None:
+    log = [run(f"2026-12-{d:02d}T16:41:00Z") for d in range(1, 11) if d != 4]
+    text = readme_data.schedule_text(log, {})
+    assert "scheduled for 07:41 UTC" in text
+    assert "9.0 to 9.0 hours late" in text
+    assert text.endswith("9 of those 10 days were delivered.")
+    log += [
+        run("2026-12-11T07:42:10Z", slot="2026-12-11T07:41Z", by="trigger"),
+        run("2026-12-12T16:00:00Z", slot="2026-12-12T07:41Z", by="schedule"),
+    ]
+    st = publish.status(log, date(2026, 12, 12), at(12, 23))
+    text = readme_data.schedule_text(log, st)
+    assert text.startswith(
+        "Since 11 Dec 2026, an external trigger starts the run at 07:41 UTC: 1 of 2 runs "
+        "started on time (within 2 hours, by that trigger), 1 late and 0 missed."
+    )
+    assert "Before that, over the last 10 days" in text
+    assert "afternoon" not in text
+
+
+def test_a_run_before_the_slot_delivers_its_day_but_is_no_delay() -> None:
+    log = [run("2026-12-02T04:56:52Z"), run("2026-12-03T09:23:44Z")]
+    note = readme_data.schedule_note(log)
+    assert (note["days"], note["delivered"], note["runs"], note["min_h"]) == (2, 2, 1, 1.7)

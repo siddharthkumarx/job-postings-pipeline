@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from jobpipe.publish import open_roles
-from jobpipe.readme_data import open_roles_line, schedule_note
+from jobpipe.readme_data import open_roles_line, schedule_text
 from jobpipe.site import charts as c
 
 ASSETS = Path(__file__).parent / "assets"
@@ -448,15 +448,8 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
             ("about", "About the data"),
         ]
     )
-    sched = schedule_note(runs or [])
-    late_note = ""
-    if sched.get("late"):
-        late_note = (
-            f"<p>Schedule: the run is due at 07:41 UTC. Over the last {sched['runs']} days,"
-            f" GitHub's scheduler started it {sched['min_h']} to {sched['max_h']} hours late"
-            f" (median {sched['median_h']} hours), so new data usually arrives in the"
-            " afternoon UTC. Every one of those days was still delivered.</p>"
-        )
+    sched_text = schedule_text(runs or [], st)
+    late_note = f"<p>Schedule: {escape(sched_text)}</p>" if sched_text else ""
     ok = st.get("last_status") == "published"
     pill = (
         f'<span class="dot {"good" if ok else "look"}" aria-hidden="true"></span>'

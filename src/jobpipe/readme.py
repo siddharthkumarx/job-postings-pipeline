@@ -192,6 +192,8 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
         "delivered": d.runs_delivered[0],
         "due": d.runs_delivered[1],
         "sched": d.schedule_note(),
+        "sched_text": d.schedule_text,
+        "on_time": d.on_time,
         "hf": d.hf_uploaded,
         "incidents": d.incidents,
         "dictionary": dictionary(d.example),

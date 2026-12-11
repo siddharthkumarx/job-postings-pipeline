@@ -4,7 +4,7 @@
 
 **Every open job at {{ companies | num }} US tech companies, collected every day from their public job boards and delivered as one clean table you can download, filter and chart.**
 
-[![Last run]({{ badge('last-run') }})](public/runs.jsonl) [![Days running]({{ badge('days-running') }})](public/status.json) [![Missed runs]({{ badge('missed-runs') }})](public/status.json) [![Open roles]({{ badge('jobs-tracked') }})](public/status.json) [![Tests](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml) [![Code license: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code%20license-PolyForm%20Noncommercial%201.0.0-0B7468)](LICENSE) [![Data license: CC BY-NC 4.0](https://img.shields.io/badge/data%20license-CC%20BY--NC%204.0-0B7468)](LICENSE-DATA.md)
+[![Last run]({{ badge('last-run') }})](public/runs.jsonl) [![Days running]({{ badge('days-running') }})](public/status.json) [![Missed runs]({{ badge('missed-runs') }})](public/status.json) {% if on_time %}[![On time]({{ badge('on-time') }})](public/status.json) {% endif %}[![Open roles]({{ badge('jobs-tracked') }})](public/status.json) [![Tests](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml) [![Code license: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code%20license-PolyForm%20Noncommercial%201.0.0-0B7468)](LICENSE) [![Data license: CC BY-NC 4.0](https://img.shields.io/badge/data%20license-CC%20BY--NC%204.0-0B7468)](LICENSE-DATA.md)
 
 **[Live dashboard]({{ cfg.dashboard_url }})** · **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
 
@@ -88,7 +88,7 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The latest run was on {{ run_date }}, and daily runs delivered so far: {{ delivered | num }} of {{ due | num }}. The badges at the top always show the last run and any missed days.{% if sched and sched.late %} The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last {{ sched.runs }} days, {{ sched.min_h }} to {{ sched.max_h }} hours late (median {{ sched.median_h }} hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.{% endif %}
+Every company's job board is read once a day. The latest run was on {{ run_date }}, and daily runs delivered so far: {{ delivered | num }} of {{ due | num }}. The badges at the top always show the last run and any missed days.{% if sched_text %} {{ sched_text }}{% endif %}
 
 **What happens when a site changes?**
 The daily checks notice it: that day's data is held back instead of published, yesterday's data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
