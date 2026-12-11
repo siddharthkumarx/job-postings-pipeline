@@ -1,0 +1,5 @@
+# The on-time trigger of the daily run (docs/decisions.md D-021, docs/maintainers.md).
+# Its token is never stored in this repository: only the token's expiry date (UTC),
+# so that from 14 days before it the daily run opens one token-expiry issue. While the
+# date is not set, the daily run keeps that issue open.
+token_expires: null

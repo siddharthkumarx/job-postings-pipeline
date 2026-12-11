@@ -197,6 +197,26 @@ jobs:
           for n in $(gh issue list --label pipeline-alert --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "Resolved: run published again ($RUN_URL)."
           done
+      - name: Trigger token expiry
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! uv run --no-sync python -m jobpipe.schedule token --config config/trigger.yml > token.txt; then
+            echo "token check failed; issues left as they are"
+            exit 0
+          fi
+          cat token.txt
+          due="$(sed -n 's/^due=//p' token.txt)"
+          reason="$(sed -n 's/^reason=//p' token.txt)"
+          num="$(gh issue list --label token-expiry --state open --json number --jq '.[0].number')"
+          if [ "$due" = "true" ] && [ -z "$num" ]; then
+            gh label create token-expiry --color D98E14 --description "On-time trigger token expires soon" 2>/dev/null || true
+            printf '%s.\n\nCreate a new fine-grained token (this repository only, Actions read and write, 90 days), put it in the on-time trigger, set `token_expires` in config/trigger.yml and test the trigger with the `check` body (docs/maintainers.md, On-time trigger). This issue closes on the first daily run after that.\n' "${reason^}" > token.md
+            gh issue create --title "On-time trigger: ${reason}" --label token-expiry --body-file token.md
+          elif [ "$due" = "false" ] && [ -n "$num" ]; then
+            gh issue close "$num" --comment "Closed: ${reason}."
+          fi
       - name: Fail the job when not published
         if: steps.run.outputs.status != 'published'
         run: exit 1

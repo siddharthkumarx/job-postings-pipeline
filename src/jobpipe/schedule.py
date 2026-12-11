@@ -10,13 +10,14 @@ by the maintainer dispatches each slot on time with ``slot: auto``. The gate let
 most one pipeline run fill a slot: GitHub's late schedule event, the watchdog and any
 later dispatch then find the slot filled and skip with a one-line reason.
 
-Standard library only, so the workflows run it with
+Standard library only (the token check reads YAML lazily), so the workflows run it with
 the runner's python3 before installing the project::
 
     PYTHONPATH=src python3 -m jobpipe.schedule gate --event schedule --runs public/runs.jsonl
     PYTHONPATH=src python3 -m jobpipe.schedule gate --event workflow_dispatch --slot auto \\
         --runs public/runs.jsonl
     PYTHONPATH=src python3 -m jobpipe.schedule check --runs public/runs.jsonl
+    python -m jobpipe.schedule token --config config/trigger.yml
 
 Each prints ``key=value`` lines for ``$GITHUB_OUTPUT``.
 """
@@ -29,7 +30,7 @@ import os
 import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +65,9 @@ BY_SCHEDULE = "schedule"
 # "held" counts: the pipeline ran, and running it again would accept the hold before
 # anyone looked at it. "failed" does not, so a later event retries the slot.
 COVERING = frozenset({"published", "held"})
+
+# The daily run opens a token-expiry issue from this many days before the date.
+TOKEN_WARN_DAYS = 14
 
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -404,6 +408,49 @@ def accounting(
     }
 
 
+# ---- trigger token expiry ------------------------------------------------------------------
+
+
+def token_expires(config: Path) -> date | None:
+    """``token_expires`` from config/trigger.yml; None when the file or the date is missing."""
+    import yaml
+
+    try:
+        data = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError:
+        return None
+    value = data.get("token_expires") if isinstance(data, dict) else None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str) and value.strip():
+        return date.fromisoformat(value.strip())
+    return None
+
+
+def token_check(expires: date | None, today: date) -> dict[str, str]:
+    """Is a token-expiry issue due? From ``TOKEN_WARN_DAYS`` before the date on."""
+    if expires is None:
+        return {
+            "due": "true",
+            "expires": "",
+            "days_left": "",
+            "reason": "token_expires is not set in config/trigger.yml",
+        }
+    left = (expires - today).days
+    if left < 0:
+        reason = f"the trigger token expired on {expires.isoformat()}"
+    else:
+        reason = f"the trigger token expires on {expires.isoformat()}, in {left} days"
+    return {
+        "due": "true" if left <= TOKEN_WARN_DAYS else "false",
+        "expires": expires.isoformat(),
+        "days_left": str(left),
+        "reason": reason,
+    }
+
+
 # ---- command line --------------------------------------------------------------------------
 
 
@@ -428,13 +475,19 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="was the latest slot filled? (the watchdog)")
     c.add_argument("--runs", default="public/runs.jsonl")
     c.add_argument("--now", help="ISO time, default now (UTC)")
+    t = sub.add_parser("token", help="is a token-expiry issue due?")
+    t.add_argument("--config", default="config/trigger.yml")
+    t.add_argument("--today", type=date.fromisoformat, help="UTC date, default today")
     a = p.parse_args(argv)
-    now = parse(a.now) if a.now else datetime.now(UTC).replace(microsecond=0)
-    runs = read_runs(a.runs)
-    if a.cmd == "gate":
-        result = gate(a.event, runs, now, slot=a.slot, by=a.by, mode=a.mode or "run")
+    if a.cmd == "token":
+        result = token_check(token_expires(Path(a.config)), a.today or datetime.now(UTC).date())
     else:
-        result = check_slot(runs, now)
+        now = parse(a.now) if a.now else datetime.now(UTC).replace(microsecond=0)
+        runs = read_runs(a.runs)
+        if a.cmd == "gate":
+            result = gate(a.event, runs, now, slot=a.slot, by=a.by, mode=a.mode or "run")
+        else:
+            result = check_slot(runs, now)
     for key, value in result.items():
         print(f"{key}={value}")
     return 0

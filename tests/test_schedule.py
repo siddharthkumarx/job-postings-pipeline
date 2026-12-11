@@ -19,6 +19,8 @@ from jobpipe.schedule import (
     gate,
     main,
     run_meta,
+    token_check,
+    token_expires,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -275,6 +277,8 @@ def test_daily_workflow_passes_the_gate_to_the_run_record() -> None:
         checkout = jobs[job]["steps"][0]
         assert checkout["with"]["ref"] == "${{ github.ref_name }}"
     assert daily["concurrency"] == {"group": "daily-pipeline", "cancel-in-progress": False}
+    names = [s.get("name") for s in pipe["steps"]]
+    assert names.index("Trigger token expiry") < names.index("Fail the job when not published")
 
 
 # ---- honest accounting ----------------------------------------------------------------------
@@ -393,3 +397,32 @@ def test_a_run_before_the_slot_delivers_its_day_but_is_no_delay() -> None:
     log = [run("2026-12-02T04:56:52Z"), run("2026-12-03T09:23:44Z")]
     note = readme_data.schedule_note(log)
     assert (note["days"], note["delivered"], note["runs"], note["min_h"]) == (2, 2, 1, 1.7)
+
+
+# ---- trigger token expiry -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("expires", "due"),
+    [
+        ("2027-01-10", "false"),
+        ("2026-12-25", "false"),
+        ("2026-12-24", "true"),
+        ("2026-12-01", "true"),
+    ],
+)
+def test_token_issue_from_14_days_before_expiry(expires: str, due: str) -> None:
+    got = token_check(date.fromisoformat(expires), date(2026, 12, 10))
+    assert got["due"] == due
+    assert "\n" not in got["reason"]
+
+
+def test_token_config(tmp_path: Path) -> None:
+    cfg = tmp_path / "trigger.yml"
+    cfg.write_text("token_expires: 2027-03-10\n")
+    assert token_expires(cfg) == date(2027, 3, 10)
+    cfg.write_text("token_expires: null\n")
+    assert token_expires(cfg) is None
+    assert token_check(None, date(2026, 12, 10))["due"] == "true"
+    assert token_expires(tmp_path / "missing.yml") is None
+    assert "token_expires" in yaml.safe_load((ROOT / "config" / "trigger.yml").read_text())
