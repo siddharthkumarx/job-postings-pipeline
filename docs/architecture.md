@@ -134,6 +134,7 @@ Seeds (schema `ref`): `role_taxonomy`, `seniority_rules`. Custom generic tests:
 | `jobpipe.warehouse` | dbt runner wrapper |
 | `jobpipe.guards` | run stats + hold rules |
 | `jobpipe.publish` | exports, summary CSVs, runs.jsonl, status.json, badges, HF |
+| `jobpipe.schedule` | daily slot gate, watchdog check, on-time accounting, trigger token expiry (D-021) |
 | `jobpipe.pipeline` | daily / backfill / rebuild / release-hold orchestration |
 | `jobpipe.site` | static dashboard |
 | `jobpipe.recon` | one-off board discovery (harvest, verify, select) |
