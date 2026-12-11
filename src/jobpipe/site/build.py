@@ -449,7 +449,7 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
         ]
     )
     sched_text = schedule_text(runs or [], st)
-    late_note = f"<p>Schedule: {escape(sched_text)}</p>" if sched_text else ""
+    late_note = f"<p>{escape(sched_text)}</p>" if sched_text else ""
     ok = st.get("last_status") == "published"
     pill = (
         f'<span class="dot {"good" if ok else "look"}" aria-hidden="true"></span>'
