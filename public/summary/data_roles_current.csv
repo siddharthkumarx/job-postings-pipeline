@@ -53,7 +53,7 @@ data_engineer,manager,hybrid,1,1,199700.0
 data_engineer,manager,onsite,1,0,
 data_engineer,manager,remote,2,1,209500.0
 data_engineer,mid,hybrid,32,24,184000.0
-data_engineer,mid,onsite,64,38,168325.0
+data_engineer,mid,onsite,65,39,165000.0
 data_engineer,mid,remote,15,10,156250.0
 data_engineer,mid,unknown,6,1,157000.0
 data_engineer,senior,hybrid,46,34,184250.0

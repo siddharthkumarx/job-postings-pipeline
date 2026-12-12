@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,1041,2026-12-11
+new_total,,1124,2026-12-11
 closed_total,,1175,2026-12-11
 most_new,ATOMS Careers page,81,
+most_new,SpaceX,41,
 most_new,Anduril Industries,35,
-most_new,SpaceX,31,
 most_closed,Anduril Industries,59,
 most_closed,SpaceX,41,
-salary_changed,,155,
-title_changed,,208,
+salary_changed,,183,
+title_changed,,218,

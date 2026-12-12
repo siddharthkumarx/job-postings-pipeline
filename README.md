@@ -1,4 +1,4 @@
-![Animation: open tech jobs are spread across 1,500 company job boards; one daily run collects them into one table (real rows: SpaceX, Anduril Industries, OpenAI); result: 64,134 open roles at 1,500 US tech companies, checked every day](assets/hero.svg)
+![Animation: open tech jobs are spread across 1,500 company job boards; one daily run collects them into one table (real rows: SpaceX, Anduril Industries, OpenAI); result: 64,224 open roles at 1,500 US tech companies, checked every day](assets/hero.svg)
 
 # US tech hiring data, checked every day
 
@@ -20,17 +20,17 @@ One row per job: company, job title, location, remote or on-site, salary range w
 | Databricks | [AI Engineer – Forward Deployed Engineering (AI…](https://databricks.com/company/careers/open-positions/job?gh_jid=8931449002) | MD | Not stated | $182,000 to $250,208 | 2026-12-08 |
 | Anthropic | [ML/Research Engineer, Safeguards](https://job-boards.greenhouse.io/anthropic/jobs/4949336008) | San Francisco, CA | Hybrid | $350,000 to $500,000 | 2026-11-04 |
 
-The latest run counts 64,134 open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary).
+The latest run counts 64,224 open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary).
 
 ### What changed today
 
-Open roles on 2026-12-12: 64,134 open = 62,188 listed today + 1,144 missing once (closed after a 2nd miss) + 802 on 24 boards not read today.
+Open roles on 2026-12-12: 64,224 open = 62,213 listed today + 1,209 missing once (closed after a 2nd miss) + 802 on 24 boards not read today.
 
 Compared with the run of 2026-12-11:
 
-- **1,041 new roles** opened, most at ATOMS Careers page (81), Anduril Industries (35), SpaceX (31).
+- **1,124 new roles** opened, most at ATOMS Careers page (81), SpaceX (41), Anduril Industries (35).
 - **1,175 roles closed**, most at Anduril Industries (59), SpaceX (41).
-- **155 salary ranges** and **208 job titles** were edited by the companies.
+- **183 salary ranges** and **218 job titles** were edited by the companies.
 
 ## Why you can trust this data
 
@@ -49,7 +49,7 @@ Compared with the run of 2026-12-11:
 3. **Store.** Each day's raw data is kept, so history (when a job opened, when it closed, when its salary changed) can always be rebuilt.
 4. **Deliver.** The clean table, the [dashboard](https://jobs.steadydata.co/) and a monthly download are refreshed. A full run takes about 10 minutes.
 
-![Bar chart of open data roles today: ml engineer 1,442, data engineer 449, data analyst 247, analytics engineer 116](assets/data-roles.svg)
+![Bar chart of open data roles today: ml engineer 1,442, data engineer 450, data analyst 247, analytics engineer 116](assets/data-roles.svg)
 
 ![The live dashboard: companies tracked, open roles, daily runs delivered, hiring trends, role families, data roles, salary bands and days open](assets/dashboard.png)
 
@@ -88,7 +88,7 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The latest run was on 2026-12-12, and daily runs delivered so far: 37 of 39. The badges at the top always show the last run and any missed days. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 0.0 to 15.0 hours late (median 8.8 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
+Every company's job board is read once a day. The latest run was on 2026-12-12, and daily runs delivered so far: 37 of 39. The badges at the top always show the last run and any missed days. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 0.0 to 15.7 hours late (median 8.9 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
 
 **What happens when a site changes?**
 The daily checks notice it: that day's data is held back instead of published, yesterday's data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.

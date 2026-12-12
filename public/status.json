@@ -8,11 +8,11 @@
   "runs_held": 0,
   "runs_failed": 0,
   "missed_runs": 2,
-  "attempts": 44,
+  "attempts": 45,
   "failed_attempts": 1,
   "held_attempts": 1,
-  "jobs_tracked": 64134,
-  "rows_today": 62188,
+  "jobs_tracked": 64224,
+  "rows_today": 62213,
   "companies_tracked": 1500,
-  "updated_at": "2026-12-12T00:57:45+00:00"
+  "updated_at": "2026-12-12T23:29:46+00:00"
 }

@@ -1,5 +1,5 @@
 role_family,band,band_order,closed_postings,share,median_days_open
-all,0-7,1,1835,0.3993,11.0
+all,0-7,1,1834,0.3991,11.0
 all,8-14,2,1052,0.2289,11.0
 all,15-30,3,1505,0.3275,11.0
 all,31-60,4,204,0.0444,11.0
@@ -53,10 +53,10 @@ engineering_manager,15-30,3,30,0.4167,12.5
 engineering_manager,31-60,4,3,0.0417,12.5
 engineering_manager,61-90,5,0,0.0,12.5
 engineering_manager,91+,6,0,0.0,12.5
-finance,0-7,1,37,0.3217,12.0
-finance,8-14,2,33,0.287,12.0
-finance,15-30,3,35,0.3043,12.0
-finance,31-60,4,10,0.087,12.0
+finance,0-7,1,36,0.3158,12.0
+finance,8-14,2,33,0.2895,12.0
+finance,15-30,3,35,0.307,12.0
+finance,31-60,4,10,0.0877,12.0
 finance,61-90,5,0,0.0,12.0
 finance,91+,6,0,0.0,12.0
 hardware_engineer,0-7,1,76,0.4393,9.0
