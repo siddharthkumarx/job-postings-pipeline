@@ -81,7 +81,7 @@ def test_render_has_no_external_scripts_and_escapes() -> None:
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/LICENSE-DATA.md",
         "https://steadydata.co",
         "https://steadydata.co/contact/",
-        "https://siddharthkumar.com/job-postings-pipeline/",  # canonical
+        "https://jobs.steadydata.co/",  # canonical
     }
     assert "Built by SteadyData" in html and "Get a free sample" in html
     assert "Built and maintained by Siddharth Kumar, Founder of SteadyData" in html
@@ -97,7 +97,7 @@ def test_head_has_icon_set_and_link_preview() -> None:
     assert '<link rel="manifest" href="assets/site.webmanifest">' in html
     assert 'stop-color="#5FE8D6"' in html  # the SteadyData mark in the top bar
     assert "data:image/svg+xml" not in html
-    url = "https://siddharthkumar.com/job-postings-pipeline/"
+    url = "https://jobs.steadydata.co/"
     assert f'<meta property="og:image" content="{url}assets/og.png">' in html
     for name in ("favicon.ico", "icon.svg", "apple-touch-icon.png", "site.webmanifest", "og.png"):
         assert (build.ASSETS / name).exists()

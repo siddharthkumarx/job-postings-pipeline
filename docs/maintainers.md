@@ -43,7 +43,7 @@ engineering: layers, incremental loads, history, tests and data contracts.
 ### Brand and voice (owner's rules, 2026-11-21)
 - SteadyData is the brand and the subject of the copy; "I" only for the founder (Siddharth Kumar, Founder of SteadyData); never "our team".
 - Contact and opt-out: hello@steadydata.co. Free sample: https://steadydata.co/contact/ (up to 1,000 rows within 48 hours, then a fixed quote). Monitoring plans: https://steadydata.co/pricing/.
-- Footer: "Built and maintained by Siddharth Kumar, Founder of SteadyData · steadydata.co". The dashboard stays at siddharthkumar.com/job-postings-pipeline/.
+- Footer: "Built and maintained by Siddharth Kumar, Founder of SteadyData · steadydata.co". The dashboard lives at jobs.steadydata.co (since 13 Dec 2026).
 - Claim only what is proven. Never: bypassing anti-bot systems or CAPTCHAs, stealth, anonymity, IP masking, 100 % accuracy, client counts, logos, testimonials, years of experience, "AI-powered". The spot check re-reads a sample from a second source; never imply every row was second-sourced.
 - Keep sections, wording and footer consistent with the sister repo `siddharthkumarx/ecommerce-price-monitor`.
 

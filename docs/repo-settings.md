@@ -10,7 +10,7 @@ Daily web scraping and data engineering pipeline: every open job at 1,500 US tec
 
 ## About → Website
 
-https://siddharthkumar.com/job-postings-pipeline/
+https://jobs.steadydata.co/
 
 ## About → Topics (15)
 
@@ -38,7 +38,7 @@ Settings → General → Social preview → upload `assets/social-preview.png` (
 
 ## Other settings
 
-- **Pages:** Settings → Pages → Source: GitHub Actions; custom domain `siddharthkumar.com` is served from the owner's site, so the dashboard lives at `/job-postings-pipeline/`. Then set the repository variable `PAGES_ENABLED=true` (Settings → Secrets and variables → Actions → Variables).
+- **Pages:** Settings → Pages → Source: GitHub Actions; Custom domain `jobs.steadydata.co` (DNS: CNAME `jobs` to `siddharthkumarx.github.io` at the steadydata.co DNS host; the domain is verified on the account), then Enforce HTTPS. The old project address forwards there (13 Dec 2026). Then set the repository variable `PAGES_ENABLED=true` (Settings → Secrets and variables → Actions → Variables).
 - **Secret `HF_TOKEN`:** a Hugging Face write token, for the dataset upload (the run skips it cleanly when absent).
 - **Default branch:** `main`. The badge URLs read `public/badges/*.json` from `main` (set in `templates/readme.yml`).
 - **Releases:** the `dataset-YYYY-MM` release is marked "latest" by every run, so the README's "Download the data" link always points at the current month.

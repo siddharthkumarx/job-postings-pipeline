@@ -6,7 +6,7 @@
 
 [![Last run](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsiddharthkumarx%2Fjob-postings-pipeline%2Fmain%2Fpublic%2Fbadges%2Flast-run.json)](public/runs.jsonl) [![Days running](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsiddharthkumarx%2Fjob-postings-pipeline%2Fmain%2Fpublic%2Fbadges%2Fdays-running.json)](public/status.json) [![Missed runs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsiddharthkumarx%2Fjob-postings-pipeline%2Fmain%2Fpublic%2Fbadges%2Fmissed-runs.json)](public/status.json) [![Open roles](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsiddharthkumarx%2Fjob-postings-pipeline%2Fmain%2Fpublic%2Fbadges%2Fjobs-tracked.json)](public/status.json) [![Tests](https://github.com/siddharthkumarx/job-postings-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/siddharthkumarx/job-postings-pipeline/actions/workflows/ci.yml) [![Code license: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code%20license-PolyForm%20Noncommercial%201.0.0-0B7468)](LICENSE) [![Data license: CC BY-NC 4.0](https://img.shields.io/badge/data%20license-CC%20BY--NC%204.0-0B7468)](LICENSE-DATA.md)
 
-**[Live dashboard](https://siddharthkumar.com/job-postings-pipeline/)** · **[Download the data](https://github.com/siddharthkumarx/job-postings-pipeline/releases/latest)**
+**[Live dashboard](https://jobs.steadydata.co/)** · **[Download the data](https://github.com/siddharthkumarx/job-postings-pipeline/releases/latest)**
 
 ## What you get
 
@@ -47,7 +47,7 @@ Compared with the run of 2026-12-11:
 1. **Collect.** Once a day, the pipeline reads the public job board of every tracked company: 779 on Greenhouse, 669 on Ashby and 52 on Lever.
 2. **Check.** Every job is cleaned and tested. Titles become role types (such as "data engineer"), locations become city and state, and salaries become yearly US dollars.
 3. **Store.** Each day's raw data is kept, so history (when a job opened, when it closed, when its salary changed) can always be rebuilt.
-4. **Deliver.** The clean table, the [dashboard](https://siddharthkumar.com/job-postings-pipeline/) and a monthly download are refreshed. A full run takes about 10 minutes.
+4. **Deliver.** The clean table, the [dashboard](https://jobs.steadydata.co/) and a monthly download are refreshed. A full run takes about 10 minutes.
 
 ![Bar chart of open data roles today: ml engineer 1,442, data engineer 449, data analyst 247, analytics engineer 116](assets/data-roles.svg)
 

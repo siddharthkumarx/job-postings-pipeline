@@ -22,7 +22,7 @@ REPO_URL = "https://github.com/siddharthkumarx/job-postings-pipeline"
 STEADYDATA = "https://steadydata.co"
 STEADYDATA_CONTACT = "https://steadydata.co/contact/"
 CONTACT_EMAIL = "hello@steadydata.co"
-PAGE_URL = "https://siddharthkumar.com/job-postings-pipeline/"
+PAGE_URL = "https://jobs.steadydata.co/"
 # The SteadyData mark, the same icon set as steadydata.co (the icon files in assets/ are
 # copied from that site's repo, not edited here).
 MARK = (

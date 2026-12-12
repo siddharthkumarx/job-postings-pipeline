@@ -22,7 +22,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://steadydata.co"
 Repository = "https://github.com/siddharthkumarx/job-postings-pipeline"
-Dashboard = "https://siddharthkumar.com/job-postings-pipeline/"
+Dashboard = "https://jobs.steadydata.co/"
 
 [project.scripts]
 jobpipe = "jobpipe.cli:main"
