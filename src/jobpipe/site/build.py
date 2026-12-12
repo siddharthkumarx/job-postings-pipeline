@@ -503,7 +503,7 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <div class="topbar">
-<a class="brand" href="{REPO_URL}">{MARK}<span>US tech hiring data</span></a>
+<a class="brand" href="https://steadydata.co/">{MARK}<span>US tech hiring data</span></a>
 <span class="by">Built by SteadyData · <a href="{STEADYDATA_CONTACT}">Get a free sample</a></span>
 </div>
 <header class="hero">
