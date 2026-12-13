@@ -279,7 +279,7 @@ def daily(
         "started_at": started_at,
         "git_sha": os.environ.get("GITHUB_SHA", "")[:12],
         "actions_run_id": os.environ.get("GITHUB_RUN_ID", ""),
-        # How the run was started and which slot it fills (D-021).
+        # How the run was started and which slot it fills (D-022).
         **schedule.run_meta(started_at),
     }
     notes: list[str] = []

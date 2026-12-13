@@ -91,7 +91,7 @@ cd dbt && uv run dbt build --profiles-dir . # needs JOBPIPE_DATA / JOBPIPE_DUCKD
 ## On-time trigger
 
 GitHub starts the 07:41 UTC schedule hours late, so the owner's own cron starts the
-daily run on time (`docs/decisions.md` D-021). The token is never put in the repository.
+daily run on time (`docs/decisions.md` D-022). The token is never put in the repository.
 
 - URL: `https://api.github.com/repos/siddharthkumarx/job-postings-pipeline/actions/workflows/daily.yml/dispatches`
 - Method: `POST`
@@ -130,7 +130,7 @@ median 8.3 h, 7–20 Nov 2026); every day has still been delivered. The README s
 "Daily runs delivered: X of Y" and the measured delay; any future on-time count
 must start from the first on-time trigger and carry its start date.
 
-Status (2026-12-11): the on-time trigger is built (D-021): slot gate, watchdog,
+Status (2026-12-11): the on-time trigger is built (D-022): slot gate, watchdog,
 per-slot accounting in `public/status.json` and the `on-time` badge, which start with
 the first slot the trigger dispatches. Until the owner's cron is set up, GitHub's late
 schedule event and the watchdog still deliver each day, counted as before.
