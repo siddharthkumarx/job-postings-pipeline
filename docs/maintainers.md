@@ -88,6 +88,31 @@ python3 scripts/check_links.py            # internal Markdown links
 cd dbt && uv run dbt build --profiles-dir . # needs JOBPIPE_DATA / JOBPIPE_DUCKDB env vars
 ```
 
+## On-time trigger
+
+GitHub starts the 07:41 UTC schedule hours late, so the owner's own cron starts the
+daily run on time (`docs/decisions.md` D-021). The token is never put in the repository.
+
+- URL: `https://api.github.com/repos/siddharthkumarx/job-postings-pipeline/actions/workflows/daily.yml/dispatches`
+- Method: `POST`
+- Headers: `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`
+- Body (fixed): `{"ref":"main","inputs":{"slot":"auto"}}`
+- Schedule: `41 7 * * *`, in UTC.
+- Token: fine-grained, this repository only, Actions read and write, 90 days. Set its
+  expiry date as `token_expires` in `config/trigger.yml`; from 14 days before it (or while
+  it is not set) the daily run keeps one `token-expiry` issue open.
+- Test: the same request with the body `{"ref":"main","inputs":{"slot":"check"}}`. Success is
+  HTTP `204` (no content); a `daily` run named "daily, slot check" appears in Actions, runs
+  nothing, and its summary says the trigger and its token work.
+- What follows: `auto` fills the slot within 10 minutes of the call (an early call waits
+  for 07:41). GitHub's late schedule event, the watchdog (`watchdog.yml`, 10:11 and 15:11
+  UTC) and any later dispatch find the slot filled and skip with a one-line reason in the
+  run summary. If no run filled the slot, the watchdog starts one with `by=watchdog`
+  (counted as late) and opens a `pipeline-alert` issue.
+- By hand: Actions, `daily`, Run workflow. Leave `slot` empty for a manual run in any
+  mode; an explicit slot time with `by` `manual` fills an open slot and counts as late.
+- What the gate would decide now: `PYTHONPATH=src python3 -m jobpipe.schedule gate --event=workflow_dispatch --slot=auto --runs public/runs.jsonl`
+
 ## Where things are
 - `docs/architecture.md`: layers, daily run, state, layout.
 - `docs/decisions.md`: every decision with its reason (sources, terms, politeness, state, taxonomy, FX, run-time estimate).
@@ -105,12 +130,19 @@ median 8.3 h, 7–20 Nov 2026); every day has still been delivered. The README s
 "Daily runs delivered: X of Y" and the measured delay; any future on-time count
 must start from the first on-time trigger and carry its start date.
 
+Status (2026-12-11): the on-time trigger is built (D-021): slot gate, watchdog,
+per-slot accounting in `public/status.json` and the `on-time` badge, which start with
+the first slot the trigger dispatches. Until the owner's cron is set up, GitHub's late
+schedule event and the watchdog still deliver each day, counted as before.
+
 Next:
-1. Each morning, check `public/runs.jsonl` / `public/status.json` and any open
+1. Set up the on-time trigger (section above), test it with the `check` body, and set
+   `token_expires` in `config/trigger.yml`.
+2. Each morning, check `public/runs.jsonl` / `public/status.json` and any open
    `pipeline-alert` issue. Fix problems and log them in `docs/incidents.md`, filling in
    both "In plain words" lines, because the README shows them. After a week of runs,
    tune the guard thresholds (D-012).
-2. Publishing was done in place on 2026-11-05 (see `docs/publish-checklist.md`). The
+3. Publishing was done in place on 2026-11-05 (see `docs/publish-checklist.md`). The
    remaining manual settings are listed there and in `docs/repo-settings.md`.
-3. Re-render `media/linkedin-hero.mp4` and `assets/social-preview.png` with
+4. Re-render `media/linkedin-hero.mp4` and `assets/social-preview.png` with
    `node scripts/render_media.js` whenever you post them, so they show current numbers.
