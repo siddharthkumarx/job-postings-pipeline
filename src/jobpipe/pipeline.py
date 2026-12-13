@@ -16,7 +16,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from jobpipe import fx, guards, ingest, publish, state, warehouse
+from jobpipe import fx, guards, ingest, publish, schedule, state, warehouse
 from jobpipe.models import SCHEMA_VERSION
 
 log = logging.getLogger("jobpipe")
@@ -272,12 +272,15 @@ def daily(
 ) -> Outcome:
     paths = paths or Paths()
     t0 = time.monotonic()
+    started_at = _now()
     entry: dict[str, Any] = {
         "run_date": run_date.isoformat(),
         "kind": "daily",
-        "started_at": _now(),
+        "started_at": started_at,
         "git_sha": os.environ.get("GITHUB_SHA", "")[:12],
         "actions_run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        # How the run was started and which slot it fills (D-021).
+        **schedule.run_meta(started_at),
     }
     notes: list[str] = []
     entry["notes"] = notes

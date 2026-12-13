@@ -12,6 +12,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from jobpipe import schedule
+
 PUBLIC_DIR = Path("public")
 PUBLIC_TABLES = [
     "fct_job_postings",
@@ -168,8 +170,14 @@ def last_per_date(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [final[d] for d in sorted(final)]
 
 
-def status(runs: list[dict[str, Any]], today: date | None = None) -> dict[str, Any]:
-    today = today or datetime.now(UTC).date()
+def status(
+    runs: list[dict[str, Any]], today: date | None = None, now: datetime | None = None
+) -> dict[str, Any]:
+    now = now or datetime.now(UTC)
+    today = today or now.date()
+    # Per-slot on-time counts from the first trigger-dispatched run on (D-021); the
+    # run-date counts below are not changed by them.
+    on_time = schedule.accounting(runs, now)
     attempts = len(runs)
     failed_attempts = sum(r.get("status") == "failed" for r in runs)
     held_attempts = sum(r.get("status") == "held" for r in runs)
@@ -202,6 +210,7 @@ def status(runs: list[dict[str, Any]], today: date | None = None) -> dict[str, A
         "jobs_tracked": (last_pub or {}).get("open_postings"),
         "rows_today": (last_pub or {}).get("postings_listed"),
         "companies_tracked": (last_pub or {}).get("companies"),
+        "schedule": on_time,
         "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 
@@ -210,8 +219,10 @@ def _badge(label: str, message: str, color: str) -> dict[str, Any]:
     return {"schemaVersion": 1, "label": label, "message": message, "color": color}
 
 
-def write_status(public_dir: Path, today: date | None = None) -> dict[str, Any]:
-    st = status(read_runs(public_dir / "runs.jsonl"), today)
+def write_status(
+    public_dir: Path, today: date | None = None, now: datetime | None = None
+) -> dict[str, Any]:
+    st = status(read_runs(public_dir / "runs.jsonl"), today, now)
     public_dir.mkdir(parents=True, exist_ok=True)
     (public_dir / "status.json").write_text(json.dumps(st, indent=2) + "\n")
     badges = public_dir / "badges"
@@ -233,6 +244,15 @@ def write_status(public_dir: Path, today: date | None = None) -> dict[str, Any]:
         "jobs-tracked": _badge("open roles", f"{jobs:,}" if jobs else "n/a", "0E8A7D"),
         "rows-today": _badge("listed today", f"{rows:,}" if rows else "n/a", "0E8A7D"),
     }
+    sched = st.get("schedule") or {}
+    if sched.get("on_time_since") and sched.get("slots"):
+        # Shown only from the first trigger-dispatched slot on, labelled with its date.
+        all_on_time = sched["on_time"] == sched["slots"]
+        items["on-time"] = _badge(
+            f"on time since {sched['on_time_since'][:10]}",
+            f"{sched['on_time']} of {sched['slots']}",
+            "0E8A7D" if all_on_time else "D98E14",
+        )
     for name, payload in items.items():
         (badges / f"{name}.json").write_text(json.dumps(payload) + "\n")
     return st
