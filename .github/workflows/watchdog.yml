@@ -1,4 +1,4 @@
-# Same-day guard for the daily run (docs/decisions.md D-021). If no run has filled the
+# Same-day guard for the daily run (docs/decisions.md D-022). If no run has filled the
 # open 07:41 UTC slot, it dispatches daily.yml for that slot with by=watchdog (counted
 # as late, never on time), opens or updates a pipeline-alert issue and fails, so GitHub
 # also emails the owner. A separate workflow with its own schedule, so a daily schedule

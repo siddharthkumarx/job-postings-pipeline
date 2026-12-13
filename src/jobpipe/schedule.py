@@ -1,4 +1,4 @@
-"""The daily workflow's schedule, its gate and its on-time accounting (D-021).
+"""The daily workflow's schedule, its gate and its on-time accounting (D-022).
 
 ``CRONS`` must equal the ``schedule`` of .github/workflows/daily.yml and
 ``WATCHDOG_CRONS`` that of .github/workflows/watchdog.yml (tests/test_schedule.py).
@@ -373,7 +373,7 @@ def slot_states(
 def accounting(
     runs: list[dict[str, Any]], now: datetime, crons: tuple[str, ...] = CRONS
 ) -> dict[str, Any]:
-    """The on-time block of ``status.json`` (D-021).
+    """The on-time block of ``status.json`` (D-022).
 
     It counts slots only from the first slot the external trigger dispatched
     (``on_time_since``); earlier runs keep what they recorded, and the run-date counts

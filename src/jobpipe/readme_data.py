@@ -123,7 +123,7 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
     its delay is that of its first published run that started at or after 07:41 UTC on
     that date. A run that started before 07:41 delivered its day but is not a delay of
     that day's schedule, so it is left out of the hours. ``before`` is the day the
-    on-time trigger took over (D-021), empty until then.
+    on-time trigger took over (D-022), empty until then.
     """
     since = schedule.trigger_since(runs)
     cut = since.date().isoformat() if since else "9999-12-31"
@@ -176,7 +176,7 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
 
 
 def schedule_text(runs: list[dict[str, Any]], status: dict[str, Any]) -> str:
-    """The README's and the dashboard's sentences on when the run starts (D-018, D-021)."""
+    """The README's and the dashboard's sentences on when the run starts (D-018, D-022)."""
     sched = schedule_note(runs)
     on_time = status.get("schedule") or {}
     since = on_time.get("on_time_since") or ""

@@ -175,7 +175,7 @@ def status(
 ) -> dict[str, Any]:
     now = now or datetime.now(UTC)
     today = today or now.date()
-    # Per-slot on-time counts from the first trigger-dispatched run on (D-021); the
+    # Per-slot on-time counts from the first trigger-dispatched run on (D-022); the
     # run-date counts below are not changed by them.
     on_time = schedule.accounting(runs, now)
     attempts = len(runs)

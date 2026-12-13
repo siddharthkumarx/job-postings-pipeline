@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "41 7 * * *" # 07:41 UTC, an odd minute to avoid the top-of-hour rush
   # GitHub starts the schedule above hours late, so the owner's own cron dispatches each
-  # slot on time with the fixed input `slot: auto` (docs/decisions.md D-021). The late
+  # slot on time with the fixed input `slot: auto` (docs/decisions.md D-022). The late
   # schedule event then finds the slot filled and skips. Without `slot`, a manual run
   # always runs, in any mode.
   workflow_dispatch:
@@ -47,7 +47,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Decides whether this start runs the pipeline (jobpipe.schedule gate, D-021): at most
+  # Decides whether this start runs the pipeline (jobpipe.schedule gate, D-022): at most
   # one pipeline run fills a slot. A manual run without a slot always runs.
   slot:
     runs-on: ubuntu-24.04
