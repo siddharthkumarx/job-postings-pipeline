@@ -17,9 +17,13 @@ week_start,role_family,open_roles,new_roles,closed_roles
 2026-11-23,ml_engineer,1487,49,56
 2026-11-30,analytics_engineer,112,16,16
 2026-11-30,data_analyst,255,19,34
-2026-11-30,data_engineer,439,31,48
+2026-11-30,data_engineer,439,31,47
 2026-11-30,ml_engineer,1444,62,100
 2026-12-07,analytics_engineer,112,13,13
-2026-12-07,data_analyst,237,22,40
+2026-12-07,data_analyst,237,21,41
 2026-12-07,data_engineer,422,29,44
-2026-12-07,ml_engineer,1403,69,115
+2026-12-07,ml_engineer,1403,69,112
+2026-12-14,analytics_engineer,108,0,0
+2026-12-14,data_analyst,228,5,0
+2026-12-14,data_engineer,416,5,0
+2026-12-14,ml_engineer,1401,21,0

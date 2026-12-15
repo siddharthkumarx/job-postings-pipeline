@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,47,2026-12-12
-closed_total,,1145,2026-12-12
-most_new,Lucid Motors,6,
-most_new,Axon,3,
-most_new,Brex,3,
-most_closed,ATOMS Careers page,83,
-most_closed,Anduril Industries,52,
-salary_changed,,7,
-title_changed,,13,
+new_total,,1000,2026-12-13
+closed_total,,46,2026-12-13
+most_new,SpaceX,54,
+most_new,Anduril Industries,38,
+most_new,Lucid Motors,33,
+most_closed,Lucid Motors,7,
+most_closed,Chainguard,3,
+salary_changed,,272,
+title_changed,,218,
