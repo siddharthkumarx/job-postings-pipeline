@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,1124,2026-12-11
-closed_total,,1175,2026-12-11
-most_new,ATOMS Careers page,81,
-most_new,SpaceX,41,
-most_new,Anduril Industries,35,
-most_closed,Anduril Industries,59,
-most_closed,SpaceX,41,
-salary_changed,,183,
-title_changed,,218,
+new_total,,972,2026-12-15
+closed_total,,1329,2026-12-15
+most_new,Anduril Industries,53,
+most_new,SpaceX,49,
+most_new,Cognition,24,
+most_closed,Anduril Industries,48,
+most_closed,SpaceX,45,
+salary_changed,,254,
+title_changed,,221,
