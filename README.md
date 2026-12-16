@@ -1,4 +1,4 @@
-![Animation: open tech jobs are spread across 1,500 company job boards; one daily run collects them into one table (real rows: SpaceX, Anduril Industries, OpenAI); result: 63,928 open roles at 1,500 US tech companies, checked every day](assets/hero.svg)
+![Animation: open tech jobs are spread across 1,500 company job boards; one daily run collects them into one table (real rows: SpaceX, Anduril Industries, OpenAI); result: 64,421 open roles at 1,500 US tech companies, checked every day](assets/hero.svg)
 
 # US tech hiring data, checked every day
 
@@ -20,22 +20,22 @@ One row per job: company, job title, location, remote or on-site, salary range w
 | Databricks | [AI Engineer – Forward Deployed Engineering (AI…](https://databricks.com/company/careers/open-positions/job?gh_jid=8931449002) | MD | Not stated | $182,000 to $250,208 | 2026-12-08 |
 | Anthropic | [ML/Research Engineer, Safeguards](https://job-boards.greenhouse.io/anthropic/jobs/4949336008) | San Francisco, CA | Hybrid | $350,000 to $500,000 | 2026-11-04 |
 
-The latest run counts 63,928 open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary).
+The latest run counts 64,421 open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary).
 
 ### What changed today
 
-Open roles on 2026-12-16: 63,928 open = 61,933 listed today + 1,176 missing once (closed after a 2nd miss) + 819 on 27 boards not read today.
+Open roles on 2026-12-16: 64,421 open = 61,784 listed today + 1,818 missing once (closed after a 2nd miss) + 819 on 27 boards not read today.
 
 Compared with the run of 2026-12-15:
 
-- **972 new roles** opened, most at Anduril Industries (53), SpaceX (49), Cognition (24).
-- **1,329 roles closed**, most at Anduril Industries (48), SpaceX (45).
-- **254 salary ranges** and **221 job titles** were edited by the companies.
+- **1,409 new roles** opened, most at Anduril Industries (88), SpaceX (69), Lucid Motors (41).
+- **1,319 roles closed**, most at Anduril Industries (48), SpaceX (45).
+- **326 salary ranges** and **307 job titles** were edited by the companies.
 
 ## Why you can trust this data
 
 - **Spot-checked against a second source.** Every run re-reads 30 random jobs one by one from a second official address at the job board and compares the title and location. Latest run (2026-12-16): 30 of 30 matched.
-- **Doubtful values are held back, not guessed.** In the latest run, 87 salary figures that looked wrong (far outside any normal yearly pay once converted) were left empty instead of published, and 15 malformed job ads were set aside. If a whole run looks wrong, it is not published at all and yesterday's data stays up until it is fixed.
+- **Doubtful values are held back, not guessed.** In the latest run, 88 salary figures that looked wrong (far outside any normal yearly pay once converted) were left empty instead of published, and 15 malformed job ads were set aside. If a whole run looks wrong, it is not published at all and yesterday's data stays up until it is fixed.
 - **Nothing silently missing.** 1,473 of 1,500 company job boards were read in the latest run; a board that could not be read keeps its open jobs until it is read again. A job only counts as closed after it is missing on two days in a row, so one bad day cannot wipe out real openings.
 - **Polite collection.** One request per company per day, plus the 30 spot checks (1,530 requests in the latest run), a short pause between requests, no logins, and only the official public job-board feeds that the companies use for their own career pages.
 - **Daily runs delivered: 40 of 43.** The latest run passed all 95 automatic data checks. Missed or held days are counted in public: see the badges above and the [run log](public/runs.jsonl).
@@ -49,7 +49,7 @@ Compared with the run of 2026-12-15:
 3. **Store.** Each day's raw data is kept, so history (when a job opened, when it closed, when its salary changed) can always be rebuilt.
 4. **Deliver.** The clean table, the [dashboard](https://jobs.steadydata.co/) and a monthly download are refreshed. A full run takes about 10 minutes.
 
-![Bar chart of open data roles today: ml engineer 1,430, data engineer 436, data analyst 233, analytics engineer 112](assets/data-roles.svg)
+![Bar chart of open data roles today: ml engineer 1,436, data engineer 435, data analyst 236, analytics engineer 113](assets/data-roles.svg)
 
 ![The live dashboard: companies tracked, open roles, daily runs delivered, hiring trends, role families, data roles, salary bands and days open](assets/dashboard.png)
 
@@ -88,7 +88,7 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The latest run was on 2026-12-16, and daily runs delivered so far: 40 of 43. The badges at the top always show the last run and any missed days. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 0.0 to 15.7 hours late (median 8.9 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
+Every company's job board is read once a day. The latest run was on 2026-12-16, and daily runs delivered so far: 40 of 43. The badges at the top always show the last run and any missed days. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 0.0 to 15.7 hours late (median 9.8 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
 
 **What happens when a site changes?**
 The daily checks notice it: that day's data is held back instead of published, yesterday's data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
