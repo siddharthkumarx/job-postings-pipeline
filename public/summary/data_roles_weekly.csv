@@ -6,11 +6,11 @@ week_start,role_family,open_roles,new_roles,closed_roles
 2026-11-09,analytics_engineer,112,10,9
 2026-11-09,data_analyst,295,26,28
 2026-11-09,data_engineer,480,41,52
-2026-11-09,ml_engineer,1514,89,115
+2026-11-09,ml_engineer,1514,90,114
 2026-11-16,analytics_engineer,110,9,15
 2026-11-16,data_analyst,282,23,36
 2026-11-16,data_engineer,475,39,43
-2026-11-16,ml_engineer,1497,70,91
+2026-11-16,ml_engineer,1497,70,90
 2026-11-23,analytics_engineer,110,13,12
 2026-11-23,data_analyst,269,15,24
 2026-11-23,data_engineer,459,15,25
@@ -22,8 +22,8 @@ week_start,role_family,open_roles,new_roles,closed_roles
 2026-12-07,analytics_engineer,112,13,13
 2026-12-07,data_analyst,237,21,40
 2026-12-07,data_engineer,422,29,44
-2026-12-07,ml_engineer,1403,69,112
-2026-12-14,analytics_engineer,107,3,4
-2026-12-14,data_analyst,226,10,13
-2026-12-14,data_engineer,417,14,12
-2026-12-14,ml_engineer,1388,37,27
+2026-12-07,ml_engineer,1403,69,111
+2026-12-14,analytics_engineer,105,4,7
+2026-12-14,data_analyst,228,14,21
+2026-12-14,data_engineer,416,17,18
+2026-12-14,ml_engineer,1389,47,59
