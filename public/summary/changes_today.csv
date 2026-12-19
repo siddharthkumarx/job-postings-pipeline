@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,926,2026-12-17
-closed_total,,751,2026-12-17
-most_new,SpaceX,43,
-most_new,Anduril Industries,38,
-most_new,OpenAI,26,
-most_closed,Anduril Industries,22,
-most_closed,SpaceX,21,
-salary_changed,,246,
-title_changed,,223,
+new_total,,852,2026-12-18
+closed_total,,1169,2026-12-18
+most_new,SpaceX,40,
+most_new,Anduril Industries,34,
+most_new,OpenAI,20,
+most_closed,Databricks,33,
+most_closed,SpaceX,33,
+salary_changed,,117,
+title_changed,,127,
