@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,22,2026-12-19
-closed_total,,969,2026-12-19
-most_new,Anduril Industries,3,
-most_new,Lucid Motors,3,
-most_new,Astera Labs,2,
-most_closed,SpaceX,37,
-most_closed,Anduril Industries,35,
-salary_changed,,15,
-title_changed,,4,
+new_total,,304,2026-12-20
+closed_total,,50,2026-12-20
+most_new,Sieve,12,
+most_new,9th Way Insignia,11,
+most_new,OneTrust,11,
+most_closed,NewsBreak,10,
+most_closed,OpenAI,4,
+salary_changed,,52,
+title_changed,,48,
