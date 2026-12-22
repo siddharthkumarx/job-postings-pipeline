@@ -211,6 +211,15 @@ def test_watchdog_check_dispatches_only_an_open_unfilled_slot(
     ]
 
 
+def test_only_the_job_that_commits_may_write() -> None:
+    daily = yaml.safe_load((WF / "daily.yml").read_text())
+    assert daily["permissions"] == {"contents": "read"}
+    jobs = daily["jobs"]
+    assert jobs["pipeline"]["permissions"] == {"contents": "write", "issues": "write"}
+    assert jobs["pages"]["permissions"] == {"pages": "write", "id-token": "write"}
+    assert "permissions" not in jobs["slot"]
+
+
 def test_watchdog_dispatches_by_watchdog_and_those_runs_are_late() -> None:
     wd = yaml.safe_load((WF / "watchdog.yml").read_text())
     steps = {s.get("id"): s for s in wd["jobs"]["check"]["steps"] if s.get("id")}

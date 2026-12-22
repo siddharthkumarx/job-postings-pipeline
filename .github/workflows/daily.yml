@@ -38,9 +38,9 @@ on:
         type: string
         default: ""
 
+# Each job asks for what it needs; only the job that commits may write.
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: daily-pipeline
@@ -92,6 +92,10 @@ jobs:
     if: ${{ !cancelled() && needs.slot.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    # The data commit and the alert issues.
+    permissions:
+      contents: write
+      issues: write
     outputs:
       status: ${{ steps.run.outputs.status }}
     steps:
