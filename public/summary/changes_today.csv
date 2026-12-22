@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,304,2026-12-20
-closed_total,,50,2026-12-20
-most_new,Sieve,12,
-most_new,9th Way Insignia,11,
-most_new,OneTrust,11,
-most_closed,NewsBreak,10,
-most_closed,OpenAI,4,
-salary_changed,,52,
-title_changed,,48,
+new_total,,792,2026-12-21
+closed_total,,482,2026-12-21
+most_new,SpaceX,38,
+most_new,Rocket Lab Corporation,33,
+most_new,Anduril Industries,31,
+most_closed,Altana,20,
+most_closed,Stripe,12,
+salary_changed,,155,
+title_changed,,134,
