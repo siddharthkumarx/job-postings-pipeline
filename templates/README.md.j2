@@ -1,12 +1,16 @@
-![{{ hero_alt }}](assets/hero.svg)
-
 # US tech hiring data, checked every day
 
 **Every open job at {{ companies | num }} US tech companies, collected every day from their public job boards and delivered as one clean table you can download, filter and chart.**
 
-[![Last run]({{ badge('last-run') }})](public/runs.jsonl) [![Days running]({{ badge('days-running') }})](public/status.json) [![Missed runs]({{ badge('missed-runs') }})](public/status.json) {% if on_time %}[![On time]({{ badge('on-time') }})](public/status.json) {% endif %}[![Open roles]({{ badge('jobs-tracked') }})](public/status.json) [![Tests](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml) [![Code license: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code%20license-PolyForm%20Noncommercial%201.0.0-0B7468)](LICENSE) [![Data license: CC BY-NC 4.0](https://img.shields.io/badge/data%20license-CC%20BY--NC%204.0-0B7468)](LICENSE-DATA.md)
+Latest run, {{ run_date }}: **{{ open_jobs | num }} open roles**, {{ boards_ok | num }} of {{ boards | num }} company job boards read.
 
-**[Live dashboard]({{ cfg.dashboard_url }})** · **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
+**[Open the live dashboard]({{ cfg.dashboard_url }})** · **[Want this for your competitors? Free sample]({{ cfg.free_sample_url }})**
+
+![{{ hero_alt }}](assets/hero.svg)
+
+Built and run by {{ cfg.owner }}, Founder of [{{ cfg.brand }}]({{ cfg.brand_url }}). SteadyData is a founder-led e-commerce price and stock monitoring service for DTC brands, Shopify stores and online retailers. This pipeline is the public proof of scale: the same daily reading and checking, on {{ boards | num }} sources in one run.
+
+[![Last run]({{ badge('last-run') }})](public/runs.jsonl) [![Missed runs]({{ badge('missed-runs') }})](public/status.json) {% if on_time %}[![On time]({{ badge('on-time') }})](public/status.json) {% endif %}[![Open roles]({{ badge('jobs-tracked') }})](public/status.json) [![Tests](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml) [![Code license: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code%20license-PolyForm%20Noncommercial%201.0.0-0B7468)](LICENSE) [![Data license: CC BY-NC 4.0](https://img.shields.io/badge/data%20license-CC%20BY--NC%204.0-0B7468)](LICENSE-DATA.md)
 
 ## What you get
 
@@ -17,7 +21,7 @@ One row per job: company, job title, location, remote or on-site, salary range w
 {% for r in real_rows -%}
 | {{ r.company_name }} | [{{ r.title | short(48) }}]({{ r.job_url }}) | {{ r.location }} | {{ r.remote_type | worktype }} | {{ r | salary }} | {{ r.first_seen }} |
 {% endfor %}
-The latest run counts {{ open_jobs | num }} open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary).
+The latest run counts {{ open_jobs | num }} open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
 
 ### What changed today
 
@@ -38,21 +42,20 @@ Compared with the run of {{ prev_date }}:
 ## Why you can trust this data
 
 {% if spot.get('checked') -%}
-- **Spot-checked against a second source.** Every run re-reads {{ spot.sample }} random jobs one by one from a second official address at the job board and compares the title and location. Latest run ({{ spot_date }}): {{ spot.matched }} of {{ spot.checked }} matched{% if spot.get('gone') %}, and {{ spot.gone }} had closed in the minutes between the two reads{% endif %}.
+- **Spot-checked against a second source.** Every run re-reads {{ spot.sample }} random jobs from a second official address at the job board. Latest run ({{ spot_date }}): {{ spot.matched }} of {{ spot.checked }} matched{% if spot.get('gone') %}, and {{ spot.gone }} had closed in the minutes between the two reads{% endif %}.
 {% endif -%}
-- **Doubtful values are held back, not guessed.** In the latest run, {{ q.salaries_held_back | num }} salary figures that looked wrong (far outside any normal yearly pay once converted) were left empty instead of published, and {{ invalid | num }} malformed job ads were set aside. If a whole run looks wrong, it is not published at all and yesterday's data stays up until it is fixed.
-- **Nothing silently missing.** {{ boards_ok | num }} of {{ boards | num }} company job boards were read in the latest run; a board that could not be read keeps its open jobs until it is read again. A job only counts as closed after it is missing on two days in a row, so one bad day cannot wipe out real openings.
-- **Polite collection.** One request per company per day, plus the {{ spot.get('sample', 0) }} spot checks ({{ requests | num }} requests in the latest run), a short pause between requests, no logins, and only the official public job-board feeds that the companies use for their own career pages.
-- **Daily runs delivered: {{ delivered | num }} of {{ due | num }}.** The latest run passed all {{ tests | num }} automatic data checks. Missed or held days are counted in public: see the badges above and the [run log](public/runs.jsonl).
+- **Doubtful values are held back, not guessed.** In the latest run, {{ q.salaries_held_back | num }} salary figures that looked wrong were left empty and {{ invalid | num }} malformed job ads were set aside. A run that looks wrong as a whole is not published; yesterday's data stays up.
+- **Nothing silently missing.** {{ boards_ok | num }} of {{ boards | num }} company job boards were read in the latest run. A job counts as closed only after it is missing on two days in a row.
+- **Polite collection.** One request per company per day plus the spot checks ({{ requests | num }} requests in the latest run), no logins, official public job-board feeds only.
+- **Daily runs delivered: {{ delivered | num }} of {{ due | num }}.** The latest run passed all {{ tests | num }} automatic data checks. Missed or held days are counted in public: see the [run log](public/runs.jsonl).
+
+Every rule behind these lines: [docs/method.md](docs/method.md).
 
 ## How it works
 
 ![{{ pipeline_alt }}](assets/pipeline.svg)
 
-1. **Collect.** Once a day, the pipeline reads the public job board of every tracked company: {{ by_provider.greenhouse | num }} on Greenhouse, {{ by_provider.ashby | num }} on Ashby and {{ by_provider.lever | num }} on Lever.
-2. **Check.** Every job is cleaned and tested. Titles become role types (such as "data engineer"), locations become city and state, and salaries become yearly US dollars.
-3. **Store.** Each day's raw data is kept, so history (when a job opened, when it closed, when its salary changed) can always be rebuilt.
-4. **Deliver.** The clean table, the [dashboard]({{ cfg.dashboard_url }}) and a monthly download are refreshed. A full run takes about {{ minutes | round | int }} minutes.
+Once a day the pipeline reads the public job board of every tracked company ({{ by_provider.greenhouse | num }} on Greenhouse, {{ by_provider.ashby | num }} on Ashby, {{ by_provider.lever | num }} on Lever), cleans and tests every job, keeps the history, and refreshes the table, the [dashboard]({{ cfg.dashboard_url }}) and a monthly download. A full run takes about {{ minutes | round | int }} minutes.
 
 ![{{ data_roles_alt }}](assets/data-roles.svg)
 
@@ -60,13 +63,13 @@ Compared with the run of {{ prev_date }}:
 
 ## What broke and how I fixed it
 
-Every pipeline breaks sometimes. What matters is that problems are caught before bad data reaches you, fixed quickly and written down. Real incidents from the [incident log](docs/incidents.md):
-
 ![{{ maintenance_alt }}](assets/maintenance-loop.svg)
 
-{% for inc in incidents -%}
+{% for inc in incidents[:3] -%}
 - **{{ inc.date }}: {{ inc.title }}.** {{ inc.plain }} {{ inc.fix_plain }}
 {% endfor %}
+Every incident, with its cause and fix: [docs/incidents.md](docs/incidents.md).
+
 ## Who uses data like this
 
 - **Recruiters and staffing teams** see which companies are hiring for which roles, and where, before they make a call.
@@ -78,7 +81,6 @@ Every pipeline breaks sometimes. What matters is that problems are caught before
 {{ cfg.brand }} builds custom data feeds like this one for your own target sites: job boards, competitor career pages, marketplaces, price lists and other public data.
 
 - **Free sample first.** Up to 1,000 real rows from your own target sites within 48 hours, before you pay anything.
-- **Fixed quote.** After the free sample you get a fixed quote, with no hourly billing.
 - **Data on schedule.** Delivered daily or weekly as Excel, CSV, JSON or Google Sheets.
 
 No sales calls needed. Everything by email.
@@ -88,13 +90,10 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The latest run was on {{ run_date }}, and daily runs delivered so far: {{ delivered | num }} of {{ due | num }}. The badges at the top always show the last run and any missed days.{% if sched_text %} {{ sched_text }}{% endif %}
+Every company's job board is read once a day. The latest run was on {{ run_date }}, and daily runs delivered so far: {{ delivered | num }} of {{ due | num }}.{% if sched_text %} {{ sched_text }}{% endif %}
 
 **What happens when a site changes?**
 The daily checks notice it: that day's data is held back instead of published, yesterday's data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
-
-**Which formats can I get?**
-For a custom feed: Excel, CSV, JSON or Google Sheets, delivered daily or weekly. This project itself publishes CSV summaries and a monthly Parquet file (a compact file format that data tools read quickly).
 
 **Can you track my competitors' sites?**
 Yes, if the information is publicly visible without logging in. Email the list of sites to [{{ cfg.contact_email }}](mailto:{{ cfg.contact_email }}). {{ cfg.brand }} checks what can be collected and how often, then sends a free sample.
@@ -102,71 +101,36 @@ Yes, if the information is publicly visible without logging in. Email the list o
 **Is it legal and polite?**
 This project reads only public pages and official public feeds, follows each site's published rate limits, collects no personal data and links back to every original posting. See [Data use and compliance](#data-use-and-compliance).
 
-**How does pricing work?**
-Custom feeds get a fixed quote after the free sample, once both sides know exactly what the data looks like. Monitoring plans are listed on [{{ cfg.brand_site }}/pricing]({{ cfg.pricing_url }}).
+**Where are the plans?**
+On [{{ cfg.brand_site }}/pricing]({{ cfg.pricing_url }}). Custom feeds get a fixed quote after the free sample.
 
 ## Data dictionary
 
 One row per job posting ever seen. Real values are from the run of {{ run_date }}.
+
+<details>
+<summary>Every field, with its real value</summary>
 
 | Field | Type | Meaning | Real value ({{ run_date }}) |
 |---|---|---|---|
 {% for f in dictionary -%}
 | `{{ f.name }}` | {{ f.type }} | {{ f.meaning }} | {{ f.real_value }} |
 {% endfor %}
+
+</details>
+
 <details>
 <summary><b>For engineers</b></summary>
 
-### Architecture
-
-Daily GitHub Actions run → polite async collector (httpx, per-host limits, retries only on 429/5xx, Retry-After honoured, a block stops that host) → one Pydantic record per posting, with free text dropped → **bronze** Parquet per run date, stored as GitHub Release assets → **dbt-duckdb**: silver (staging) → history (lifecycle, SCD2) → gold marts with enforced contracts → quality gates (dbt tests, row-count and null-rate guards) → publish or hold → summary CSVs, monthly dataset, `status.json` badges, static dashboard and this README, re-rendered every run. Details: [docs/architecture.md](docs/architecture.md).
-
-![{{ lineage_alt }}](assets/dbt-lineage.svg)
-
-### Data model
-
-| Layer | Models | Notes |
-|---|---|---|
-| Bronze | `postings`, `board_runs`, `fx` Parquet per run date | API fields minus free text and personal fields; descriptions are read in memory only for salary, remote and seniority hints, plus a SHA-256 |
-| Silver | `stg_postings`, `stg_board_runs`, `stg_fx_rates`, `stg_tracked_boards` | incremental, delete+insert by run date (idempotent) |
-| History | `int_postings_daily`, `int_posting_lifecycle`, `int_posting_versions`, `int_title_labels`, `int_locations` | first/last seen, closed after 2 missed successful fetches, SCD2 on title/location/salary, versioned role taxonomy |
-| Gold | `fct_job_postings`, `dim_company`, `mart_weekly_open_roles`, `mart_days_open_bands`, `mart_salary_bands`, `mart_hiring_velocity`, `mart_data_roles` | dbt contracts enforced; schema in [docs/data-contracts.md](docs/data-contracts.md) |
-
-### Repository layout
-
-```
-src/jobpipe/        collector, models, state, guards, publish, dashboard, visuals, README renderer
-dbt/                dbt project (staging, intermediate, marts, seeds, tests)
-seeds/boards.csv    the {{ companies | num }} tracked boards (how they were chosen: docs/sources.md)
-public/             run log, status.json, badges and summary CSVs (committed by every run)
-templates/          README and dataset-card templates
-checks/             live checks run on GitHub Actions and their results
-tests/              pytest, golden fixtures from real boards
-docs/               decisions, contracts, sources, incidents, architecture
-```
-
-### Run it locally
+Python (httpx, Pydantic), dbt and DuckDB on GitHub Actions: bronze Parquet per day, tested models, gold tables with enforced contracts, and a run that is published or held.
 
 ```bash
 git clone https://github.com/{{ cfg.public_repo }}.git && cd {{ cfg.public_repo.split('/')[1] }}
 uv sync
 uv run pytest
-uv run jobpipe fixtures-build --dir data/fixtures
-uv run jobpipe site --duckdb data/fixtures/warehouse.duckdb --public data/fixtures/public --out site
 ```
 
-`jobpipe fixtures-build` runs the full dbt project on test fixtures, offline. A live run (`uv run jobpipe run`) needs network access and a `GITHUB_TOKEN` with `contents: write`, because state is stored in Release assets. `jobpipe backfill --from A --to B` replays stored snapshots, and `jobpipe rebuild` rebuilds the warehouse from every snapshot.
-
-### Tests and CI
-
-`ruff`, `mypy --strict`, `pytest` (unit tests, golden fixtures from 5 real boards, end-to-end runs against a local stand-in for the GitHub API), a dbt build with {{ dbt_tests }} data tests on test fixtures, `pip-audit`, `gitleaks`, an internal link check, a 50 MB file guard and a commit-message check. Workflows: [ci.yml](.github/workflows/ci.yml), [daily.yml](.github/workflows/daily.yml), [checks.yml](.github/workflows/checks.yml).
-
-### Key decisions
-
-- [Sources, terms and politeness](docs/decisions.md#d-001-sources-official-public-job-board-apis-only-checked-2026-11-03): official public job-board APIs only; Lever at ≤ 1 request/s.
-- [Where state lives](docs/decisions.md#d-007-where-state-lives-github-release-assets): GitHub Release assets, with the warehouse rebuildable from bronze.
-- [Lifecycle definitions](docs/decisions.md#d-011-lifecycle-definitions) and [quality gates](docs/decisions.md#d-012-quality-gates-and-holds).
-- [How the {{ companies | num }} companies were chosen](docs/sources.md) and [run-time budget](docs/decisions.md#d-009-daily-run-time-budget--45-min-lever-at-1-requests).
+Data model, repository layout, local runs, tests and key decisions: [docs/engineering.md](docs/engineering.md). Full design: [docs/architecture.md](docs/architecture.md).
 
 </details>
 

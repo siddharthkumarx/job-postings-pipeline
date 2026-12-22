@@ -4,32 +4,25 @@ The repo was published in place (see `docs/publish-checklist.md`); these are the
 
 ## About → Description (under 350 characters)
 
-Daily web scraping and data engineering pipeline: every open job at 1,500 US tech companies, collected from public Greenhouse, Lever and Ashby job boards, tested with dbt and published as a free dataset (CSV, Parquet) and dashboard. Python, DuckDB, dbt, GitHub Actions. A SteadyData proof project.
+Every open job at 1,500 US tech companies, read daily from public job boards, tested, and published as a free dataset (CSV, Parquet) with a live dashboard. Python, dbt, DuckDB. Built by SteadyData.
 
-(297 characters)
+(197 characters)
 
 ## About → Website
 
 https://jobs.steadydata.co/
 
-## About → Topics (15)
+## About → Topics (8)
 
 ```
-web-scraping
-data-engineering
 job-postings
 hiring-data
 labor-market
+open-data
+web-scraping
+data-pipeline
 dbt
 duckdb
-python
-etl-pipeline
-data-pipeline
-github-actions
-open-data
-salary-data
-greenhouse
-data-quality
 ```
 
 ## Social preview
