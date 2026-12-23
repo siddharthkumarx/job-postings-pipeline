@@ -40,7 +40,7 @@ uv run jobpipe fixtures-build --dir data/fixtures
 uv run jobpipe site --duckdb data/fixtures/warehouse.duckdb --public data/fixtures/public --out site
 ```
 
-`jobpipe fixtures-build` runs the full dbt project on test fixtures, offline. A live run (`uv run jobpipe run`) needs network access and a `GITHUB_TOKEN` with `contents: write`, because state is stored in Release assets. `jobpipe backfill --from A --to B` replays stored snapshots, and `jobpipe rebuild` rebuilds the warehouse from every snapshot.
+`jobpipe fixtures-build` runs the full dbt project on test fixtures, offline. A live run (`uv run jobpipe run`) needs network access and a `GITHUB_TOKEN` with `contents: write`, because state is stored in Release assets. `jobpipe backfill --from A --to B` replays stored snapshots, and `jobpipe rebuild` rebuilds the history from every stored day; a daily run does the same by itself when the history is missing, damaged or made with other rules.
 
 ## Tests and CI
 

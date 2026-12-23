@@ -62,6 +62,9 @@ ignore = ["S101", "RUF001", "RUF003", "PT018"]
 "src/jobpipe/visuals/build.py" = ["E501"]
 # Live-check runner calls fixed commands (uv/playwright), never user input.
 "src/jobpipe/checks.py" = ["S603", "S607"]
+# The commit step of the daily run: fixed git commands on the run's own files.
+"src/jobpipe/deliver.py" = ["S603", "S607"]
+"src/jobpipe/pipeline.py" = ["S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"

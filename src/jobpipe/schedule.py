@@ -237,6 +237,17 @@ def check_slot(
     }
 
 
+def _next_slot_after_a_missed_one(
+    runs: list[dict[str, Any]], now: datetime, crons: tuple[str, ...]
+) -> datetime | None:
+    """GitHub started yesterday's event after midnight and nothing else filled that slot: the
+    event runs as today's, or a schedule that is always this late would never run at all."""
+    if check_slot(runs, now, None, crons)["covered"] == "true":
+        return None
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    return next(slots(now, midnight, crons), None)
+
+
 def gate(
     event: str,
     runs: list[dict[str, Any]],
@@ -249,7 +260,8 @@ def gate(
 ) -> dict[str, str]:
     """Should this start of the daily workflow run the pipeline?
 
-    - A ``schedule`` event runs only for the open slot, and only if no run filled it.
+    - A ``schedule`` event runs only for the open slot, and only if no run filled it. One
+      that arrives after midnight runs for the new day's slot if the old one was missed.
     - A dispatch without a slot is a manual run and always runs (any ``mode``).
     - ``slot: check`` never runs: it proves that the trigger and its token work.
     - ``slot: auto`` names the slot within 10 minutes of now and then follows the
@@ -270,7 +282,7 @@ def gate(
 
     stamp = now.strftime("%Y-%m-%dT%H:%MZ")
     if event == "schedule":
-        current = open_slot(now, crons)
+        current = open_slot(now, crons) or _next_slot_after_a_missed_one(runs, now, crons)
         if current is None:
             return out(False, f"schedule event at {stamp}: no open slot: skipped")
         c = check_slot(runs, now, current, crons)

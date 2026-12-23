@@ -61,15 +61,15 @@ any name, email or phone number.
 
 ## Daily run (`jobpipe run --date D`)
 
-1. **restore state**: download `warehouse.duckdb.gz` and `state/state.json` from the `state` Release. If absent or unreadable, `jobpipe rebuild` downloads every bronze asset and replays it.
-2. **ingest**: fetch all boards with the polite client (`docs/decisions.md` D-002), write bronze for D, upload bronze assets (replacing any earlier upload for D, so the run is idempotent).
-3. **fx**: fetch ECB reference rates, write the bronze fx file.
-4. **catch up** (only when a snapshot was restored; a rebuild already has every day): download the bronze of every unpublished day since the snapshot (held runs, or runs that failed after storing bronze), once each, oldest first (`pipeline.load_unpublished`). It runs after D's bronze is stored, so a failed download never loses D, and it keeps D's fx file.
+1. **ingest**: fetch all boards with the polite client (`docs/decisions.md` D-002), write bronze for D, upload bronze assets (replacing any earlier upload for D, so the run is idempotent). This comes first: the boards cannot show the past (D-024).
+2. **fx**: fetch ECB reference rates, write the bronze fx file; when the ECB cannot be read, use the newest stored one.
+3. **restore the history**: download `history.tar` from the `state` Release. If it is absent, unreadable or made with other rules, download every bronze asset and replay it.
+4. **catch up** (only when a snapshot was restored; a rebuild already has every day): download the bronze of every unpublished day since the snapshot (held runs, or runs that failed after storing bronze), once each, oldest first (`pipeline.load_unpublished`). An incomplete or damaged day is left out and reported.
 5. **dbt build**: `dbt build --vars '{run_from: F, run_to: D}'`, where F is the oldest day loaded in step 4 (or D). Incremental models delete and re-insert the run dates in range; history and marts recompute from silver, so a run after a hold ends with the same tables as clean days.
 6. **guards**: row-count change vs the last good run, null rates on key columns, share of boards fetched OK. A failure marks the run **held**.
-7. **publish** (only if not held): export public tables, summary CSVs, `status.json`, monthly dataset asset, optional HF upload, dbt docs, dashboard.
-8. **persist**: append to `public/runs.jsonl` (always), commit `public/`, upload the warehouse snapshot (only when published, so state is always the last good build). Its `state.json` lists every bronze date it holds, held days included, so no day is loaded twice. A day without any postings (every board failed) is not listed, because it leaves no rows in silver to validate.
-9. **alert**: a failed or held run opens or updates a GitHub issue labelled `pipeline-alert`.
+7. **publish** (only if not held): build the public tables, summary CSVs, `status.json`, dbt docs and dashboard in a folder aside, upload the monthly dataset asset (and Hugging Face, when it is switched on), then put the folder in place in one step.
+8. **persist**: append to `public/runs.jsonl` (always), commit `public/` (`jobpipe.deliver`), upload `history.tar` (only when published, so state is always the last good build). Its `state.json` lists every bronze date it holds, held days included, so no day is loaded twice. A day without any postings (every board failed) is not listed, because it leaves no rows in silver to validate.
+9. **alert**: a run that failed, was held or could not be pushed opens or updates a GitHub issue labelled `pipeline-alert`. A published run with something to look at keeps one issue labelled `pipeline-notes` (D-024).
 
 `jobpipe backfill --from A --to B` re-processes stored bronze snapshots for that
 date range: it first loads any unpublished days between the snapshot and A (as
@@ -80,7 +80,7 @@ be backfilled; they are counted as missed runs.
 ## State
 
 The source of truth is bronze in GitHub Release assets (`docs/decisions.md`
-D-007). The warehouse file is a cache of the last good build and can always be
+D-007). `history.tar` is a cache of the last good build and can always be
 rebuilt from bronze. Git holds only code, seeds, small public outputs (<1 MB each)
 and check results; every file in git stays under 50 MB (CI enforces it).
 

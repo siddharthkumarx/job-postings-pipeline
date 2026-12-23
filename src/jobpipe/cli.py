@@ -7,6 +7,8 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+OWNER_NOTES = Path("data/owner-notes.md")  # read by daily.yml, "Tell the owner"
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="jobpipe")
@@ -26,7 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     p_sel.add_argument("--target", type=int, default=1500)
 
     p_run = sub.add_parser("run", help="daily run for one date (needs network + GITHUB_TOKEN)")
-    p_run.add_argument("--date", type=date.fromisoformat, default=None, help="UTC run date")
+    p_run.add_argument(
+        "--date", type=date.fromisoformat, default=None, help="today (UTC) or nothing"
+    )
 
     p_bf = sub.add_parser("backfill", help="re-process stored bronze snapshots for a date range")
     p_bf.add_argument("--from", dest="d_from", type=date.fromisoformat, required=True)
@@ -36,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     p_rh.add_argument("--date", type=date.fromisoformat, required=True)
 
     sub.add_parser("rebuild", help="rebuild the warehouse from every bronze snapshot")
+
+    sub.add_parser("log-cut-off", help="log a run that was killed before it logged itself")
 
     p_fx = sub.add_parser("fixtures-build", help="dbt build on test fixtures (offline)")
     p_fx.add_argument("--dir", type=Path, default=Path("data/fixtures"))
@@ -52,11 +58,24 @@ def main(argv: list[str] | None = None) -> int:
         from jobpipe.readme import main as readme_main
 
         return readme_main()
+    if args.cmd == "log-cut-off":
+        from jobpipe import pipeline
+
+        print("logged as failed" if pipeline.log_cut_off() else "the run logged itself")
+        return 0
     if args.cmd in ("run", "backfill", "release-hold", "rebuild"):
         from jobpipe import pipeline
 
         if args.cmd == "run":
-            outcome = pipeline.daily(args.date or datetime.now(UTC).date())
+            today = datetime.now(UTC).date()
+            if args.date not in (None, today):
+                print(
+                    f"the boards only show today ({today}), so a run cannot read {args.date}; "
+                    "use backfill for a stored day",
+                    file=sys.stderr,
+                )
+                return 1
+            outcome = pipeline.daily(today)
         elif args.cmd == "backfill":
             outcome = pipeline.backfill(args.d_from, args.d_to)
         elif args.cmd == "release-hold":
@@ -64,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             outcome = pipeline.rebuild()
         print(pipeline.dump(outcome))
+        OWNER_NOTES.parent.mkdir(exist_ok=True)
+        OWNER_NOTES.write_text(pipeline.owner_notes(outcome))
         return outcome.exit_code
     if args.cmd == "fixtures-build":
         from jobpipe import pipeline

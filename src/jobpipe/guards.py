@@ -226,6 +226,27 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
     )
 
 
+def gone_boards(duckdb_path: Path) -> list[str]:
+    """One line for the owner per board that answers "not found" for good (D-023)."""
+    import duckdb
+
+    con = duckdb.connect(str(duckdb_path))
+    try:
+        rows = con.execute(
+            "select c.provider, c.board, c.company_name, g.gone_on, "
+            "(select count(*) from gold.fct_job_postings as f where f.company_id = c.company_id "
+            " and f.board_gone_on is not null and f.closed_on is null) "
+            "from history.int_board_gone as g inner join gold.dim_company as c using (company_id) "
+            "where g.back_on is null and g.reason = 'not_found' order by g.gone_on, 1, 2"
+        ).fetchall()
+    finally:
+        con.close()
+    return [
+        f"board {p}/{b} ({name}) no longer exists: its {n} roles left the counts on {day}"
+        for p, b, name, day, n in rows
+    ]
+
+
 def evaluate(current: RunStats, previous: dict[str, Any] | None) -> list[str]:
     reasons: list[str] = []
     if current.postings_listed == 0:

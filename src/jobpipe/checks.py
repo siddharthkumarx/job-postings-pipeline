@@ -173,12 +173,11 @@ def _site_screenshots(params: dict[str, Any], out: Path) -> dict[str, Any]:
     """Restore the last good warehouse, build the dashboard and screenshot it (Playwright)."""
     import subprocess
 
-    from jobpipe import state
+    from jobpipe import pipeline, state
     from jobpipe.site import build as site_build
 
     work = Path("data/check-site")
-    gh = state.GitHubReleases()
-    st = state.pull_warehouse(gh, work / "warehouse.duckdb")
+    st = pipeline.last_good(state.GitHubReleases(), work)
     if st is None:
         raise RuntimeError("no warehouse snapshot in the state release yet")
     site_build.build(work / "warehouse.duckdb", Path("public"), out / "site")
@@ -197,10 +196,10 @@ def _readme_extracts(params: dict[str, Any], out: Path) -> dict[str, Any]:
     """Restore the last good warehouse and write the README/visual extracts (no fetching)."""
     import shutil
 
-    from jobpipe import publish, state
+    from jobpipe import pipeline, publish, state
 
     work = Path("data/check-extracts")
-    st = state.pull_warehouse(state.GitHubReleases(), work / "warehouse.duckdb")
+    st = pipeline.last_good(state.GitHubReleases(), work)
     if st is None:
         raise RuntimeError("no warehouse snapshot in the state release yet")
     public = out / "public"

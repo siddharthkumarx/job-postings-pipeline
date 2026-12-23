@@ -25,6 +25,9 @@ PUBLIC_TABLES = [
     "mart_data_roles",
 ]
 
+# Everything a run changes in the repository (committed by jobpipe.deliver).
+OUTPUTS = ("public", "README.md", "assets", "docs/dataset-card.md")
+
 # Small CSVs committed to git (each well under 1 MB). Aggregates only.
 SUMMARY_QUERIES: dict[str, str] = {
     "weekly_open_roles_by_family": """
@@ -51,7 +54,7 @@ SUMMARY_QUERIES: dict[str, str] = {
     "days_open_bands": "select * from gold.mart_days_open_bands order by role_family, band_order",
     "top_companies_open_roles": """
         select company_name, provider, open_postings, open_us_postings
-        from gold.dim_company order by open_postings desc, company_name limit 100""",
+        from gold.dim_company order by open_postings desc, company_name, provider limit 100""",
     # Companies are the tracked ones: each has a line in the latest run's board log.
     "providers": """
         select provider, count(*) as companies, sum(open_postings) as open_postings,
@@ -62,7 +65,7 @@ SUMMARY_QUERIES: dict[str, str] = {
         group by 1 order by 1""",
     "remote_mix": """
         select remote_type, count(*) as open_roles
-        from gold.fct_job_postings where is_open group by 1 order by 2 desc""",
+        from gold.fct_job_postings where is_open group by 1 order by 2 desc, 1""",
 }
 
 
@@ -160,17 +163,25 @@ def read_runs(path: Path) -> list[dict[str, Any]]:
 
 def append_run(path: Path, entry: dict[str, Any]) -> None:
     """Append one attempt to the ledger. Every attempt is kept (failed and held ones too);
-    status() counts the last attempt of each run date."""
+    status() counts the best attempt of each run date."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, sort_keys=True) + "\n")
 
 
+_WORTH = {"published": 2, "held": 1}
+
+
 def last_per_date(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The final attempt for each run date, ordered by date."""
+    """What became of each run date, ordered by date: the last published attempt if there is
+    one, else the last held one, else the last failed one. A second start that fails after
+    the day was published takes nothing back: the published data is still there."""
     final: dict[str, dict[str, Any]] = {}
     for r in runs:
-        final[r["run_date"]] = r  # later lines win
+        before = final.get(r["run_date"])
+        worth = _WORTH.get(str(r.get("status")), 0)
+        if before is None or worth >= _WORTH.get(str(before.get("status")), 0):
+            final[r["run_date"]] = r
     return [final[d] for d in sorted(final)]
 
 
@@ -459,7 +470,7 @@ def readme_extracts(duckdb_path: Path, public_dir: Path) -> dict[str, Any]:
                 """select role_family, count(*),
                      round(median((salary_min_usd_annual + salary_max_usd_annual) / 2)
                            filter (where country_code = 'US'), 0)
-                   from gold.mart_data_roles where is_open group by 1 order by 2 desc"""
+                   from gold.mart_data_roles where is_open group by 1 order by 2 desc, 1"""
             ).fetchall()
         ]
     finally:

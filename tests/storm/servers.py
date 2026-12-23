@@ -139,7 +139,9 @@ class Web(httpx.AsyncBaseTransport):
         if fault == "html_for_json":
             return reply(200, "html", content=HTML, headers={"Content-Type": "text/html"})
         if fault == "other_json":
-            return reply(200, "other", json={"status": "error", "message": "temporarily unavailable"})
+            return reply(
+                200, "other", json={"status": "error", "message": "temporarily unavailable"}
+            )
         body = json.dumps(self.world.payload(board, day), ensure_ascii=False).encode()
         if fault == "json_cut":
             return reply(200, "cut", content=body[: max(1, len(body) // 2)])
@@ -251,7 +253,9 @@ class Storage(httpx.BaseTransport):
                 return 404, {}
             tag, rel, a = found[0]
             if method == "GET":
-                return (200, self.r.blob(aid).read_bytes()) if a["state"] == "uploaded" else (404, {})
+                return (
+                    (200, self.r.blob(aid).read_bytes()) if a["state"] == "uploaded" else (404, {})
+                )
             if method == "DELETE":
                 rel["assets"].remove(a)
                 self.r.blob(aid).unlink(missing_ok=True)
@@ -277,13 +281,18 @@ class Storage(httpx.BaseTransport):
     ) -> tuple[int, Any]:
         if any(a["name"] == name for a in rel["assets"]):
             return 422, {"message": "Validation Failed", "errors": [{"code": "already_exists"}]}
-        if len(body) > self.limit:
+        if len(body) > self.limit and re.match(r"warehouse|history", name):
             return 422, {"message": "Validation Failed",
                          "errors": [{"field": "size", "message": "size must be less than the limit"}]}  # fmt: skip
         aid = d["next"]
         d["next"] += 1
         broken = bool(self.break_upload) and self.break_upload in name
-        asset = {"id": aid, "name": name, "size": len(body), "state": "starter" if broken else "uploaded"}
+        asset = {
+            "id": aid,
+            "name": name,
+            "size": len(body),
+            "state": "starter" if broken else "uploaded",
+        }
         rel["assets"].append(asset)
         if broken:  # the connection breaks: the name is taken, the file is not there
             self.break_upload = ""

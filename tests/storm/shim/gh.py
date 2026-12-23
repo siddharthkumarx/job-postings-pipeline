@@ -54,10 +54,15 @@ match argv[:2]:
             sys.exit("could not add label: not found")
         db["issues"].append({
             "number": len(db["issues"]) + 1, "title": opt("--title"), "labels": [opt("--label")],
-            "state": "open", "log": [[at, "opened", body()]],
+            "state": "open", "body": body(), "log": [[at, "opened", body()]],
         })  # fmt: skip
     case ["issue", "comment"]:
         issue(argv[2])["log"].append([at, "comment", body()])
+    case ["issue", "view"]:
+        out({"body": issue(argv[2])["body"]})
+        sys.exit(0)
+    case ["issue", "edit"]:  # GitHub sends no mail for an edit
+        issue(argv[2])["body"] = body()
     case ["issue", "close"]:
         i = issue(argv[2])
         i["state"] = "closed"

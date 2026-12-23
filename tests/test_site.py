@@ -108,7 +108,7 @@ def test_pages_artifact_works_under_the_project_path(
 ) -> None:
     """Dry run of what the daily workflow uploads to GitHub Pages (PAGES_ENABLED=true).
 
-    `publish_all` builds `site/` exactly as a published run does (dashboard plus dbt docs).
+    `stage_outputs` builds `site/` exactly as a published run does (dashboard plus dbt docs).
     Pages serves it under /job-postings-pipeline/, so every local link must be relative and
     point at a file inside the artifact.
     """
@@ -121,10 +121,11 @@ def test_pages_artifact_works_under_the_project_path(
     )  # fmt: skip
     assert pipeline.offline_build(paths).success
     notes: list[str] = []
-    pipeline.publish_all(paths, date(2026, 11, 4), None, notes)
+    staged = pipeline.stage_outputs(paths, [date(2026, 11, 1)], notes)
     assert "dbt docs generation failed" not in notes, notes
+    assert not paths.site_dir.exists() and not paths.public_dir.exists()  # nothing public yet
 
-    site = paths.site_dir
+    site = staged.paths.site_dir
     assert (site / "index.html").is_file() and (site / ".nojekyll").is_file()
     assert (site / "dbt-docs" / "index.html").is_file()
     refs: list[tuple[Path, str]] = []

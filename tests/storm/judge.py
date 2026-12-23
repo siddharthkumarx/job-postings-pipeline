@@ -45,6 +45,9 @@ def num(text: str) -> float | None:
         return None
 
 
+SNAPSHOTS = ("history.tar", "warehouse.duckdb.gz", "state.json")
+
+
 class Judge:
     def __init__(self, folder: Path) -> None:
         self.dir = folder
@@ -76,13 +79,31 @@ class Judge:
         return (when - self.start).days
 
     def stored(self, until: datetime) -> set[int]:
-        """Days whose postings and board log both reached the storage."""
-        got: dict[int, set[str]] = defaultdict(set)
-        for t, tag, name in self.stores:
+        """The days that can still be known: both files reached the storage, and they are
+        there now or a history was stored while they were. A day whose only copy was destroyed
+        in the night is a lost day; no number can be right about it any more."""
+        events = [(t, "stored", name) for t, _, name in self.stores]
+        for e in self.log:
+            if "storage" in e:
+                night = datetime.combine(self.d(e["day"]), datetime.min.time(), UTC)
+                events.append((night, "broken", e["asset"]))
+        files: dict[int, set[str]] = defaultdict(set)
+        safe: set[int] = set()  # the days in the newest history snapshot
+
+        def whole() -> set[int]:
+            return {day for day, kinds in files.items() if len(kinds) == 2}
+
+        for t, what, name in sorted(events, key=lambda e: e[0]):
+            if t > until:
+                break
             m = re.fullmatch(r"(postings|board_runs)_(\d{4}-\d\d-\d\d)\.parquet", name)
-            if m and t <= until and tag.startswith("bronze-"):
-                got[self.n(m.group(2))].add(m.group(1))
-        return {day for day, kinds in got.items() if len(kinds) == 2}
+            if m and what == "stored":
+                files[self.n(m.group(2))].add(m.group(1))
+            elif m:
+                files[self.n(m.group(2))].discard(m.group(1))
+            elif name in SNAPSHOTS:
+                safe = safe | whole() if what == "stored" else set()
+        return safe | whole()
 
     def reads(self, days: set[int], until: datetime) -> dict[int, dict[str, str]]:
         out: dict[int, dict[str, str]] = {}
@@ -911,11 +932,13 @@ def report(j: Judge, warehouse: Path | None, show: int) -> dict[str, Any]:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("storm", type=Path)
-    p.add_argument("--warehouse", type=Path, help="the unpacked warehouse of the last snapshot")
+    p.add_argument("--warehouse", type=Path, help="a warehouse to read the history from")
     p.add_argument("--json", type=Path)
     p.add_argument("--show", type=int, default=40)
     a = p.parse_args()
-    out = report(Judge(a.storm), a.warehouse, a.show)
+    built = a.storm / "last.duckdb"
+    warehouse = a.warehouse or (built if built.exists() else None)
+    out = report(Judge(a.storm), warehouse, a.show)
     if a.json:
         a.json.write_text(json.dumps(out, indent=1))
     return 0

@@ -1,6 +1,6 @@
 # The storm: 60 days of the daily run against 1,500 boards that misbehave
 
-**Continue here:** stage C. The baseline (stage B) is measured and stands below. The fixes are being written in this order: boards that say something false, boards that are gone, ids given anew or used again, storage and publishing, the slot, the commit. Then the same storms again on the fixed code.
+**Continue here:** stage C. The baseline (stage B) is measured and stands below. Fixed with tests so far: boards that say something false, boards that are gone, ids given anew or used again (D-023), storage, publishing, the slot after midnight, the commit, telling the owner (D-024). Now: the same storms again on the fixed code, then what is still wrong in them.
 
 ## The storm (stage A)
 

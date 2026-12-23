@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHIM = Path(__file__).parent / "shim"
 REPO = "owner/storm"
 SECOND = timedelta(seconds=1)
+SNAPSHOT = "history.tar"
 
 SHIMS = {
     "uv": """#!/bin/bash
@@ -305,6 +306,8 @@ class Storm:
         jobenv = {k: fill(v, ctx) for k, v in (job.get("env") or {}).items()}
         for step in job["steps"]:
             if not condition(step.get("if"), ctx, failed):
+                if step.get("id"):
+                    ctx["steps"][step["id"]] = {"outputs": {}, "outcome": "skipped"}
                 continue
             label = step.get("name") or step.get("uses", "?").split("@")[0]
             if "uses" in step:
@@ -326,7 +329,8 @@ class Storm:
                 fh.write((p.stdout + p.stderr)[-6000:])
             values = dict(x.split("=", 1) for x in out.read_text().splitlines() if "=" in x)
             if step.get("id"):
-                ctx["steps"][step["id"]] = {"outputs": values}
+                outcome = "failure" if p.returncode else "success"
+                ctx["steps"][step["id"]] = {"outputs": values, "outcome": outcome}
             if p.returncode:
                 failed = True
             if faults.get("lose_runner") and died.exists() and died.stat().st_size > before:
@@ -334,6 +338,9 @@ class Storm:
                 if last["event"] == "died":  # nothing after this step runs, not even always()
                     return "failure", {}, True
         outputs = {k: fill(v, ctx) for k, v in (job.get("outputs") or {}).items()}
+        built = work / "data" / "warehouse.duckdb"
+        if not failed and built.exists():  # the judge reads the history of 500 postings from it
+            os.replace(built, self.out / "last.duckdb")
         return ("failure" if failed else "success"), outputs, False
 
     def action(self, step: dict[str, Any], ctx: dict[str, Any], work: Path) -> None:
@@ -433,6 +440,8 @@ class Storm:
                 continue
             want = t.how if "." in t.how else f"{t.how}_{yesterday}.parquet"
             names = self.releases.names()
+            if t.how in ("warehouse.duckdb.gz", "state.json") and want not in names:
+                want = SNAPSHOT  # one file since D-024
             if want not in names:  # that day stored nothing: take the newest one there is
                 old = sorted(n for n in names if n.startswith(t.how) and n.endswith(".parquet"))
                 if not old:
@@ -529,9 +538,10 @@ class Storm:
                 if self.git("rev-parse", "main") != main or self._reads() > runs_before:
                     self.snapshot(d, e["note"])
                 names = self.releases.names()
-                if "warehouse.duckdb.gz" in names:
-                    size = self.releases.blob(names["warehouse.duckdb.gz"][1]).stat().st_size
-                    self.biggest = max(self.biggest, size)
+                for name in ("warehouse.duckdb.gz", SNAPSHOT):
+                    if name in names:
+                        size = self.releases.blob(names[name][1]).stat().st_size
+                        self.biggest = max(self.biggest, size)
             if not self.quiet:
                 what = " ".join(f"{t.kind}:{t.how}" if t.how else t.kind for t in self.plan.on(day))
                 last = [x for x in self.log if x.get("day") == day and "jobs" in x]

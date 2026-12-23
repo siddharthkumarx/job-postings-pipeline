@@ -19,7 +19,7 @@ on:
         type: choice
         options: [run, backfill, rebuild, release-hold]
       date:
-        description: run date for run / release-hold (YYYY-MM-DD, default today UTC)
+        description: held day to publish with release-hold (YYYY-MM-DD); a run always reads today
         required: false
       from:
         description: backfill start date (YYYY-MM-DD)
@@ -137,6 +137,13 @@ jobs:
           echo "status=$s" >> "$GITHUB_OUTPUT"
           echo "Pipeline status: $s (exit $code)" >> "$GITHUB_STEP_SUMMARY"
           exit 0
+      # Killed or out of time: the run could not write its own line. Every start is counted.
+      - name: Log a run that was cut off
+        if: always()
+        env:
+          DISPATCH_SLOT: ${{ needs.slot.outputs.slot }}
+          DISPATCH_BY: ${{ needs.slot.outputs.by }}
+        run: uv run --no-sync jobpipe log-cut-off
       - name: Re-render README, dataset card and visuals
         if: always()
         run: uv run --no-sync jobpipe readme
@@ -149,19 +156,16 @@ jobs:
             cp data/screens/dashboard-top.png assets/dashboard.png
           fi
       - name: Commit public outputs
+        id: commit
         if: always()
+        env:
+          STATUS: ${{ steps.run.outputs.status || 'failed' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public README.md assets docs/dataset-card.md
-          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          d=$(python3 -c "import json;print(json.load(open('public/status.json')).get('last_run','?'))")
-          git commit -m "data: run ${d} (${{ steps.run.outputs.status }})"
-          for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
-            sleep $((2 ** i))
-          done
-          exit 1
+          # Puts the commit on top of whatever was pushed meanwhile; on a conflict the run's
+          # files win and the run log keeps the lines of both sides (jobpipe.deliver).
+          uv run --no-sync python -m jobpipe.deliver "$STATUS"
       - name: Upload site and run output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -177,11 +181,11 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
-      - name: Alert on held or failed run
-        if: always() && steps.run.outputs.status != 'published'
+      - name: Alert on a run that is held, failed or not pushed
+        if: always() && (steps.run.outputs.status != 'published' || steps.commit.outcome == 'failure')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          STATUS: ${{ steps.run.outputs.status || 'failed' }}
+          STATUS: ${{ steps.run.outputs.status == 'published' && 'published, but not pushed' || steps.run.outputs.status || 'failed' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create pipeline-alert --color E9A93C --description "Daily pipeline held or failed" 2>/dev/null || true
@@ -201,6 +205,30 @@ jobs:
           for n in $(gh issue list --label pipeline-alert --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "Resolved: run published again ($RUN_URL)."
           done
+      # What the run noticed although it was published: boards that are gone, a stored file that
+      # cannot be read, a missed day. One issue; a comment (and so an email) only for new lines.
+      - name: Tell the owner what to look at
+        if: always() && steps.run.outputs.status == 'published'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          num="$(gh issue list --label pipeline-notes --state open --json number --jq '.[0].number')"
+          if [ ! -s data/owner-notes.md ]; then
+            if [ -n "$num" ]; then gh issue close "$num" --comment "Nothing left to look at ($RUN_URL)."; fi
+            exit 0
+          fi
+          if [ -z "$num" ]; then
+            gh label create pipeline-notes --color 0E8A7D --description "Published, but something needs a look" 2>/dev/null || true
+            gh issue create --title "Daily run: things to look at" --label pipeline-notes --body-file data/owner-notes.md
+            exit 0
+          fi
+          gh issue view "$num" --json body --jq .body | tr -d '\r' > data/owner-notes-before.md
+          { printf 'New (%s):\n\n' "$RUN_URL"; grep -Fxv -f data/owner-notes-before.md data/owner-notes.md; } > data/owner-notes-new.md || true
+          gh issue edit "$num" --body-file data/owner-notes.md
+          if grep -q '^- ' data/owner-notes-new.md; then
+            gh issue comment "$num" --body-file data/owner-notes-new.md
+          fi
       - name: Trigger token expiry
         if: always()
         env:

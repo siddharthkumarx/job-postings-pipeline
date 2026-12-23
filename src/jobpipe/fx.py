@@ -85,6 +85,13 @@ def write(rows: list[dict[str, object]], data_dir: Path) -> Path:
     return path
 
 
+def latest_date(data_dir: Path) -> str:
+    """The newest rate date in the local file."""
+    return str(
+        max(pq.read_table(fx_path(data_dir), columns=["rate_date"])["rate_date"].to_pylist())
+    )
+
+
 def fetch(data_dir: Path = Path("data")) -> dict[str, object]:
     async def go() -> bytes:
         policy = {"www.ecb.europa.eu": HostPolicy(concurrency=1, min_interval_s=1.0)}
@@ -95,6 +102,8 @@ def fetch(data_dir: Path = Path("data")) -> dict[str, object]:
         return res.data
 
     rows = parse_hist_zip(asyncio.run(go()))
+    if not rows:
+        raise RuntimeError("ECB download holds no rates")
     write(rows, data_dir)
     dates = [r["rate_date"] for r in rows if isinstance(r["rate_date"], date)]
     return {

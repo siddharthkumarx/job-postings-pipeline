@@ -24,7 +24,9 @@ if sys.argv[1] == "conflict":
         p = tmp / name
         text = p.read_text()
         word = "Latest run" if "Latest run, " in text else "Newest run"
-        p.write_text(text.replace(f"{word}, ", "Newest run, " if word == "Latest run" else "Latest run, ", 1))
+        p.write_text(
+            text.replace(f"{word}, ", "Newest run, " if word == "Latest run" else "Latest run, ", 1)
+        )
 else:
     p = tmp / "docs" / "notes.md"
     p.write_text((p.read_text() if p.exists() else "") + "One more line.\n")

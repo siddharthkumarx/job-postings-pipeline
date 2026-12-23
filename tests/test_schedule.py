@@ -160,11 +160,21 @@ def test_a_failed_run_leaves_the_slot_open_and_a_held_run_fills_it() -> None:
     assert gate("schedule", held, at(11, 17))["run"] == "false"
 
 
-def test_the_late_schedule_event_after_its_day_ends_skips() -> None:
-    # The 1 Dec event that arrived on 2 Dec at 04:56 would fill no slot.
-    got = gate("schedule", [], at(2, 4, 56))
+def test_the_late_schedule_event_after_its_day_ends() -> None:
+    # The 1 Dec event that arrived on 2 Dec at 04:56: the run of 1 Dec was made, so it skips.
+    made = [run("2026-12-01T07:41:20Z", slot="2026-12-01T07:41Z", by="trigger")]
+    got = gate("schedule", made, at(2, 4, 56))
     assert (got["run"], got["slot"]) == ("false", "")
     assert "no open slot" in got["reason"]
+    # Nothing filled the slot of 1 Dec: the event reads the boards for 2 Dec instead of being
+    # thrown away, or a schedule that always comes after midnight would never read a day.
+    got = gate("schedule", [], at(2, 4, 56))
+    assert (got["run"], got["slot"]) == ("true", "2026-12-02T07:41:00Z")
+    # It is that day's run: the second event of the day finds the slot filled.
+    done = [run("2026-12-02T04:57:00Z", slot="2026-12-02T07:41Z", by="schedule")]
+    assert done[0]["slot"]["timing"] == "late"
+    for hour, minute in ((5, 10), (9, 30)):
+        assert gate("schedule", done, at(2, hour, minute))["run"] == "false"
 
 
 def test_gate_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

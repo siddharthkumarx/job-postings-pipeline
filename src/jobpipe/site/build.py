@@ -130,7 +130,7 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
         d["families"] = q(
             con,
             """select role_family, count(*) from gold.fct_job_postings where is_open
-               group by 1 order by 2 desc""",
+               group by 1 order by 2 desc, 1""",
         )
         d["providers"] = q(
             con,
@@ -158,27 +158,27 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
         d["data_seniority"] = q(
             con,
             """select seniority, count(*) from gold.mart_data_roles where is_open
-               group by 1 order by 2 desc""",
+               group by 1 order by 2 desc, 1""",
         )
         d["data_states"] = q(
             con,
             """select state_code, count(*) from gold.mart_data_roles
                where is_open and country_code = 'US' and state_code is not null
-               group by 1 order by 2 desc limit 10""",
+               group by 1 order by 2 desc, 1 limit 10""",
         )
         d["salary"] = q(
             con,
             """select role_family, p25_usd, median_usd, p75_usd, postings_with_salary
                from gold.mart_salary_bands
                where seniority = 'all' and role_family <> 'all' and postings_with_salary >= 20
-               order by median_usd desc""",
+               order by median_usd desc, role_family""",
         )
         d["salary_seniority"] = q(
             con,
             """select seniority, p25_usd, median_usd, p75_usd, postings_with_salary
                from gold.mart_salary_bands
                where role_family = 'all' and seniority <> 'all' and postings_with_salary >= 20
-               order by median_usd""",
+               order by median_usd, seniority""",
         )
         d["days_bands"] = q(
             con,
@@ -208,7 +208,7 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
         d["companies"] = q(
             con,
             """select company_name, provider, open_postings, open_us_postings
-               from gold.dim_company order by open_postings desc, company_name limit 25""",
+               from gold.dim_company order by open_postings desc, company_name, provider limit 25""",
         )
     finally:
         con.close()

@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from jobpipe import state
+from jobpipe.models import BoardRun
 
 
 class FakeGitHub:
@@ -49,6 +50,8 @@ class FakeGitHub:
             return httpx.Response(200, json={"id": int(m.group(1))})
         if m := re.fullmatch(r"/repos/o/r/releases/assets/(\d+)", path):
             aid = int(m.group(1))
+            if aid not in self.assets:
+                return httpx.Response(404)
             if req.method == "DELETE":
                 self.assets.pop(aid)
                 return httpx.Response(204)
@@ -58,6 +61,21 @@ class FakeGitHub:
             if req.method == "GET":
                 return httpx.Response(200, content=self.assets[aid]["data"])  # type: ignore[arg-type]
         return httpx.Response(500, text=f"unhandled {req.method} {path}")
+
+
+def store_day(gh: state.GitHubReleases, data_dir: Path, d: date, postings: int = 1) -> None:
+    """One small day of real bronze files, written and uploaded."""
+    from jobpipe import fixtures, ingest
+
+    rows = [r.model_copy(update={"run_date": d}) for r in fixtures.postings_for(
+        fixtures.RUN_DATES[0])[:postings]]  # fmt: skip
+    first = rows[0] if rows else fixtures.postings_for(fixtures.RUN_DATES[0])[0]
+    log = BoardRun(run_date=d, provider=first.provider, board=first.board, status="ok",
+                   postings=len(rows), fetched_at=first.fetched_at)  # fmt: skip
+    for table, data in {"postings": ingest.postings_table(rows),
+                        "board_runs": ingest.board_runs_table([log])}.items():  # fmt: skip
+        ingest._atomic_write_table(data, state.bronze_local(data_dir, table, d))
+    state.push_bronze(gh, data_dir, d)
 
 
 def _gh(fake: FakeGitHub) -> state.GitHubReleases:
@@ -84,33 +102,14 @@ def test_bronze_roundtrip_and_dates(tmp_path: Path) -> None:
     gh = _gh(fake)
     d = date(2026, 11, 4)
     src = tmp_path / "src"
-    for table in state.BRONZE_ASSETS:
-        p = state.bronze_local(src, table, d)
-        p.parent.mkdir(parents=True)
-        p.write_bytes(table.encode())
-    state.push_bronze(gh, src, d)
+    store_day(gh, src, d)
     assert state.bronze_dates(gh, ["2026-11", "2026-10"]) == [d]
     dst = tmp_path / "dst"
     assert state.pull_bronze(gh, dst, d)
-    assert state.bronze_local(dst, "postings", d).read_bytes() == b"postings"
+    for table in state.BRONZE_ASSETS:
+        got, sent = (state.bronze_local(x, table, d).read_bytes() for x in (dst, src))
+        assert got == sent
     assert not state.pull_bronze(gh, dst, date(2026, 12, 1))
-
-
-def test_warehouse_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(state, "checkpoint", lambda p: None)
-    monkeypatch.setattr(state, "validate_warehouse", lambda p, d: [])
-    fake = FakeGitHub()
-    gh = _gh(fake)
-    assert state.pull_warehouse(gh, tmp_path / "w.duckdb") is None
-    db = tmp_path / "src" / "warehouse.duckdb"
-    db.parent.mkdir()
-    db.write_bytes(b"duck" * 100)
-    state.push_warehouse(gh, db, {"last_good_run": "2026-11-04"})
-    out = tmp_path / "restore" / "warehouse.duckdb"
-    out.parent.mkdir()
-    st = state.pull_warehouse(gh, out)
-    assert st == {"last_good_run": "2026-11-04"}
-    assert out.read_bytes() == b"duck" * 100
 
 
 def test_push_refuses_incomplete_warehouse(tmp_path: Path) -> None:

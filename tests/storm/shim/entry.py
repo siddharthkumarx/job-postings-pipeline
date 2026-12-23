@@ -28,7 +28,7 @@ sys.path.insert(0, os.environ["STORM_ROOT"])
 from tests.storm import servers  # noqa: E402
 
 with (STORM / "world.pkl").open("rb") as fh:
-    WORLD = pickle.load(fh)  # noqa: S301 - written by the storm itself
+    WORLD = pickle.load(fh)  # written by the storm itself
 
 web = servers.Web(WORLD, clock.now, FAULTS)
 

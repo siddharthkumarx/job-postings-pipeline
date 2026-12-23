@@ -138,8 +138,10 @@ schedule event and the watchdog still deliver each day, counted as before.
 Next:
 1. Set up the on-time trigger (section above), test it with the `check` body, and set
    `token_expires` in `config/trigger.yml`.
-2. Each morning, check `public/runs.jsonl` / `public/status.json` and any open
-   `pipeline-alert` issue. Fix problems and log them in `docs/incidents.md`, filling in
+2. When GitHub mails about a `pipeline-alert` issue (a day was held, failed or not
+   pushed) or a `pipeline-notes` issue (published, but something needs a look: a board
+   that is gone, a damaged file, a missed day; D-024), look at it. A day with neither
+   needs nobody. Fix problems and log them in `docs/incidents.md`, filling in
    both "In plain words" lines, because the README shows them. After a week of runs,
    tune the guard thresholds (D-012).
 3. Publishing was done in place on 2026-11-05 (see `docs/publish-checklist.md`). The

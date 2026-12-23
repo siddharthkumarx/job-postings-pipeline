@@ -114,7 +114,7 @@ NEVER = 10**6
 class World:
     def __init__(self, cfg: Config) -> None:
         self.cfg = cfg
-        self.rng = random.Random(cfg.seed)  # noqa: S311
+        self.rng = random.Random(cfg.seed)
         self.boards: list[Board] = []
         self._tid = 0
         self._used: set[str] = set()
@@ -216,8 +216,16 @@ class World:
                     if j.open_on(day) and j.open_on(day - 1):
                         s = j.state(day)
                         j.states.append(
-                            State(day, s.title, s.place, self._calm_pay(provider, s.title),
-                                  s.raw_date, s.published, s.stated, s.years)  # fmt: skip
+                            State(
+                                day,
+                                s.title,
+                                s.place,
+                                self._calm_pay(provider, s.title),
+                                s.raw_date,
+                                s.published,
+                                s.stated,
+                                s.years,
+                            )
                         )
 
     # ---- troubles ---------------------------------------------------------------------

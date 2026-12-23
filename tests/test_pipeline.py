@@ -8,7 +8,7 @@ import pytest
 
 from jobpipe import fixtures, fx, guards, ingest, pipeline, publish, state, warehouse
 from jobpipe.models import BoardRun, Posting
-from tests.test_state import FakeGitHub
+from tests.test_state import FakeGitHub, store_day
 
 EVALUATE = guards.evaluate  # the real gate, before any test wraps it
 
@@ -62,7 +62,7 @@ def test_daily_runs_restore_state_and_publish(tmp_path: Path, env: tuple[FakeGit
     statuses = [o.status for o in outcomes]
     errors = [o.entry.get("error") or o.entry.get("hold_reasons") for o in outcomes]
     # only the first run builds from scratch; later runs restore a complete snapshot
-    rebuilt = [any("rebuilt warehouse" in n for n in o.entry["notes"]) for o in outcomes]
+    rebuilt = [any("history rebuilt" in n for n in o.entry["notes"]) for o in outcomes]
     assert rebuilt == [True, False, False, False, False, False], rebuilt
     # day 5 (index 4): Lever board fails -> 2 of 3 boards OK (< 90 %) -> held
     assert statuses == ["published"] * 4 + ["held", "published"], errors
@@ -82,7 +82,7 @@ def test_daily_runs_restore_state_and_publish(tmp_path: Path, env: tuple[FakeGit
     assert (tmp_path / "run5" / "site" / "assets" / "site.css").exists()
 
     # state: warehouse snapshot and bronze for every run date (held day included)
-    assert gh.find("state", "warehouse.duckdb.gz") is not None
+    assert gh.find("state", state.SNAPSHOT) is not None
     assert len(state.bronze_dates(gh, ["2026-10", "2026-11"])) == 6
 
     # re-running the last day is idempotent for the data; the ledger keeps both attempts
@@ -103,7 +103,7 @@ def test_rebuild_from_bronze_when_snapshot_missing(
     for n, d in enumerate(fixtures.RUN_DATES[:3]):
         assert pipeline.daily(d, _paths(tmp_path, seeds, n), gh).status == "published"
     # lose the warehouse snapshot: the next run must rebuild from bronze assets
-    snap = gh.find("state", "warehouse.duckdb.gz")
+    snap = gh.find("state", state.SNAPSHOT)
     assert snap is not None
     fake.assets.pop(snap.id)
     out = pipeline.daily(fixtures.RUN_DATES[3], _paths(tmp_path, seeds, 7), gh)
@@ -304,14 +304,13 @@ def test_every_unpublished_day_is_loaded_once_in_date_order(
     pulled: list[date] = []
     pull = state.pull_bronze
 
-    def spy(gh: state.GitHubReleases, data_dir: Path, day: date, *, fx: bool = True) -> bool:
-        assert not fx  # the catch-up keeps the FX file today's run fetched
-        # ... and runs only after today's (later) bronze is on disk
+    def spy(gh: state.GitHubReleases, data_dir: Path, day: date, problems: list[str]) -> bool:
+        # the catch-up runs only after today's (later) bronze is on disk
         later = [p for p in (data_dir / "bronze" / "postings").glob("run_date=*")
                  if p.name > f"run_date={day.isoformat()}"]  # fmt: skip
         assert later, "catch-up ran before today's ingest"
         pulled.append(day)
-        return pull(gh, data_dir, day, fx=fx)
+        return pull(gh, data_dir, day, problems)
 
     monkeypatch.setattr(state, "pull_bronze", spy)
     _, clean_paths, _ = _sequence(tmp_path / "clean", seeds, None, monkeypatch)
@@ -395,26 +394,24 @@ def test_unpublished_days_skip_loaded_and_incomplete_days(tmp_path: Path) -> Non
     src = tmp_path / "src"
     days = [date(2026, 10, 30), date(2026, 11, 1), date(2026, 11, 2), date(2026, 11, 3)]
     for d in days:
-        for table in state.BRONZE_ASSETS:
-            p = state.bronze_local(src, table, d)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes(table.encode())
-        state.push_bronze(gh, src, d)
+        store_day(gh, src, d)
     # 11-02 lost its board log: half a day is never built on
     lost = gh.find("bronze-2026-11", "board_runs_2026-11-02.parquet")
     assert lost is not None
     gh._req("DELETE", f"{state.API}/repos/o/r/releases/assets/{lost.id}")
+    gh = state.GitHubReleases("o/r", "t", transport=gh._c._transport, retries=0)  # a new run
 
     st = {"last_good_run": "2026-10-30", "bronze_dates": ["2026-10-30"]}
     assert pipeline.unpublished_dates(gh, st, date(2026, 11, 4)) == days[1:]
     assert pipeline.unpublished_dates(gh, st, date(2026, 11, 2)) == [days[1]]
     paths = pipeline.Paths(data_dir=tmp_path / "data")
     notes: list[str] = []
-    loaded = pipeline.load_unpublished(gh, paths, st, date(2026, 11, 4), notes)
+    warnings: list[str] = []
+    loaded = pipeline.load_unpublished(gh, paths, st, date(2026, 11, 4), notes, warnings)
     assert loaded == [days[1], days[3]]
-    assert notes == [
-        "bronze for 2026-11-02 incomplete; not loaded",
-        "loaded unpublished days 2026-11-01, 2026-11-03",
+    assert notes == ["loaded unpublished days 2026-11-01, 2026-11-03"]
+    assert warnings == [
+        "the stored day 2026-11-02 is not used: board_runs_2026-11-02.parquet is missing"
     ]
     assert not state.bronze_local(paths.data_dir, "postings", days[2]).exists()
     assert st["bronze_dates"] == ["2026-10-30", "2026-11-01", "2026-11-03"]

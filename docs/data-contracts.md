@@ -14,7 +14,7 @@ it if a column's name, order or type drifts from the YAML in
 - **Keys**: the primary key listed for each table is unique and not null (dbt tests).
 - **Types**: DuckDB types as listed (TIMESTAMPTZ = timestamp with time zone, UTC). Dates are UTC calendar dates; money is in the stated currency, annualised as described.
 - **Versioning**: adding a nullable column is non-breaking; it is documented here and released. Removing or renaming a column, changing its type or changing its meaning is breaking: it ships as a new dbt model version (`v2`), and the old version is kept for at least 60 days with a deprecation date.
-- **Taxonomy**: `role_family` and `seniority` follow `taxonomy_version` (see `docs/decisions.md` D-006). A taxonomy change re-labels all history at the next rebuild and is announced in `docs/decisions.md`.
+- **Taxonomy**: `role_family` and `seniority` follow `taxonomy_version` (see `docs/decisions.md` D-006). A taxonomy change re-labels all history in the next daily run (D-024) and is announced in `docs/decisions.md`.
 
 ## fct_job_postings
 
