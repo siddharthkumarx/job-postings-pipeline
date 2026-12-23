@@ -108,7 +108,7 @@ The Pydantic model `jobpipe.models.Posting` (schema_version 1) is the only shape
 
 - Changed by D-023: boards that are gone leave the 90 % share, and a tracked list that lost more than 10 % of its boards is held.
 - dbt tests (unique, not_null, accepted_values, relationships, plus custom range tests) run in `dbt build`. Any error fails the build, and the run is **held**.
-- Source freshness: bronze `fetched_at` must be < 36 h old (error) or < 26 h (warn).
+- Source freshness: every board's `fetched_at` lies on the run date or in the 36 hours after its start; one answer of another day holds the run. (A guard since 2026-12-23. Before, the rule stood only in dbt's source file, which nothing ran.)
 - Guards (`jobpipe.guards`), measured against the last published run:
   - open postings must not change by more than ±35 %;
   - boards fetched OK ≥ 90 % of tracked boards;

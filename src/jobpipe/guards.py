@@ -22,6 +22,7 @@ from typing import Any
 MAX_OPEN_CHANGE = 0.35
 MIN_BOARDS_OK_SHARE = 0.90
 MAX_BOARDS_DROPPED = 0.10  # share of the tracked boards that may leave the list at once
+MAX_READ_HOURS = 36  # a day's answers were read on that day, or in the night right after it
 NULL_LIMITS = {
     "title_null": 0.0,
     "job_url_null": 0.0,
@@ -55,6 +56,7 @@ class RunStats:
     country_unknown: float
     us_share: float
     salary_share: float
+    reads_off_day: int = 0  # boards whose answer was read on another day
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -162,9 +164,10 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
     con = duckdb.connect(str(duckdb_path))
     try:
         b = con.execute(
-            "select count(*), count(*) filter (where status = 'ok') "
+            "select count(*), count(*) filter (where status = 'ok'), count(*) filter ("
+            "where fetched_at < run_date or fetched_at >= run_date + to_hours(?)) "
             "from silver.stg_board_runs where run_date = ?",
-            [d],
+            [MAX_READ_HOURS, d],
         ).fetchone()
         q = con.execute(
             """
@@ -223,6 +226,7 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
         country_unknown=float(q[6] or 0),
         us_share=float(q[7] or 0),
         salary_share=float(q[8] or 0),
+        reads_off_day=int(b[2]),
     )
 
 
@@ -261,6 +265,11 @@ def evaluate(current: RunStats, previous: dict[str, Any] | None) -> list[str]:
             reasons.append(
                 f"boards fetched OK {current.boards_ok}/{alive} < {MIN_BOARDS_OK_SHARE:.0%}"
             )
+    if current.reads_off_day:
+        reasons.append(
+            f"{current.reads_off_day} boards were not read on {current.run_date}: "
+            f"their answers belong to another day"
+        )
     for key, limit in NULL_LIMITS.items():
         value = getattr(current, key)
         if value > limit:
