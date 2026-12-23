@@ -54,6 +54,8 @@ ignore = ["S101", "RUF001", "RUF003", "PT018"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "N802"]
+# Tables of facts and patterns for whole sentences: clearer on one line.
+"tests/storm/**" = ["S", "N802", "E501"]
 "scripts/**" = ["S603", "S607"]
 # The page template is HTML: long lines are clearer than split strings.
 "src/jobpipe/site/build.py" = ["E501"]
