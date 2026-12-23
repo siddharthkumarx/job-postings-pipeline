@@ -28,7 +28,7 @@ from typing import Any
 import yaml
 
 from tests.storm import servers
-from tests.storm.plan import NEVER, Plan, main_plan, side_plans
+from tests.storm.plan import NEVER, Plan, main_plan, short_plan, side_plans
 from tests.storm.world import KINDS, Config, World
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +36,11 @@ SHIM = Path(__file__).parent / "shim"
 REPO = "owner/storm"
 SECOND = timedelta(seconds=1)
 SNAPSHOT = "history.tar"
+SHORT = Config(
+    start=date(2026, 12, 27), days=10, boards=60, pairs=False,
+    singles=tuple((k, 1 if k in ("deleted", "moved") else 1 + n % 5)
+                  for n, k in enumerate(KINDS) if k != "reopened_30"),
+)  # fmt: skip
 
 SHIMS = {
     "uv": """#!/bin/bash
@@ -44,7 +49,8 @@ shift
 while [[ "$1" == --* ]]; do if [ "$1" = --with ]; then shift; fi; shift; done
 cmd="$1"; shift
 case "$cmd" in
-  jobpipe) PYTHONPATH="$PWD/src" exec "$STORM_PY" "$STORM_SHIM/entry.py" "$@" ;;
+  jobpipe) [ -n "$STORM_WARM" ] && exec "$STORM_PY" -S -E "$STORM_SHIM/warm.py" call "$STORM_WARM" "$@"
+           PYTHONPATH="$PWD/src" exec "$STORM_PY" "$STORM_SHIM/entry.py" "$@" ;;
   playwright) exit 0 ;;
   python)
     if [ "$1" = scripts/screenshots.py ]; then
@@ -148,6 +154,9 @@ class Storm:
     quiet: bool = False
     limit_share: float = 0.5
     half_files: bool = True  # False: no half-uploaded daily file (it stops the old code for good)
+    warm: bool = (
+        False  # dbt stays loaded between the runs (shim/warm.py), and its docs are left out
+    )
 
     def __post_init__(self) -> None:
         self.run_no = 0
@@ -181,6 +190,15 @@ class Storm:
             "LC_ALL": "C.UTF-8",
             "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
             "DO_NOT_TRACK": "1",
+            **(self.warm_env() if self.warm else {}),
+        }
+
+    def warm_env(self) -> dict[str, str]:
+        parsed = self.out / "partial_parse.msgpack"
+        return {
+            "STORM_WARM": str(self.out / "warm.sock"),
+            "DBT_LOG_LEVEL_FILE": "none",
+            **({"DBT_PARTIAL_PARSE_FILE_PATH": str(parsed)} if parsed.exists() else {}),
         }
 
     def setup(self) -> None:
@@ -338,6 +356,9 @@ class Storm:
                 if last["event"] == "died":  # nothing after this step runs, not even always()
                     return "failure", {}, True
         outputs = {k: fill(v, ctx) for k, v in (job.get("outputs") or {}).items()}
+        parsed = work / "dbt" / "target" / "partial_parse.msgpack"
+        if self.warm and parsed.exists():
+            os.replace(parsed, self.out / parsed.name)
         built = work / "data" / "warehouse.duckdb"
         if not failed and built.exists():  # the judge reads the history of 500 postings from it
             os.replace(built, self.out / "last.duckdb")
@@ -557,14 +578,36 @@ class Storm:
 
 
 def run(code: Path, out: Path, cfg: Config, plan: Plan, quiet: bool = False,
-        half_files: bool = True) -> Storm:  # fmt: skip
+        half_files: bool = True, warm: bool = False) -> Storm:  # fmt: skip
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    s = Storm(code.resolve(), out.resolve(), cfg, plan, quiet=quiet, half_files=half_files)
-    s.setup()
-    s.play()
+    s = Storm(code.resolve(), out.resolve(), cfg, plan, quiet=quiet, half_files=half_files,
+              warm=warm)  # fmt: skip
+    server = None
+    if warm:
+        server = subprocess.Popen(
+            [sys.executable, str(SHIM / "warm.py"), "serve", s.env()["STORM_WARM"]],
+            cwd=s.out, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        )  # fmt: skip
+    try:
+        s.setup()
+        while server and not Path(s.env()["STORM_WARM"]).exists():
+            if server.poll() is not None:
+                raise RuntimeError("the warm process did not start")
+            time.sleep(0.05)
+        s.play()
+    finally:
+        if server:
+            server.kill()
+            server.wait()
     return s
+
+
+def short(code: Path, out: Path, quiet: bool = False) -> Storm:
+    """Ten days with every trouble that ever put a wrong number on the page, in a minute: every
+    board trouble but the one that takes 30 days, and the days of ``plan.short_plan``."""
+    return run(code, out, SHORT, short_plan(), quiet=quiet, warm=True)
 
 
 def main() -> int:
@@ -576,8 +619,12 @@ def main() -> int:
     p.add_argument("--no-swapped-pay", action="store_true",
                    help="the same storm without the one trouble that stops everything")  # fmt: skip
     p.add_argument("--no-half-files", action="store_true", help="nor half-uploaded daily files")
+    p.add_argument("--short", action="store_true", help="the ten days of the normal tests")
     p.add_argument("--side", help="one machine trouble at the turn of the year, a short storm")
     a = p.parse_args()
+    if a.short:
+        short(a.code, a.out)
+        return 0
     if a.side:
         cfg = Config(start=date(2026, 12, 30), days=5, boards=60, pairs=False,
                      singles=tuple((k, 1 + n % 3) for n, k in enumerate(KINDS) if k != "reopened_30"))  # fmt: skip

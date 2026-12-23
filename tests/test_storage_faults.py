@@ -214,7 +214,7 @@ def test_the_history_comes_back_as_it_was_stored(built: Path, tmp_path: Path) ->
     state.push_warehouse(_gh(fake), built, STATE)
     assert [a["name"] for a in fake.assets.values()] == [state.SNAPSHOT]
     out = tmp_path / "w.duckdb"
-    assert state.pull_warehouse(_gh(fake), out) == STATE
+    assert state.pull_warehouse(_gh(fake), out) == {**STATE, "restored": state.SNAPSHOT}
     con = duckdb.connect(str(out))
     con.execute(f"attach '{built}' as was (read_only)")
     for schema, table in state.SNAPSHOT_TABLES:
@@ -269,6 +269,36 @@ def test_a_history_that_cannot_be_used_is_reported(built: Path, tmp_path: Path, 
     assert state.pull_warehouse(_gh(fake), db, problems) is None
     assert len(problems) == 1 and "history.tar cannot be used" in problems[0]
     assert list(tmp_path.iterdir()) == []
+
+
+def test_the_history_before_the_last_one_is_the_second_copy(built: Path, tmp_path: Path) -> None:
+    fake, db = FakeGitHub(), tmp_path / "w.duckdb"
+
+    def store(run: str, keep: bool) -> None:
+        state.push_warehouse(_gh(fake), built, {**STATE, "last_good_run": run}, keep)
+
+    def names() -> list[str]:
+        return sorted(str(a["name"]) for a in fake.assets.values())
+
+    store("2026-11-02", keep=False)
+    store("2026-11-03", keep=True)
+    store("2026-11-04", keep=True)
+    assert names() == [state.PREVIOUS, state.SNAPSHOT]
+    asset = _asset(fake, state.SNAPSHOT)
+    assert isinstance(asset["data"], bytes)
+    asset["data"] = asset["data"][: len(asset["data"]) // 2]
+    problems: list[str] = []
+    st = state.pull_warehouse(_gh(fake), db, problems)
+    assert st is not None and (st["last_good_run"], st["restored"]) == (
+        "2026-11-03",
+        state.PREVIOUS,
+    )
+    assert "history.tar cannot be used" in problems[0] and "of 2026-11-03 was used" in problems[1]
+    # The next run stores a new history over the damaged one, not over the good copy.
+    store("2026-11-05", keep=st["restored"] == state.SNAPSHOT)
+    fake.assets = {k: a for k, a in fake.assets.items() if a["name"] != state.SNAPSHOT}
+    st = state.pull_warehouse(_gh(fake), db, problems)
+    assert st is not None and st["last_good_run"] == "2026-11-03"
 
 
 def test_the_rules_id_follows_every_file_that_shapes_the_history(

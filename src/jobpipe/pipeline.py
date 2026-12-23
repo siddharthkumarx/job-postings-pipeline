@@ -377,7 +377,9 @@ def build_and_gate(
         "updated_at": _now(),
     }
     try:
-        state.push_warehouse(gh, paths.duckdb, new_state)
+        state.push_warehouse(
+            gh, paths.duckdb, new_state, keep_previous=st.get("restored") == state.SNAPSHOT
+        )
     except Exception as exc:
         # The snapshot only saves work: every day in it is stored as bronze as well, and the
         # next run loads what is missing. The finished day is still worth publishing.

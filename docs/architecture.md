@@ -63,7 +63,7 @@ any name, email or phone number.
 
 1. **ingest**: fetch all boards with the polite client (`docs/decisions.md` D-002), write bronze for D, upload bronze assets (replacing any earlier upload for D, so the run is idempotent). This comes first: the boards cannot show the past (D-024).
 2. **fx**: fetch ECB reference rates, write the bronze fx file; when the ECB cannot be read, use the newest stored one.
-3. **restore the history**: download `history.tar` from the `state` Release. If it is absent, unreadable or made with other rules, download every bronze asset and replay it.
+3. **restore the history**: download `history.tar` from the `state` Release. If it is absent or unreadable, take `history-previous.tar`, the one before it. If that fails too, or the file was made with other rules, download every bronze asset and replay it.
 4. **catch up** (only when a snapshot was restored; a rebuild already has every day): download the bronze of every unpublished day since the snapshot (held runs, or runs that failed after storing bronze), once each, oldest first (`pipeline.load_unpublished`). An incomplete or damaged day is left out and reported.
 5. **dbt build**: `dbt build --vars '{run_from: F, run_to: D}'`, where F is the oldest day loaded in step 4 (or D). Incremental models delete and re-insert the run dates in range; history and marts recompute from silver, so a run after a hold ends with the same tables as clean days.
 6. **guards**: row-count change vs the last good run, null rates on key columns, share of boards fetched OK. A failure marks the run **held**.

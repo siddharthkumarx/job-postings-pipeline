@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import duckdb
 import httpx
 import pytest
 
@@ -120,6 +121,41 @@ def test_a_bad_week(
     assert status == "published" and staged is not None
     for f in sorted((staged.paths.public_dir / "summary").glob("*.csv")):
         assert (public / "summary" / f.name).read_text() == f.read_text(), f.name
+
+
+def test_a_day_whose_file_went_bad_outlives_the_history_file(
+    tmp_path: Path,
+    env: tuple[FakeGitHub, Path],  # noqa: F811
+) -> None:
+    """Two faults, days apart: a daily file is cut in half, later the history file as well."""
+    fake, seeds = env
+
+    def halve(name: str) -> None:
+        asset = next(a for a in fake.assets.values() if a["name"] == name)
+        assert isinstance(asset["data"], bytes)
+        asset["data"] = asset["data"][: len(asset["data"]) // 2]
+
+    def run(n: int) -> pipeline.Outcome:
+        gh = state.GitHubReleases(
+            "o/r", "t", transport=httpx.MockTransport(fake.handler), retries=0
+        )
+        return pipeline.daily(DAYS[n], _paths(tmp_path, seeds, n), gh)
+
+    assert [run(n).status for n in (0, 1)] == ["published"] * 2
+    halve(f"postings_{DAYS[0]}.parquet")
+    third = run(2)
+    assert third.status == "published" and f"postings_{DAYS[0]}" in pipeline.owner_notes(third)
+    halve(state.SNAPSHOT)
+    fourth = run(3)
+    assert fourth.status == "published", fourth.entry
+    assert f"the history of {DAYS[1]} was used" in pipeline.owner_notes(fourth)
+    assert f"loaded unpublished days {DAYS[2]}" in fourth.entry["notes"]
+    con = duckdb.connect(str(_paths(tmp_path, seeds, 3).duckdb))
+    days = [
+        r[0] for r in con.execute("select distinct run_date from silver.stg_postings").fetchall()
+    ]
+    con.close()
+    assert sorted(days) == DAYS[:4]
 
 
 def test_a_later_failure_takes_no_published_day_back(tmp_path: Path) -> None:

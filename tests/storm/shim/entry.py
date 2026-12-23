@@ -83,6 +83,9 @@ def _patch(mod: types.ModuleType) -> None:
 
         def run_dbt(args: list[str], **kw: Any) -> Any:
             building = bool(args) and args[0] == "build"
+            if os.environ.get("STORM_WARM") and args[0] == "docs":  # shows no number of ours
+                (mod.DBT_DIR / "target" / "static_index.html").write_text("dbt docs")
+                return mod.DbtResult(True, [], {})
             if building and FAULTS.get("dies") == "before_dbt":
                 die("before_dbt")
             out = real(args, **kw)

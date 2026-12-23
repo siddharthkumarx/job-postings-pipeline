@@ -35,6 +35,7 @@ API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
 STATE_TAG = "state"
 SNAPSHOT = "history.tar"
+PREVIOUS = "history-previous.tar"  # the one before it, for the day SNAPSHOT is damaged
 UPLOADING = ".uploading"
 MAX_ASSET_BYTES = 2 * 1024**3  # GitHub refuses a release asset of 2 GiB or more
 
@@ -174,7 +175,11 @@ class GitHubReleases:
     def _rename(self, asset_id: int, name: str) -> None:
         self._req("PATCH", self._asset_url(asset_id), json={"name": name}).raise_for_status()
 
-    def upload(self, tag: str, path: Path, name: str | None = None, tries: int = 3) -> Asset:
+    def upload(
+        self, tag: str, path: Path, name: str | None = None, tries: int = 3, keep_as: str = ""
+    ) -> Asset:
+        """Store a file and confirm it. The old file of that name goes when the new one is
+        complete, or stays under the name ``keep_as`` (in place of the one before it)."""
         name = name or path.name
         data = path.read_bytes()
         if len(data) >= MAX_ASSET_BYTES:
@@ -212,7 +217,11 @@ class GitHubReleases:
             raise RuntimeError(f"upload {name}: {problem}")
         if resp.status_code not in (200, 201):
             raise RuntimeError(f"upload {name}: {problem}")
-        if name in existing:
+        if name in existing and keep_as:
+            if keep_as in existing:
+                self._req("DELETE", self._asset_url(existing[keep_as].id))
+            self._rename(existing[name].id, keep_as)
+        elif name in existing:
             self._req("DELETE", self._asset_url(existing[name].id))
         self._rename(new["id"], name)
         self._listed.pop(tag, None)
@@ -466,7 +475,11 @@ def validate_warehouse(
     return problems
 
 
-def push_warehouse(gh: GitHubReleases, duckdb_path: Path, state: dict[str, Any]) -> None:
+def push_warehouse(
+    gh: GitHubReleases, duckdb_path: Path, state: dict[str, Any], keep_previous: bool = False
+) -> None:
+    """Store the history. ``keep_previous``: the stored one was read back whole by this run,
+    so it is worth more than the copy before it and takes that one's place."""
     import duckdb
 
     problems = validate_warehouse(duckdb_path, list(state.get("bronze_dates", [])))
@@ -490,20 +503,34 @@ def push_warehouse(gh: GitHubReleases, duckdb_path: Path, state: dict[str, Any])
         for f in sorted(work.iterdir()):
             tar.add(f, arcname=f.name)
     shutil.rmtree(work)
-    gh.upload(STATE_TAG, out)
+    gh.upload(STATE_TAG, out, keep_as=PREVIOUS if keep_previous else "")
     out.unlink()
 
 
 def pull_warehouse(
     gh: GitHubReleases, duckdb_path: Path, problems: list[str] | None = None
 ) -> dict[str, Any] | None:
-    """Restore the history of the last good run; None when there is none that can be used
-    (the caller rebuilds it from bronze), with the reason in ``problems``."""
+    """Restore the history of the last good run, or the one before it when that is missing or
+    damaged; None when neither can be used (the caller rebuilds it from bronze). ``problems``
+    gets the reasons, and the state's ``restored`` says which one it was."""
+    for name in (SNAPSHOT, PREVIOUS):
+        asset = gh.find(STATE_TAG, name)
+        data = _read_snapshot(gh, asset, duckdb_path, problems) if asset else None
+        if data is not None:
+            if name == PREVIOUS and problems is not None:
+                problems.append(
+                    f"the history of {data.get('last_good_run')} was used in place of {SNAPSHOT}, "
+                    f"which was missing or damaged; the days after it were loaded again"
+                )
+            return {**data, "restored": name}
+    return None
+
+
+def _read_snapshot(
+    gh: GitHubReleases, asset: Asset, duckdb_path: Path, problems: list[str] | None
+) -> dict[str, Any] | None:
     import duckdb
 
-    asset = gh.find(STATE_TAG, SNAPSHOT)
-    if asset is None:
-        return None
     work = duckdb_path.parent / "snapshot"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
@@ -531,7 +558,9 @@ def pull_warehouse(
     except (OSError, ValueError, RuntimeError, tarfile.TarError, duckdb.Error) as exc:
         duckdb_path.unlink(missing_ok=True)
         if problems is not None:
-            problems.append(f"the stored history {SNAPSHOT} cannot be used ({type(exc).__name__})")
+            problems.append(
+                f"the stored history {asset.name} cannot be used ({type(exc).__name__})"
+            )
         return None
     finally:
         shutil.rmtree(work, ignore_errors=True)

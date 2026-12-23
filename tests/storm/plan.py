@@ -136,4 +136,18 @@ def side_plans() -> dict[str, Plan]:
     return out
 
 
+def short_plan() -> Plan:
+    """The ten days of the normal tests: what ever put a wrong number on the page, kept a day
+    out of the history or stayed silent, over the turn of the year."""
+    t = Trouble
+    return Plan({
+        2: [t("dies_mid_publish", "process")],  # the page mixed the numbers of two days
+        3: [t("asset_half", "postings"), t("no_fx")],  # held for good; the day was lost
+        4: [t("not_at_all")],  # nobody heard about it
+        5: [t("too_big"), t("push_conflict")],  # the finished day was thrown away
+        6: [t("late_next_day")],  # the day was lost, and the next one started twice
+        8: [t("asset_half", "state.json"), t("provider_blocks", "lever")],
+    }, trigger_from=2)  # fmt: skip
+
+
 NEVER = 10**6

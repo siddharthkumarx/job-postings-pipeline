@@ -1,0 +1,76 @@
+"""A warm start for the short storm: one process that has dbt and the other libraries loaded
+and forks for every `jobpipe` command. Nothing of the repository under test is loaded before
+the fork, so each run still executes the code of its own checkout from its first line.
+
+    warm.py serve <socket>          the process that waits
+    warm.py call <socket> <args>    what `uv run jobpipe <args>` becomes
+"""
+
+import json
+import os
+import socket
+import sys
+
+
+def call(path: str, args: list[str]) -> int:
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(path)
+        socket.send_fds(s, [b"x"], [1, 2])
+        s.sendall(json.dumps([os.getcwd(), dict(os.environ), args]).encode() + b"\n")
+        return int(s.makefile().readline() or 1)
+
+
+def child(cwd: str, env: dict[str, str], args: list[str]) -> None:
+    import runpy
+
+    os.chdir(cwd)
+    os.environ.clear()
+    os.environ.update(env)
+    entry = os.path.join(env["STORM_SHIM"], "entry.py")
+    sys.path[:0] = [env["STORM_SHIM"], os.path.join(cwd, "src")]
+    sys.argv = [entry, *args]
+    runpy.run_path(entry, run_name="__main__")
+
+
+def serve(path: str) -> None:
+    import dbt.adapters.duckdb.connections
+    import dbt.adapters.duckdb.impl
+    import dbt.cli.main  # noqa: F401
+    import duckdb  # noqa: F401
+    import httpx  # noqa: F401
+    import pyarrow.compute
+    import pyarrow.parquet  # noqa: F401
+    import pydantic  # noqa: F401
+
+    with socket.socket(socket.AF_UNIX) as s:
+        s.bind(path)
+        s.listen()
+        while True:
+            conn, _ = s.accept()
+            _, fds, _, _ = socket.recv_fds(conn, 1, 2)
+            cwd, env, args = json.loads(conn.makefile().readline())
+            pid = os.fork()
+            if pid == 0:
+                os.dup2(fds[0], 1)
+                os.dup2(fds[1], 2)
+                try:
+                    child(cwd, env, args)
+                except BaseException:
+                    import traceback
+
+                    traceback.print_exc()
+                finally:
+                    sys.stdout.flush()
+                    sys.stderr.flush()
+                    os._exit(1)  # entry.py leaves with the command's own code
+            for fd in fds:
+                os.close(fd)
+            _, status = os.waitpid(pid, 0)
+            conn.sendall(f"{os.waitstatus_to_exitcode(status)}\n".encode())
+            conn.close()
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "serve":
+        serve(sys.argv[2])
+    sys.exit(call(sys.argv[2], sys.argv[3:]))
