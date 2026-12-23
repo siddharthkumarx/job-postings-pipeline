@@ -17,7 +17,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from html import unescape
 from pathlib import Path
 from typing import Any
@@ -50,9 +50,10 @@ class Judge:
         self.dir = folder
         self.truth = json.loads((folder / "truth.json").read_text())
         self.start = date.fromisoformat(self.truth["start"])
-        self.ndays = int(self.truth["days"])
         self.log = [json.loads(x) for x in (folder / "log.jsonl").read_text().splitlines()]
         self.runs = [e for e in self.log if "jobs" in e]
+        played = max(e["day"] for e in self.log) + 1
+        self.ndays = min(int(self.truth["days"]), played)  # a storm still under way
         served = [json.loads(x) for x in (folder / "served.jsonl").read_text().splitlines()]
         self.served = [(datetime.fromisoformat(s["at"]), s) for s in served]
         rel = json.loads((folder / "releases" / "releases.json").read_text())
@@ -596,8 +597,6 @@ class Judge:
 
     def months(self) -> None:
         """Every monthly file as it stood at the end of the storm and on every tenth state."""
-        import pyarrow.parquet as pq
-
         self.rows_wrong: dict[tuple[str, str], set[str]] = defaultdict(set)
         self.rows_seen = 0
         picks = [s for k, s in enumerate(self.shots) if k % 10 == 9 or k == len(self.shots) - 1]
@@ -611,7 +610,7 @@ class Judge:
                 end = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
                 days = self.stored(when)
                 b = self.book(asof, days, when)
-                rows_ = pq.read_table(file).to_pylist()
+                rows_ = dataset_rows(file)
                 self.compare_rows(info["day"], file.name, b, rows_, month, end)
                 later = [d for d in self.stored(at) if month <= self.d(d) < end and d > asof]
                 newer = [
@@ -648,9 +647,8 @@ class Judge:
                 for col, v in w.items():
                     g = x.get(col)
                     if col == "published_at":
-                        g = g.isoformat() if g else None
-                        v = datetime.fromisoformat(v).isoformat() if v else None
-                        if g and v and datetime.fromisoformat(g) == datetime.fromisoformat(v):
+                        v = datetime.fromisoformat(v) if v else None
+                        if g == v:
                             continue
                     if not self.check(day, name, f"{ident} {col}", g, v, r.job["note"],
                                       tol=1.0 if "usd" in col else 0):  # fmt: skip
@@ -781,6 +779,23 @@ def csv_rows(p: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+def dataset_rows(p: Path) -> list[dict[str, Any]]:
+    """The monthly file; a time no calendar holds (year 0) comes back as text."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    t = pq.read_table(p)
+    raw = t["published_at"].cast(pa.int64()).to_pylist()
+    out = t.drop_columns(["published_at"]).to_pylist()
+    zero = datetime(1970, 1, 1, tzinfo=UTC)
+    for r, us in zip(out, raw, strict=True):
+        try:
+            r["published_at"] = None if us is None else zero + timedelta(microseconds=us)
+        except OverflowError:
+            r["published_at"] = f"{us} microseconds from 1970, a year outside the calendar"
+    return out
+
+
 def rows(p: Path, keys: int) -> dict[Any, dict[str, Any]]:
     out: dict[Any, dict[str, Any]] = {}
     for r in csv_rows(p):
@@ -852,10 +867,13 @@ def report(j: Judge, warehouse: Path | None, show: int) -> dict[str, Any]:
     }  # fmt: skip
     by_file = Counter(w.file for w in numbers.values())
     print(json.dumps({k: v for k, v in out.items() if not isinstance(v, list)}, indent=1))
-    print("days without data in the history:", lost)
-    print("good days not published on the day:", needless)
-    print("not published:", unpublished)
-    print("silent:", *silent, sep="\n  ")
+    print("days without data in the history:", *lost)
+    print("good days not published on the day:", *needless)
+    print("not published:", *unpublished)
+    gone = [x for x in silent if "is gone" in x]
+    print(
+        f"silent: {len(gone)} boards gone, and", *(x for x in silent if x not in gone), sep="\n  "
+    )
     print("wrong numbers by file:", dict(by_file.most_common()))
     names = Counter(
         (w.file, re.sub(r"\d{4}-\d\d-\d\d|https\S+|Company \d+", "*", w.name))
