@@ -4,8 +4,9 @@
   the posting_key the job is kept under.
 
   1. An id used again. The same id shows another job when the title, the text and the role
-     family changed, the publish date is newer, and the two titles share no word that names
-     the work (or the place changed as well). An edited title is still the same job.
+     family changed, the publish date is newer (or the first job had none that can be true),
+     and the two titles share no word that names the work (or the place changed as well). An
+     edited title is still the same job.
   2. A job with a new id. When an id is gone and, on the first or second successful fetch
      without it, the same board lists a new id with the same title, place and text, the job
      goes on under its first key: nothing was closed and nothing is new.
@@ -27,7 +28,8 @@ steps as (
         lag(title) over w as prev_title,
         d.role_family <> lag(d.role_family) over w
         and d.description_sha256 <> lag(d.description_sha256) over w
-        and d.published_at > lag(d.published_at) over w as looks_new,
+        and d.published_at is not null
+        and coalesce(d.published_at > lag(d.published_at) over w, true) as looks_new,
         d.place <> lag(d.place) over w as other_place
     from days as d
     semi join retitled as r on r.id_key = d.id_key

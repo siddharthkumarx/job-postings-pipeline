@@ -205,12 +205,17 @@ def test_the_gate_knows_yesterday_without_a_snapshot(tmp_path: Path) -> None:
 
 def test_a_day_without_any_run_is_told_by_the_next_one(tmp_path: Path) -> None:
     paths = pipeline.Paths(public_dir=tmp_path)
-    assert pipeline.missed_days(paths, date(2027, 1, 4)) == []  # the very first run
+    assert pipeline.missed_days(paths, date(2027, 1, 4), []) == []  # the very first run
     for d in ("2026-12-30", "2026-12-31"):
         publish.append_run(tmp_path / "runs.jsonl", {"run_date": d, "status": "failed"})
-    assert pipeline.missed_days(paths, date(2027, 1, 1)) == []
-    assert pipeline.missed_days(paths, date(2027, 1, 4)) == [
+    assert pipeline.missed_days(paths, date(2027, 1, 1), []) == []
+    assert pipeline.missed_days(paths, date(2027, 1, 4), ["2026-12-31"]) == [
         "no run was logged on 2027-01-01, 2027-01-02, 2027-01-03: not in the history"
+    ]
+    # A run that vanished with its machine had stored its boards first.
+    assert pipeline.missed_days(paths, date(2027, 1, 4), ["2027-01-02"]) == [
+        "no run was logged on 2027-01-01, 2027-01-03: not in the history",
+        "the run of 2027-01-02 ended without a trace, but its data is in here",
     ]
 
 

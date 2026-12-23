@@ -118,13 +118,21 @@ class Book:
             self.gone.add(key)
         for job in b["jobs"]:
             role: Role | None = None
+            left: Role | None = None  # ended by a new number and a new text at the same time
             for d, what in good:
+                if left is not None:
+                    self._miss(left, d)
                 if what == "ok" and open_on(job, d):
                     number = pid(job, d)
                     s = at(job["states"], d)
                     look = (s["title"], (s["place"] or "").strip(), tuple(s["pay"] or ()))
                     if role is not None and role.confirmed is not None and number != role.pid:
                         role = None  # it had closed; a new number later is a new posting
+                    if role is not None and number != role.pid and look != role.look:
+                        # Number and content changed between two readings: from outside there
+                        # is nothing left that says it is the same job.
+                        self._miss(role, d)
+                        role, left = None, role
                     if role is None:
                         role = Role(job, b, d, d, number, d <= good[0][0], look=look)
                         self.roles.append(role)
@@ -136,10 +144,15 @@ class Book:
                     role.look, role.pid, role.last = look, number, d
                     role.misses = []
                     role.listed.append(d)
-                elif role is not None and len(role.misses) < 2:
-                    role.misses.append(d)
-                    if len(role.misses) == 2:
-                        role.closings.append(d)
+                elif role is not None:
+                    self._miss(role, d)
+
+    @staticmethod
+    def _miss(role: Role, d: int) -> None:
+        if len(role.misses) < 2:
+            role.misses.append(d)
+            if len(role.misses) == 2:
+                role.closings.append(d)
 
     # ---- one role ---------------------------------------------------------------------------
 

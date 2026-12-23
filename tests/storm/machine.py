@@ -194,12 +194,7 @@ class Storm:
         }
 
     def warm_env(self) -> dict[str, str]:
-        parsed = self.out / "partial_parse.msgpack"
-        return {
-            "STORM_WARM": str(self.out / "warm.sock"),
-            "DBT_LOG_LEVEL_FILE": "none",
-            **({"DBT_PARTIAL_PARSE_FILE_PATH": str(parsed)} if parsed.exists() else {}),
-        }
+        return {"STORM_WARM": str(self.out / "warm.sock"), "DBT_LOG_LEVEL_FILE": "none"}
 
     def setup(self) -> None:
         cfg = self.cfg
@@ -356,9 +351,6 @@ class Storm:
                 if last["event"] == "died":  # nothing after this step runs, not even always()
                     return "failure", {}, True
         outputs = {k: fill(v, ctx) for k, v in (job.get("outputs") or {}).items()}
-        parsed = work / "dbt" / "target" / "partial_parse.msgpack"
-        if self.warm and parsed.exists():
-            os.replace(parsed, self.out / parsed.name)
         built = work / "data" / "warehouse.duckdb"
         if not failed and built.exists():  # the judge reads the history of 500 postings from it
             os.replace(built, self.out / "last.duckdb")
@@ -587,8 +579,10 @@ def run(code: Path, out: Path, cfg: Config, plan: Plan, quiet: bool = False,
     server = None
     if warm:
         server = subprocess.Popen(
-            [sys.executable, str(SHIM / "warm.py"), "serve", s.env()["STORM_WARM"]],
-            cwd=s.out, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            [sys.executable, str(SHIM / "warm.py"), "serve", s.env()["STORM_WARM"],
+             str(s.code / "dbt")],
+            cwd=s.out, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+                            "DBT_SEND_ANONYMOUS_USAGE_STATS": "false", "DO_NOT_TRACK": "1"},
         )  # fmt: skip
     try:
         s.setup()

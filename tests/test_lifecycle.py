@@ -60,6 +60,12 @@ def jobs(n: int) -> list[dict[str, Any]]:
             job(IDS, "reused", "Security Engineer", "7", published_at=late)]  # fmt: skip
     out += [job(IDS, "edited", "Software Engineer", "8") if n < 7 else
             job(IDS, "edited", "Software Engineer, Data", "9", published_at=late)]  # fmt: skip
+    # the same, but the first job's publish date could not be true and was left out
+    out += [job(IDS, "undated", "Account Executive", "6", published_at=None) if n < 7 else
+            job(IDS, "undated", "Security Engineer", "7", published_at=late)]  # fmt: skip
+    # an ad without any publish date, and only its title and text edited: one job
+    out += [job(IDS, "no-date", *(("Recruiter", "8") if n < 7 else ("Data Analyst", "9")),
+                published_at=None)]  # fmt: skip
     # listed, closed, listed again
     out += [job(CALM, "comes-back", "Data Analyst", "a")] if n < 4 or n >= 10 else []
     return out
@@ -178,6 +184,15 @@ def test_an_id_used_again_is_two_jobs_and_an_edited_title_is_one(con: Any) -> No
         ("Account Executive", DAYS[0], DAYS[6], DAYS[7]),
         ("Security Engineer", DAYS[7], DAYS[15], None),
     ]
+    undated = con.execute(
+        "select title, first_seen, closed_on from gold.fct_job_postings "
+        "where posting_id = 'undated' order by first_seen"
+    ).fetchall()
+    assert undated == [
+        ("Account Executive", DAYS[0], DAYS[7]),
+        ("Security Engineer", DAYS[7], None),
+    ]
+    assert posting(con, "no-date")["first_seen"] == DAYS[0]
     r = posting(con, "edited")
     assert (r["title"], r["first_seen"]) == ("Software Engineer, Data", DAYS[0])
     assert r["version_count"] == 2

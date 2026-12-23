@@ -2,7 +2,7 @@
 and forks for every `jobpipe` command. Nothing of the repository under test is loaded before
 the fork, so each run still executes the code of its own checkout from its first line.
 
-    warm.py serve <socket>          the process that waits
+    warm.py serve <socket> <dbt>    the process that waits; it has read the dbt project once
     warm.py call <socket> <args>    what `uv run jobpipe <args>` becomes
 """
 
@@ -32,15 +32,24 @@ def child(cwd: str, env: dict[str, str], args: list[str]) -> None:
     runpy.run_path(entry, run_name="__main__")
 
 
-def serve(path: str) -> None:
+def serve(path: str, project: str) -> None:
     import dbt.adapters.duckdb.connections
     import dbt.adapters.duckdb.impl
-    import dbt.cli.main  # noqa: F401
+    import dbt.cli.main
     import duckdb  # noqa: F401
     import httpx  # noqa: F401
     import pyarrow.compute
     import pyarrow.parquet  # noqa: F401
     import pydantic  # noqa: F401
+
+    # Once through the project, so that the parser's caches are filled in every child. Its
+    # result is thrown away: each run parses its own checkout again.
+    os.environ.update(JOBPIPE_DATA="none", JOBPIPE_DUCKDB=":memory:", JOBPIPE_SEEDS="none")
+    dbt.cli.main.dbtRunner().invoke(
+        ["parse", "-q", "--project-dir", project, "--profiles-dir", project,
+         "--target-path", path + ".target", "--log-path", path + ".target"]
+    )  # fmt: skip
+    dbt.adapters.duckdb.connections.DuckDBConnectionManager._ENV = None
 
     with socket.socket(socket.AF_UNIX) as s:
         s.bind(path)
@@ -72,5 +81,5 @@ def serve(path: str) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "serve":
-        serve(sys.argv[2])
+        serve(sys.argv[2], sys.argv[3])
     sys.exit(call(sys.argv[2], sys.argv[3:]))

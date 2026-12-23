@@ -405,16 +405,21 @@ def _entry(run_date: date, kind: str, **more: Any) -> dict[str, Any]:
     }
 
 
-def missed_days(paths: Paths, run_date: date) -> list[str]:
+def missed_days(paths: Paths, run_date: date, loaded: list[str]) -> list[str]:
     """The days right before this one on which no run was logged at all: nobody else says so
-    when neither the schedule nor the watchdog started."""
+    when neither the schedule nor the watchdog started, or when a run vanished with its
+    machine. ``loaded`` are the days in the history: a run that vanished may have stored one."""
     seen = {r["run_date"] for r in publish.read_runs(paths.public_dir / "runs.jsonl")}
     days = []
     d = run_date - timedelta(days=1)
     while seen and d.isoformat() not in seen and d.isoformat() > min(seen):
         days.append(d.isoformat())
         d -= timedelta(days=1)
-    return [f"no run was logged on {', '.join(sorted(days))}: not in the history"] if days else []
+    lost, kept = sorted(set(days) - set(loaded)), sorted(set(days) & set(loaded))
+    out = [f"no run was logged on {', '.join(lost)}: not in the history"] if lost else []
+    if kept:
+        out.append(f"the run of {', '.join(kept)} ended without a trace, but its data is in here")
+    return out
 
 
 def owner_notes(outcome: Outcome) -> str:
@@ -468,7 +473,6 @@ def daily(
     entry.update(schedule.run_meta(entry["started_at"]))
     _mark_start(paths, entry)
     notes, warnings = entry["notes"], entry["warnings"]
-    warnings += missed_days(paths, run_date)
     staged = None
     try:
         gh = gh or state.GitHubReleases()
@@ -491,6 +495,7 @@ def daily(
         late_days = (
             [] if full_refresh else load_unpublished(gh, paths, st, run_date, notes, warnings)
         )
+        warnings += missed_days(paths, run_date, st.get("bronze_dates", []))
         status, staged = build_and_gate(
             paths, run_date, st, full_refresh, (min([*late_days, run_date]), run_date), entry, gh
         )
