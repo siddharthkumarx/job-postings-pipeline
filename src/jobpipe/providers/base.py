@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 
 from pydantic import ValidationError
@@ -40,6 +41,11 @@ class Provider(Protocol):
 
     def ingest_params(self) -> dict[str, str]: ...
 
+    def has_shape(self, payload: Any) -> bool:
+        """Is this a job board at all? An error page sent as JSON with HTTP 200 is not: read as
+        a board without postings it would close every role of that company."""
+        ...
+
     def jobs(self, payload: Any) -> list[dict[str, Any]]: ...
 
     def company_name(self, payload: Any) -> str | None: ...
@@ -62,13 +68,55 @@ def s(value: Any) -> str | None:
 def parse_ts(value: Any) -> datetime | None:
     if value in (None, ""):
         return None
-    if isinstance(value, int | float):  # epoch milliseconds (Lever)
-        return datetime.fromtimestamp(value / 1000, tz=UTC)
     try:
+        if isinstance(value, int | float):  # epoch milliseconds (Lever)
+            return datetime.fromtimestamp(value / 1000, tz=UTC)
         dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
+        # Same instant in UTC: a year outside 1-9999 fails here, not when the day is written.
+        return dt.astimezone(UTC) if dt.tzinfo else dt.replace(tzinfo=UTC)
+    except (ValueError, OverflowError, OSError):
         return None
-    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
+OLDEST_DATE = datetime(2000, 1, 1, tzinfo=UTC)  # no job board of today is older
+
+
+def possible_date(value: datetime | None, run_date: date) -> datetime | None:
+    """A publish or update date that can be true: not before 2000 and not after tomorrow
+    (one day covers every time zone). Anything else is a default such as 1970-01-01 or a
+    planned date, and an age worked out from it would be a wrong number."""
+    if value is None or value < OLDEST_DATE:
+        return None
+    return value if value.date() <= run_date + timedelta(days=1) else None
+
+
+def api_salary(
+    low: Any, high: Any, currency: Any, period: str | None
+) -> dict[str, float | str | None]:
+    """The provider's pay fields as one range, or all empty when they cannot be a salary.
+
+    "From" and "to" in the wrong order are put right. A zero, a negative number, a missing
+    unit or a currency that is not a three-letter code is no salary: the fields stay empty
+    (so a range in the description can still count) and the posting itself is kept."""
+    empty: dict[str, float | str | None] = dict.fromkeys(
+        ("api_salary_min", "api_salary_max", "api_salary_currency", "api_salary_period")
+    )
+    try:
+        a = float(low)
+        b = float(high) if high not in (None, "", 0) else a
+    except (TypeError, ValueError):
+        return empty
+    code = str(currency or "").strip().upper()
+    if not (0 < a < float("inf") and 0 < b < float("inf")) or period is None:
+        return empty
+    if not re.fullmatch(r"[A-Z]{3}", code):
+        return empty
+    return {
+        "api_salary_min": min(a, b),
+        "api_salary_max": max(a, b),
+        "api_salary_currency": code,
+        "api_salary_period": period,
+    }
 
 
 def to_postings(
@@ -86,6 +134,8 @@ def to_postings(
             errors.append(f"{job.get('id')}: {type(exc).__name__}: {exc}"[:200])
             continue
         description = None  # never kept beyond this point
+        for name in ("published_at", "updated_at"):
+            fields[name] = possible_date(fields.get(name), ctx.run_date)
         sal = facts.salary
         fields.update(
             board=ctx.board,

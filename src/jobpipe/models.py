@@ -102,3 +102,4 @@ class BoardRun(BaseModel):
     bytes: int = 0
     error: str | None = None
     fetched_at: datetime
+    company: str | None = None  # the name stays known when the board leaves seeds/boards.csv

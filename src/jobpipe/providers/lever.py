@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
-from jobpipe.providers.base import ReconJob, parse_ts
+from jobpipe.providers.base import ReconJob, api_salary, parse_ts
 from jobpipe.providers.base import s as clean
 
 LEVER_PERIODS = {
@@ -29,6 +29,9 @@ class Lever:
 
     def ingest_params(self) -> dict[str, str]:
         return {"mode": "json"}
+
+    def has_shape(self, payload: Any) -> bool:
+        return isinstance(payload, list)
 
     def jobs(self, payload: Any) -> list[dict[str, Any]]:
         if not isinstance(payload, list):
@@ -60,7 +63,6 @@ class Lever:
         cats = job.get("categories") or {}
         sal = job.get("salaryRange") or {}
         period = LEVER_PERIODS.get(str(sal.get("interval") or ""))
-        has_sal = period is not None and sal.get("min") is not None
         fields: dict[str, Any] = {
             "posting_id": str(job.get("id") or ""),
             "title": clean(job.get("text")) or "",
@@ -73,10 +75,7 @@ class Lever:
             "country_hint": clean(job.get("country")),
             "published_at": parse_ts(job.get("createdAt")),
             "job_url": job.get("hostedUrl"),
-            "api_salary_min": sal.get("min") if has_sal else None,
-            "api_salary_max": sal.get("max") if has_sal else None,
-            "api_salary_currency": clean(sal.get("currency")) if has_sal else None,
-            "api_salary_period": period if has_sal else None,
+            **api_salary(sal.get("min"), sal.get("max"), sal.get("currency"), period),
         }
         parts = [str(job.get("descriptionPlain") or job.get("description") or "")]
         for item in job.get("lists") or []:

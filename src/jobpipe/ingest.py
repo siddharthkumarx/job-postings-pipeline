@@ -67,6 +67,7 @@ BOARD_RUNS_SCHEMA = pa.schema(
         ("bytes", pa.int64()),
         ("error", pa.string()),
         ("fetched_at", pa.timestamp("us", tz="UTC")),
+        ("company", pa.string()),
     ]
 )
 
@@ -131,7 +132,10 @@ async def fetch_all(
         found: list[Posting] = []
         errors: list[str] = []
         status = _status(res)
-        if res.ok:
+        if res.ok and not provider.has_shape(res.data):
+            status = "error"
+            errors = ["the answer is JSON but not a job board"]
+        elif res.ok:
             try:
                 found, errors = to_postings(
                     provider, res.data, RunContext(b.board, run_date, fetched_at)
@@ -155,6 +159,7 @@ async def fetch_all(
                 bytes=res.bytes,
                 error=(res.error or ("; ".join(errors[:3]) if errors else None)),
                 fetched_at=fetched_at,
+                company=b.company,
             )
         )
 

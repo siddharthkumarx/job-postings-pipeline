@@ -23,6 +23,9 @@ class Greenhouse:
     def ingest_params(self) -> dict[str, str]:
         return {"content": "true"}
 
+    def has_shape(self, payload: Any) -> bool:
+        return isinstance(payload, dict) and isinstance(payload.get("jobs"), list)
+
     def jobs(self, payload: Any) -> list[dict[str, Any]]:
         if not isinstance(payload, dict):
             return []

@@ -10,9 +10,12 @@ Rules, in order, per location segment (segments are split on ``;``, ``|``,
 1. explicit US markers: "United States", "USA", "U.S.", a standalone "US",
    "US-Remote", "Remote (US)" …
 2. ``City, ST`` where ST is a US state/territory postal code, or a US state name;
+   a known city abroad keeps its country only when the two letters mean that country
+   ("Berlin, DE") or a region of it ("Amsterdam, NH"): "Paris, TX" is in Texas;
 3. a well-known US metro name ("San Francisco", "NYC", "Bay Area" …);
-4. a non-US country name/code or a well-known non-US city → that country;
-5. otherwise unknown.
+4. a non-US country name/code or a well-known non-US city → that country, the first
+   one named when there are several;
+5. otherwise unknown. "Georgia" on its own is a country and a US state: unknown too.
 
 Structured hints (Lever ``country``, Ashby ``addressCountry``) win over text.
 """
@@ -97,8 +100,23 @@ COUNTRIES: dict[str, str] = {
     "korea": "KR", "singapore": "SG", "malaysia": "MY", "indonesia": "ID",
     "philippines": "PH", "thailand": "TH", "vietnam": "VN", "viet nam": "VN",
     "australia": "AU", "new zealand": "NZ", "kazakhstan": "KZ", "uzbekistan": "UZ",
-    "georgia (country)": "GE",
+    "georgia (country)": "GE", "algeria": "DZ", "cayman islands": "KY", "eswatini": "SZ",
+    "swaziland": "SZ", "kosovo": "XK", "france, metropolitan": "FR",
 }  # fmt: skip
+
+# ISO 3166-1 alpha-2, and XK. A two-letter hint outside this list is not a country.
+_ISO = (
+    "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR "
+    "BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ "
+    "EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW "
+    "GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY "
+    "KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV "
+    "MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY "
+    "QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG "
+    "TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA "
+    "ZM ZW"
+)
+ISO_CODES = frozenset(_ISO.split())
 
 NON_US_CITIES: dict[str, str] = {
     "london": "GB", "manchester": "GB", "edinburgh": "GB", "cambridge, uk": "GB",
@@ -131,7 +149,15 @@ NON_US_CITIES: dict[str, str] = {
     "são paulo": "BR", "sao paulo": "BR", "rio de janeiro": "BR", "florianópolis": "BR",
     "buenos aires": "AR", "santiago": "CL", "bogotá": "CO", "bogota": "CO",
     "medellín": "CO", "medellin": "CO", "lima": "PE", "montevideo": "UY",
-    "san josé, costa rica": "CR", "tbilisi": "GE", "yerevan": "AM", "almaty": "KZ",
+    "san josé, costa rica": "CR", "tbilisi": "GE", "batumi": "GE", "kutaisi": "GE",
+    "yerevan": "AM", "almaty": "KZ",
+}  # fmt: skip
+
+# Regions abroad with the two letters of a US state, as written after a known city.
+FOREIGN_REGIONS = {
+    ("amsterdam", "NH"), ("utrecht", "UT"), ("perth", "WA"), ("chennai", "TN"),
+    ("florianópolis", "SC"), ("milan", "MI"), ("barcelona", "CT"), ("madrid", "MD"),
+    ("lagos", "LA"),
 }  # fmt: skip
 
 # Region words: definitely not US-only, but no single country.
@@ -151,6 +177,7 @@ _WORD_BOUNDARY_CACHE: dict[str, re.Pattern[str]] = {}
 
 _HINTS: dict[str, str] = {
     "us": "US", "usa": "US", "united states": "US", "united states of america": "US",
+    "uk": "GB", "georgia": "GE", "eu": NON_US_REGION_CODE, "european union": NON_US_REGION_CODE,
 }  # fmt: skip
 
 
@@ -166,15 +193,38 @@ def normalize_country_hint(hint: str) -> str | None:
     h = hint.strip().lower()
     if not h:
         return None
-    if h in _HINTS:
-        return _HINTS[h]
-    if len(h) == 2 and h.isalpha():
-        return h.upper()
-    return COUNTRIES.get(h)
+    for name in (h, h.replace(".", "")):  # "U.S.A" and "U.S." as well
+        if name in _HINTS:
+            return _HINTS[name]
+        if name.upper() in ISO_CODES:
+            return name.upper()
+        if name in COUNTRIES:
+            return COUNTRIES[name]
+    return None
 
 
 def split_locations(text: str) -> list[str]:
     return [s for s in (p.strip(" ,-–") for p in _SPLIT.split(text or "")) if s]
+
+
+def _first_named(low: str, names: dict[str, str]) -> tuple[str, str] | None:
+    """The name that comes first in the text (the longer one of two at the same place)."""
+    hits = [(m.start(), -len(n), n) for n in names if (m := _word(n).search(low))]
+    return (min(hits)[2], names[min(hits)[2]]) if hits else None
+
+
+_AMERICAS = re.compile(r"\b(?:north|south|central|latin) america\b")
+_NOT_A_PLACE = re.compile(r"\b(?:georgia|remote|hybrid|on[- ]?site|in[- ]office)\b")
+
+
+def _georgia(low: str) -> str | None:
+    """ "Georgia" is the US state when another place stands next to it ("Savannah, Georgia"),
+    the country next to one of its cities. Alone, or with "remote", it is not known."""
+    city = _first_named(low, NON_US_CITIES)
+    if city and city[1] == "GE":
+        return "GE"
+    rest = _NOT_A_PLACE.sub("", low)
+    return "US" if re.search(r"[^\W\d_]{2,}", rest) else None
 
 
 def classify_segment(segment: str) -> str | None:
@@ -186,28 +236,26 @@ def classify_segment(segment: str) -> str | None:
     if _US_MARKER.search(seg):
         return "US"
     for m in _STATE_CODE.finditer(seg):
-        if m.group(1) in US_STATES:
-            # "Berlin, DE" / "Toronto, CA" / "Bangalore, IN": a known non-US city
-            # before an ambiguous code means the code is a country, not a state.
-            before = low[: m.start()]
-            for city, code in NON_US_CITIES.items():
-                if _word(city).search(before):
-                    return code
+        code = m.group(1)
+        if code in US_STATES:
+            # "Berlin, DE" / "Toronto, CA" / "Bangalore, IN": after a city of that country the
+            # code is the country, not a state. After any other city it is the state.
+            abroad = _first_named(low[: m.start()], NON_US_CITIES)
+            if abroad and (abroad[1] == code or (abroad[0], code) in FOREIGN_REGIONS):
+                return abroad[1]
             return "US"
     for name in US_STATE_NAMES:
-        if _word(name).search(low):
-            if name == "georgia" and "tbilisi" in low:
-                return "GE"
+        if name != "georgia" and _word(name).search(low):
             return "US"
-    for city in US_CITIES:
-        if _word(city).search(low):
-            return "US"
-    for name, code in COUNTRIES.items():
-        if _word(name).search(low):
-            return code
-    for city, code in NON_US_CITIES.items():
-        if _word(city).search(low):
-            return code
+    if _word("georgia").search(low):
+        return _georgia(low)
+    if _first_named(low, US_CITIES):
+        return "US"
+    if _AMERICAS.search(low):  # "Latin America" names no single country, least of all the US
+        return NON_US_REGION_CODE
+    found = _first_named(low, COUNTRIES) or _first_named(low, NON_US_CITIES)
+    if found:
+        return found[1]
     for region in NON_US_REGIONS:
         if _word(region).search(low):
             return NON_US_REGION_CODE
@@ -260,11 +308,15 @@ def parse_location(location: str | None, country_hint: str | None = None) -> Par
     parts = split_locations(text)
     first = parts[0] if parts else ""  # e.g. "-" or " / " split into nothing
     country = classify_segment(first) if first else None
+    if country is None and "georgia" in first.lower():  # "Georgia; Illinois; New York"
+        country = "US" if any(classify_segment(p) == "US" for p in parts[1:]) else None
     hint = normalize_country_hint(country_hint) if country_hint else None
-    if hint and (country is None or country == NON_US_REGION_CODE):
+    core = _PAREN.sub(" ", _PREFIX.sub("", first)).strip(" -–,")
+    if core.lower() in COUNTRIES:  # a country and nothing else: no field says it better
+        country = COUNTRIES[core.lower()]
+    elif hint and not (hint == NON_US_REGION_CODE and country):
         country = hint
     state = city = None
-    core = _PAREN.sub(" ", _PREFIX.sub("", first)).strip(" -–,")
     if country == "US" and core:
         m = _STATE_SUFFIX.match(core)
         if m:

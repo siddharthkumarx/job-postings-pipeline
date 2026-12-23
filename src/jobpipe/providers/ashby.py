@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
-from jobpipe.providers.base import ReconJob, parse_ts
+from jobpipe.geo import classify_segment
+from jobpipe.providers.base import ReconJob, api_salary, parse_ts
 from jobpipe.providers.base import s as clean
 
 ASHBY_PERIODS = {
@@ -29,6 +30,9 @@ class Ashby:
 
     def ingest_params(self) -> dict[str, str]:
         return {"includeCompensation": "true"}
+
+    def has_shape(self, payload: Any) -> bool:
+        return isinstance(payload, dict) and isinstance(payload.get("jobs"), list)
 
     def jobs(self, payload: Any) -> list[dict[str, Any]]:
         if not isinstance(payload, dict):
@@ -64,6 +68,17 @@ class Ashby:
             department=job.get("department"),
         )
 
+    @staticmethod
+    def _country_hint(job: dict[str, Any], rj: ReconJob) -> str | None:
+        """The country field of the primary place. The one of a second place stands in only
+        when the primary place names no country itself."""
+        first = (((job.get("address") or {}).get("postalAddress")) or {}).get("addressCountry")
+        if first:
+            return clean(first)
+        if rj.locations and classify_segment(rj.locations[0]):
+            return None
+        return rj.country_hints[0] if rj.country_hints else None
+
     def posting_fields(self, job: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
         rj = self.recon_job(job)
         salary: dict[str, Any] = {}
@@ -72,13 +87,14 @@ class Ashby:
             if not isinstance(comp_part, dict) or comp_part.get("compensationType") != "Salary":
                 continue
             period = ASHBY_PERIODS.get(str(comp_part.get("interval") or "").upper())
-            if period and comp_part.get("minValue") is not None and comp_part.get("currencyCode"):
-                salary = {
-                    "api_salary_min": comp_part.get("minValue"),
-                    "api_salary_max": comp_part.get("maxValue") or comp_part.get("minValue"),
-                    "api_salary_currency": comp_part.get("currencyCode"),
-                    "api_salary_period": period,
-                }
+            found = api_salary(
+                comp_part.get("minValue"),
+                comp_part.get("maxValue"),
+                comp_part.get("currencyCode"),
+                period,
+            )
+            if found["api_salary_min"] is not None:
+                salary = found
                 break
         fields: dict[str, Any] = {
             "posting_id": str(job.get("id") or ""),
@@ -89,7 +105,7 @@ class Ashby:
             "locations_all": rj.locations,
             "workplace_type_raw": clean(job.get("workplaceType")),
             "employment_type": clean(job.get("employmentType")),
-            "country_hint": rj.country_hints[0] if rj.country_hints else None,
+            "country_hint": self._country_hint(job, rj),
             "is_listed": bool(job.get("isListed", True)),
             "published_at": parse_ts(job.get("publishedAt")),
             "job_url": job.get("jobUrl"),

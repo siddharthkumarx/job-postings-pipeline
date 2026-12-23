@@ -109,8 +109,18 @@ def _period_after(text: str, end: int, lo: float) -> str:
     return "hour" if lo < 1000 else "year"
 
 
+# "$10 - $20 billion in payments", "$5M", "$2.5bn": company size or funding, never pay.
+_MILLIONS = re.compile(r"\s?(?:m|mm|mn|b|bn|t|tn)\b|\s?-?(?:million|billion|trillion)s?\b", re.I)
+
+
+def _is_company_money(text: str, m: re.Match[str]) -> bool:
+    return any(_MILLIONS.match(text, m.end(n)) for n in ("a", "b") if n in m.re.groupindex)
+
+
 def find_salary(text: str) -> Salary | None:
     for m in _RANGE.finditer(text):
+        if _is_company_money(text, m):
+            continue
         lo = _num(m.group("a"), m.group("ak"))
         hi = _num(m.group("b"), m.group("bk"))
         if m.group("ak") and not m.group("bk") and hi < 1000:
@@ -125,6 +135,8 @@ def find_salary(text: str) -> Salary | None:
         if b_lo <= lo <= b_hi and b_lo <= hi <= b_hi and hi <= lo * 4:
             return Salary(lo, hi, currency, period)
     for m in _SINGLE.finditer(text):
+        if _is_company_money(text, m):
+            continue
         value = _num(m.group("a"), m.group("ak"))
         cur_raw = (m.group("cur2") or m.group("cur")).strip().upper()
         currency = _CURRENCY_MAP.get(cur_raw, "USD")
