@@ -145,6 +145,7 @@ def test_company_money_is_not_pay(text: str) -> None:
         ("-", None, None, None),
         # Read wrong on real boards until 2026-12-22 (docs/incidents.md)
         ("San Jose, Costa Rica", None, "CR", None),
+        ("Singapore, Australia; Remote", None, "SG", None),
         ("San Jose, CA", None, "US", "CA"),
         ("Nova Lima, BRA", None, "BR", None),
         ("Jakarta, IND", None, "ID", None),

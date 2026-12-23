@@ -229,14 +229,15 @@ def _comes_first(low: str, name: str, other: str) -> bool:
 
 
 def _city_and_country(seg: str) -> str | None:
-    """ "San Jose, Costa Rica": two parts, and the second one is a country and nothing else."""
+    """ "San Jose, Costa Rica": two parts, and the second one is a country and nothing else.
+    "Singapore, Australia" is a list of two countries: the first one counts."""
     parts = [p.strip() for p in _PREFIX.sub("", seg).split(",")]
     if len(parts) == 1:
         return ALPHA3.get(parts[0])
     if len(parts) != 2:
         return None
     if country := COUNTRIES.get(parts[1].lower()):
-        return country
+        return COUNTRIES.get(parts[0].lower(), country)
     # "Jakarta, IND" is written so by a real board: a known city says more than its code.
     code = ALPHA3.get(parts[1])
     return NON_US_CITIES.get(parts[0].lower(), code) if code else None
