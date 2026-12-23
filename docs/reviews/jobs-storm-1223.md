@@ -1,6 +1,6 @@
 # The storm: 60 days of the daily run against 1,500 boards that misbehave
 
-**Continue here:** stage C. The baseline (stage B) is measured and stands below. Fixed with tests so far: boards that say something false, boards that are gone, ids given anew or used again (D-023), storage, publishing, the slot after midnight, the commit, telling the owner (D-024). Stage D is done (below). Now: the same storms again on the fixed code, then what is still wrong in them.
+**Continue here:** stages A to D and extra 1 are done, and the finds of the fresh reviewer are fixed (D-025). Running now: the three storms and the 14 short ones on the final code (`python -m tests.storm.machine`), then extra 2 (`python -m tests.storm.gates --out <folder>`), extra 3 (growth), the gate, the merge of main.
 
 ## The storm (stage A)
 
@@ -93,3 +93,47 @@ What this says:
 - **What cannot be proven from here:** the pay figure itself, as read from the text of an ad. The text is never stored (a rule of this project), so only the reading of it can be tested, not the past days. No number on the page depends on more than that.
 
 No number had to leave the page.
+
+## The fixes (stage C)
+
+Every row has its test. The rules are in docs/decisions.md D-023, D-024 and D-025.
+
+| What was wrong | What it does now | Test |
+|---|---|---|
+| Pay "from" above "to", pay of 0, "competitive", billions | put in order, or left empty; one odd ad never holds a day | `tests/test_bad_boards.py` |
+| An answer that is JSON but no job board was read as an empty board | a failed read, which closes nothing | `tests/test_bad_boards.py` |
+| Impossible publish dates, places read as the wrong country | left out; read by city, province and country | `tests/test_bad_boards.py`, `tests/test_geo.py` |
+| Roles of boards that are gone stayed open for ever | gone after 7 days: neither open nor closed | `tests/test_lifecycle.py` |
+| Ids given anew or used again | the job counts, not the id | `tests/test_lifecycle.py` |
+| Weekly open roles counted listed ones; past closings changed later | open on the last run of the week; past days keep their numbers | `tests/test_lifecycle.py` |
+| A half-uploaded file stopped every later run | uploads are confirmed; nothing read back is trusted | `tests/test_storage_faults.py` |
+| A dead ECB or history cost the day | the boards are read and stored first | `tests/test_run_faults.py` |
+| The history file was about to reach GitHub's 2 GB in April 2027 | four tables, sorted and packed: 49 MB instead of 682 MB, with a second copy | `tests/test_storage_faults.py` |
+| A death while writing left numbers of two days on the page | all files are made aside and change places at the end | `tests/test_run_faults.py` |
+| A lost push race cost the day | the commit goes on top; on a conflict the run's files are written again | `tests/test_run_faults.py` |
+| Nobody heard of dead boards, damaged files, missed days | one `pipeline-notes` issue that closes by itself | `tests/test_run_faults.py`, `tests/test_guards.py` |
+| Starts after midnight skipped the day for ever | they run for the new day | `tests/test_schedule.py` |
+
+## The bad days of a fresh reviewer
+
+A reviewer who had not seen this work got a copy of the repository after these fixes, and tried 22 bad days of his own to get a wrong number public. What he got through is fixed now, each with a test (`tests/test_bad_days.py`, unless another file is named).
+
+| Bad day | What went wrong | Now |
+|---|---|---|
+| A provider renames a field, or sends empty lists for many companies | every job closed, and reopened later | failed reads; the lists of many boards at once are not believed (D-025) |
+| A list with half of the jobs that it says it has | the other half closed | a failed read below 90 % of its own total |
+| A redirect that never ends, a broken gzip, JSON without end, an answer that drips, a second source that crashed | the whole run died: the day was lost | that board fails, or the spot check is left out |
+| Bonus, stipend, deal size, pesos, Hong Kong dollars in the text | published as pay in US dollars | no pay, or the right money (`tests/test_extract.py`) |
+| "Stuttgart, DE", "New South Wales" | the US, Great Britain | Germany, Australia (`tests/test_geo.py`) |
+| A held weekend with broken lists | its false closings came in by the back door on Monday | stays out until the owner releases it |
+| A backfill on a machine without a history | the page went back to an older day | later stored days are loaded as well |
+| A rebuild while one day's file is missing | the day left the history without a word | refused, with the day named |
+| A company asks to leave | its line in the list was the only thing that went | `seeds/removed.csv`: out of every table and monthly file |
+| An ad outgrows a field | set aside, so counted as closed | the text is cut |
+| A company stands twice in the list, or its board leads to another tracked one | the day was lost, or one list counted for two | read once; a failed read |
+| A second start of the day reads less than the first | the worse read replaced the better one | the better read stays |
+| We read a pay range differently from before | "edited by the companies" on the page | only if the text of the ad changed |
+| "US \| Remote" or "TBD" in a title | a broken table, or no README at all | escaped; our own words are checked, not theirs |
+| A board answers 401 for weeks; a host refuses us near the end | nobody was told | both are in the owner's note |
+
+What he tried and the code already held: Greenhouse out for a day, boards that fail one by one, a missing or half stored file, a cut-off gzip or HTML answer, an id used again.
