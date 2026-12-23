@@ -56,6 +56,8 @@ case "$cmd" in
     if [ "$1" = scripts/screenshots.py ]; then
       mkdir -p data/screens && cp assets/dashboard.png data/screens/dashboard-top.png; exit 0
     fi
+    [ -n "$STORM_WARM" ] && [ "$2" = jobpipe.deliver ] &&
+      exec "$STORM_PY" -S -E "$STORM_SHIM/warm.py" call "$STORM_WARM" "$@"
     PYTHONPATH="$PWD/src" exec python3 "$@" ;;
 esac
 exit 127
@@ -194,7 +196,14 @@ class Storm:
         }
 
     def warm_env(self) -> dict[str, str]:
-        return {"STORM_WARM": str(self.out / "warm.sock"), "DBT_LOG_LEVEL_FILE": "none"}
+        parsed = self.out / "partial_parse.msgpack"
+        return {
+            "STORM_WARM": str(self.out / "warm.sock"),
+            "DBT_LOG_LEVEL_FILE": "none",
+            "PYTHONDONTWRITEBYTECODE": "",  # compiled once, not in every fresh checkout
+            "PYTHONPYCACHEPREFIX": str(self.out / "pyc"),
+            **({"DBT_PARTIAL_PARSE_FILE_PATH": str(parsed)} if parsed.exists() else {}),
+        }
 
     def setup(self) -> None:
         cfg = self.cfg
@@ -351,6 +360,9 @@ class Storm:
                 if last["event"] == "died":  # nothing after this step runs, not even always()
                     return "failure", {}, True
         outputs = {k: fill(v, ctx) for k, v in (job.get("outputs") or {}).items()}
+        parsed = work / "dbt" / "target" / "partial_parse.msgpack"
+        if self.warm and parsed.exists():
+            os.replace(parsed, self.out / parsed.name)
         built = work / "data" / "warehouse.duckdb"
         if not failed and built.exists():  # the judge reads the history of 500 postings from it
             os.replace(built, self.out / "last.duckdb")
@@ -360,6 +372,9 @@ class Storm:
         name = step["uses"].split("@")[0]
         if name == "actions/checkout":
             self.git("clone", "-q", str(self.remote), str(work), cwd=self.out)
+            if self.warm:
+                for f in (work / "src").rglob("*.py"):
+                    os.utime(f, (1, 1))
         elif name == "actions/upload-pages-artifact":
             shutil.rmtree(self.out / "pages-artifact", ignore_errors=True)
             shutil.copytree(work / fill(step["with"]["path"], ctx), self.out / "pages-artifact")

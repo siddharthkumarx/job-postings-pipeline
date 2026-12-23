@@ -45,7 +45,10 @@ def num(text: str) -> float | None:
         return None
 
 
-SNAPSHOTS = ("history.tar", "warehouse.duckdb.gz", "state.json")
+# The files that hold the whole history, by the copy they belong to: the first pipeline had one
+# copy in two files, the present one has two copies of one file each.
+SNAPSHOTS = {"history.tar": "last", "warehouse.duckdb.gz": "last", "state.json": "last",
+             "history-previous.tar": "before"}  # fmt: skip
 
 
 class Judge:
@@ -80,7 +83,7 @@ class Judge:
 
     def stored(self, until: datetime) -> set[int]:
         """The days that can still be known: both files reached the storage, and they are
-        there now or a history was stored while they were. A day whose only copy was destroyed
+        there now or a copy of the history that holds them is. A day whose only copy was destroyed
         in the night is a lost day; no number can be right about it any more."""
         events = [(t, "stored", name) for t, _, name in self.stores]
         for e in self.log:
@@ -88,10 +91,10 @@ class Judge:
                 night = datetime.combine(self.d(e["day"]), datetime.min.time(), UTC)
                 events.append((night, "broken", e["asset"]))
         files: dict[int, set[str]] = defaultdict(set)
-        safe: set[int] = set()  # the days in the newest history snapshot
+        copies: dict[str, set[int]] = {}  # the days in each copy of the history
 
         def whole() -> set[int]:
-            return {day for day, kinds in files.items() if len(kinds) == 2}
+            return {day for day, kinds in files.items() if len(kinds) == 2}.union(*copies.values())
 
         for t, what, name in sorted(events, key=lambda e: e[0]):
             if t > until:
@@ -102,8 +105,14 @@ class Judge:
             elif m:
                 files[self.n(m.group(2))].discard(m.group(1))
             elif name in SNAPSHOTS:
-                safe = safe | whole() if what == "stored" else set()
-        return safe | whole()
+                copy = SNAPSHOTS[name]
+                if what != "stored":
+                    copies.pop(copy, None)
+                elif copy == "before":  # the file that was the last one gets another name
+                    copies[copy] = copies.get("last", set())
+                else:
+                    copies[copy] = whole()
+        return whole()
 
     def reads(self, days: set[int], until: datetime) -> dict[int, dict[str, str]]:
         out: dict[int, dict[str, str]] = {}
@@ -771,11 +780,18 @@ class Judge:
         for d, row in enumerate(table):
             if not row["published"] and not self.told(d, d + 1):
                 out.append(f"{row['day']}: no data published, no alert and no red run")
+        end = datetime.combine(self.d(self.ndays), datetime.min.time(), UTC)
+        said_404: dict[str, int] = {}  # board -> the first stored day on which it did not exist
+        for d, boards in sorted(self.reads(self.stored(end), end).items()):
+            for key, what in boards.items():
+                if what == "404":
+                    said_404.setdefault(key, d)
         for b in self.truth["boards"]:
-            g = b["gone_from"]
+            # Counted from the first answer that said so: nobody can know it before.
+            g = b["gone_from"] and said_404.get(f"{b['provider']}|{b['board']}")
             if (
                 g is None
-                or g < 0
+                or b["gone_from"] < 0
                 or g + GONE_AFTER + 3 >= self.ndays
                 or b["tracked"][1] <= g + GONE_AFTER
             ):

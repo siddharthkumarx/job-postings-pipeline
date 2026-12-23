@@ -141,12 +141,14 @@ def short_plan() -> Plan:
     out of the history or stayed silent, over the turn of the year."""
     t = Trouble
     return Plan({
-        2: [t("dies_mid_publish", "process")],  # the page mixed the numbers of two days
-        3: [t("asset_half", "postings"), t("no_fx")],  # held for good; the day was lost
-        4: [t("not_at_all")],  # nobody heard about it
-        5: [t("too_big"), t("push_conflict")],  # the finished day was thrown away
-        6: [t("late_next_day")],  # the day was lost, and the next one started twice
-        8: [t("asset_half", "state.json"), t("provider_blocks", "lever")],
+        1: [t("dies_mid_publish", "process-alone")],  # the page mixed the numbers of two days
+        2: [t("no_fx")],  # the day was lost
+        3: [t("not_at_all")],  # nobody heard about it
+        4: [t("asset_half", "postings")],  # held for good
+        5: [t("late_next_day")],  # the day was lost
+        6: [t("asset_half", "state.json"), t("push_conflict")],  # no run for a month
+        7: [t("dies_bronze_dbt", "process-alone")],  # published a day late
+        8: [t("provider_blocks", "lever"), t("too_big")],  # a finished day was thrown away
     }, trigger_from=2)  # fmt: skip
 
 

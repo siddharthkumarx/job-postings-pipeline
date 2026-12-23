@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import pickle
+import shutil
 import socket
 import sys
 import time
@@ -73,22 +74,56 @@ socket.getaddrinfo = _no_network
 asyncio.set_event_loop_policy(clock.StormPolicy())
 
 
+def _keep_the_parsed_project() -> None:
+    """dbt parses the whole project again when only the dates of the window changed. The short
+    storm keeps the parsed one between its runs: the dates are used later, in the build."""
+    from dbt.parser import manifest
+
+    real = manifest.ManifestLoader.build_manifest_state_check
+
+    def same(self: Any) -> Any:
+        check = real(self)
+        check.vars_hash = check.profile_hash
+        return check
+
+    manifest.ManifestLoader.build_manifest_state_check = same  # type: ignore[method-assign]
+
+    # Nobody reads dbt's log here, and making its events takes as long as many tests.
+    from dbt_common.events import event_manager
+
+    event_manager.EventManager.fire_event = lambda *a, **k: None  # type: ignore[method-assign]
+
+
 def _patch(mod: types.ModuleType) -> None:
     if getattr(mod, "datetime", None) is datetime:
         mod.datetime = clock.StormDatetime  # type: ignore[attr-defined]
     if getattr(mod, "time", None) is time:
         mod.time = clock.StormTime()  # type: ignore[attr-defined]
+    if mod.__name__ == "jobpipe.visuals.base" and os.environ.get("STORM_WARM"):
+        mod.subset_woff2 = lambda *a: ""  # type: ignore[attr-defined]  # fonts show no number
     if mod.__name__ == "jobpipe.warehouse":
         real = mod.run_dbt
+        warm = os.environ.get("STORM_WARM", "")
+        if warm:
+            _keep_the_parsed_project()
 
         def run_dbt(args: list[str], **kw: Any) -> Any:
             building = bool(args) and args[0] == "build"
-            if os.environ.get("STORM_WARM") and args[0] == "docs":  # shows no number of ours
+            if warm and args[0] == "docs":  # shows no number of ours
                 (mod.DBT_DIR / "target" / "static_index.html").write_text("dbt docs")
                 return mod.DbtResult(True, [], {})
             if building and FAULTS.get("dies") == "before_dbt":
                 die("before_dbt")
+            if warm:  # everything is built and tested; only its log is not written
+                args = [*args, "--threads", "1", "--log-level", "none"]
+                kept, manifest = STORM / "manifest.json", mod.DBT_DIR / "target" / "manifest.json"
+                if kept.exists():  # the project's plan is the same every day
+                    manifest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(kept, manifest)
+                    args.append("--no-write-json")
             out = real(args, **kw)
+            if warm and building and manifest.exists() and not kept.exists():
+                shutil.copy(manifest, kept)
             if building and FAULTS.get("dies") == "after_dbt":
                 die("after_dbt")
             return out

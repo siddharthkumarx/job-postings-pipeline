@@ -145,6 +145,7 @@ jobs:
           DISPATCH_BY: ${{ needs.slot.outputs.by }}
         run: uv run --no-sync jobpipe log-cut-off
       - name: Re-render README, dataset card and visuals
+        id: readme
         if: always()
         run: uv run --no-sync jobpipe readme
       - name: Dashboard screenshot (Mondays, or when missing)
@@ -182,10 +183,12 @@ jobs:
         with:
           path: site
       - name: Alert on a run that is held, failed or not pushed
-        if: always() && (steps.run.outputs.status != 'published' || steps.commit.outcome == 'failure')
+        if: >-
+          always() && (steps.run.outputs.status != 'published' ||
+          steps.commit.outcome == 'failure' || steps.readme.outcome == 'failure')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          STATUS: ${{ steps.run.outputs.status == 'published' && 'published, but not pushed' || steps.run.outputs.status || 'failed' }}
+          STATUS: ${{ steps.run.outputs.status != 'published' && (steps.run.outputs.status || 'failed') || steps.commit.outcome == 'failure' && 'published, but not pushed' || 'published, but the README is of an earlier day' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create pipeline-alert --color E9A93C --description "Daily pipeline held or failed" 2>/dev/null || true
