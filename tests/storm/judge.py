@@ -782,18 +782,20 @@ class Judge:
                 out.append(f"{row['day']}: no data published, no alert and no red run")
         end = datetime.combine(self.d(self.ndays), datetime.min.time(), UTC)
         said_404: dict[str, int] = {}  # board -> the first stored day on which it did not exist
-        for d, boards in sorted(self.reads(self.stored(end), end).items()):
+        read = self.reads(self.stored(end), end)
+        for d, boards in sorted(read.items()):
             for key, what in boards.items():
                 if what == "404":
                     said_404.setdefault(key, d)
         for b in self.truth["boards"]:
-            # Counted from the first answer that said so: nobody can know it before.
+            # Counted from the first answer that said so, and only when a run followed after
+            # the seven days while the board was still on the list: nobody can know it before.
             g = b["gone_from"] and said_404.get(f"{b['provider']}|{b['board']}")
             if (
                 g is None
                 or b["gone_from"] < 0
                 or g + GONE_AFTER + 3 >= self.ndays
-                or b["tracked"][1] <= g + GONE_AFTER
+                or not any(g + GONE_AFTER <= d < b["tracked"][1] for d in read)
             ):
                 continue
             if not self.told(g, min(self.ndays, g + 21), (b["board"],)):
