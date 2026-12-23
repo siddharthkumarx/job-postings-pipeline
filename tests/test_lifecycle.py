@@ -1,6 +1,8 @@
 """Boards that are gone, ids given anew or used again, and what was open on a past day
 (D-023): sixteen days over the turn of the year, built once with the real dbt project."""
 
+import json
+import shutil
 from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -11,6 +13,7 @@ import pytest
 
 from jobpipe import fixtures, guards, ingest, publish, warehouse
 from jobpipe.models import BoardRun, Posting
+from tests.storm import gates
 
 DAYS = [date(2026, 12, 24) + timedelta(days=n) for n in range(16)]
 TEXT = {c: c * 64 for c in "0123456789abcdef"}
@@ -66,6 +69,11 @@ def jobs(n: int) -> list[dict[str, Any]]:
     # an ad without any publish date, and only its title and text edited: one job
     out += [job(IDS, "no-date", *(("Recruiter", "8") if n < 7 else ("Data Analyst", "9")),
                 published_at=None)]  # fmt: skip
+    # one that opened and closed within these days, and one that states its pay and workplace
+    out += [job(CALM, "short", "Welder", "c")] if 6 <= n < 12 else []
+    pay = {"min": 100_000, "max": 120_000, "currency": "USD", "period": "year"}
+    stated = {f"api_salary_{k}": v for k, v in pay.items()} | {"workplace_type_raw": "Remote"}
+    out += [job(CALM, "paid", text="b", **stated)]
     # listed, closed, listed again
     out += [job(CALM, "comes-back", "Data Analyst", "a")] if n < 4 or n >= 10 else []
     return out
@@ -219,3 +227,35 @@ def test_weekly_open_roles_are_open_roles_not_listed_ones(con: Any) -> None:
     for week, last in {date(2026, 12, 21): DAYS[3], date(2026, 12, 28): DAYS[10],
                        date(2027, 1, 4): DAYS[15]}.items():  # fmt: skip
         assert weekly[week] == guards.flow_asof(con, last)["open_now"], week
+
+
+def test_every_dbt_test_sees_the_fault_it_was_made_for(db: Path, tmp_path: Path) -> None:
+    """The faults of tests/storm/gates.py in a finished history: every dbt test must fail.
+    A new test without a fault of its own is an error in ``gates``. Two faults can undo each
+    other in the same row, so the tests that are left get a fresh history and another round."""
+    manifest = json.loads((warehouse.DBT_DIR / "target" / "manifest.json").read_text())
+    with duckdb.connect(str(db)) as con:
+        every = gates.gates(manifest, gates.columns_of(con))
+    left = {g.name.removeprefix("dbt: "): g for g in every if g.name.startswith("dbt: ")}
+    assert len(left) == sum(n["resource_type"] == "test" for n in manifest["nodes"].values())
+    for turn in range(3):
+        root = tmp_path / str(turn)
+        for name in ("data", "seeds"):
+            shutil.copytree(db.parent / name, root / name)
+        shutil.copy(db, root / db.name)
+        last = max((root / "data" / "bronze" / "postings").rglob("*.parquet"))
+        with duckdb.connect(str(root / db.name)) as con:
+            for n, g in enumerate(sorted(left.values(), key=lambda g: "not_null" not in g.name)):
+                for _, sql in g.sql:
+                    con.execute(sql.replace("_real", f"_real{n}"))  # a view may get several
+                if g.file:
+                    con.execute(f"copy (select * replace ({g.file}) from '{last}') "
+                                f"to '{last}.new' (format parquet)")  # fmt: skip
+                    Path(f"{last}.new").replace(last)
+        res = warehouse.run_dbt(["test", "--select", *left], data_dir=root / "data",
+                                duckdb_path=root / db.name, seeds_dir=root / "seeds")  # fmt: skip
+        for f in res.failures:
+            left.pop(f.split(": ")[0].split(".")[2], None)
+        if not left:
+            break
+    assert sorted(left) == []

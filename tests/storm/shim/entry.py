@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import pickle
+import re
 import shutil
 import socket
 import sys
@@ -94,7 +95,31 @@ def _keep_the_parsed_project() -> None:
     event_manager.EventManager.fire_event = lambda *a, **k: None  # type: ignore[method-assign]
 
 
+def _gate_day(args: list[str], data_dir: Path, duckdb_path: Path, **_: Any) -> list[str]:
+    """The fault of one gate's day (tests/storm/gates.py): changes that a hook makes right
+    after a table is built, or a change in the day's stored file; and the gate switched off."""
+    import duckdb
+
+    duckdb_path.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(duckdb_path))
+    con.execute("create or replace table main.storm_fault (n integer, model text, sql text)")
+    for n, (model, sql) in enumerate(json.loads(FAULTS.get("gate_sql", "[]"))):
+        con.execute("insert into main.storm_fault values (?, ?, ?)", [n, model, sql])
+    if change := FAULTS.get("gate_file"):
+        f = max((data_dir / "bronze" / "postings").rglob("*.parquet"))
+        con.execute(f"copy (select * replace ({change}) from '{f}') to '{f}.new' (format parquet)")
+        os.replace(f"{f}.new", f)
+    con.close()
+    off = FAULTS.get("gate_off", "")
+    return [*args, "--exclude", off.removeprefix("dbt:")] if off.startswith("dbt:") else args
+
+
 def _patch(mod: types.ModuleType) -> None:
+    if mod.__name__ == "jobpipe.guards" and FAULTS.get("gate_off", "").startswith("guard:"):
+        pattern, judge = FAULTS["gate_off"].removeprefix("guard:"), mod.evaluate
+        mod.evaluate = lambda *a: [  # type: ignore[attr-defined]
+            r for r in judge(*a) if not re.search(pattern, r)
+        ]
     if getattr(mod, "datetime", None) is datetime:
         mod.datetime = clock.StormDatetime  # type: ignore[attr-defined]
     if getattr(mod, "time", None) is time:
@@ -112,6 +137,8 @@ def _patch(mod: types.ModuleType) -> None:
             if warm and args[0] == "docs":  # shows no number of ours
                 (mod.DBT_DIR / "target" / "static_index.html").write_text("dbt docs")
                 return mod.DbtResult(True, [], {})
+            if building and (mod.DBT_DIR / "macros" / "storm_fault.sql").exists():
+                args = _gate_day(args, **kw)
             if building and FAULTS.get("dies") == "before_dbt":
                 die("before_dbt")
             if warm:  # everything is built and tested; only its log is not written

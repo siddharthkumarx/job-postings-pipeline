@@ -20,6 +20,8 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -156,6 +158,7 @@ class Storm:
     quiet: bool = False
     limit_share: float = 0.5
     half_files: bool = True  # False: no half-uploaded daily file (it stops the old code for good)
+    gate: dict[str, str] = field(default_factory=dict)  # a fault for one gate (gates.py)
     warm: bool = (
         False  # dbt stays loaded between the runs (shim/warm.py), and its docs are left out
     )
@@ -530,9 +533,9 @@ class Storm:
         self.git("push", "-q", "origin", "HEAD:main", cwd=tmp)
         shutil.rmtree(tmp)
 
-    def play(self) -> None:
+    def play(self, days: range | None = None) -> None:
         queue: list[Start] = []
-        for day in range(self.cfg.days):
+        for day in days or range(self.cfg.days):
             t0 = time.monotonic()
             self.owner(day)
             self.before(day)
@@ -552,7 +555,7 @@ class Storm:
                     self.faults(d, first.get(d, True), True)
                     if start.workflow == "daily.yml"
                     else {}
-                )
+                ) | self.gate
                 e = self.workflow(start, f)
                 if self._reads() > runs_before:
                     first[d] = False
@@ -577,11 +580,35 @@ class Storm:
                         for x in last if x["jobs"].get("pipeline") not in (None, "skipped")]  # fmt: skip
                 print(f"{self.cfg.start + timedelta(days=day)} {','.join(done) or 'no run':22s} "
                       f"{time.monotonic() - t0:5.1f} s  {what}", flush=True)  # fmt: skip
-        self.snapshot(self.cfg.days - 1, "the end")
+        if days is None:
+            self.snapshot(self.cfg.days - 1, "the end")
 
     def _reads(self) -> int:
         p = self.out / "served.jsonl"
         return p.read_text().count("\n") if p.exists() else 0
+
+
+@contextmanager
+def warm_process(out: Path, code: Path) -> Iterator[Callable[[], None]]:
+    """The process that keeps dbt loaded, listening in ``out``; yields a wait until it does."""
+    sock = out / "warm.sock"
+    server = subprocess.Popen(
+        [sys.executable, str(SHIM / "warm.py"), "serve", str(sock), str(code / "dbt")],
+        cwd=out, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+                      "DBT_SEND_ANONYMOUS_USAGE_STATS": "false", "DO_NOT_TRACK": "1"},
+    )  # fmt: skip
+
+    def ready() -> None:
+        while not sock.exists():
+            if server.poll() is not None:
+                raise RuntimeError("the warm process did not start")
+            time.sleep(0.05)
+
+    try:
+        yield ready
+    finally:
+        server.kill()
+        server.wait()
 
 
 def run(code: Path, out: Path, cfg: Config, plan: Plan, quiet: bool = False,
@@ -591,25 +618,10 @@ def run(code: Path, out: Path, cfg: Config, plan: Plan, quiet: bool = False,
     out.mkdir(parents=True)
     s = Storm(code.resolve(), out.resolve(), cfg, plan, quiet=quiet, half_files=half_files,
               warm=warm)  # fmt: skip
-    server = None
-    if warm:
-        server = subprocess.Popen(
-            [sys.executable, str(SHIM / "warm.py"), "serve", s.env()["STORM_WARM"],
-             str(s.code / "dbt")],
-            cwd=s.out, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
-                            "DBT_SEND_ANONYMOUS_USAGE_STATS": "false", "DO_NOT_TRACK": "1"},
-        )  # fmt: skip
-    try:
+    with warm_process(s.out, s.code) if warm else nullcontext(lambda: None) as ready:
         s.setup()
-        while server and not Path(s.env()["STORM_WARM"]).exists():
-            if server.poll() is not None:
-                raise RuntimeError("the warm process did not start")
-            time.sleep(0.05)
+        ready()
         s.play()
-    finally:
-        if server:
-            server.kill()
-            server.wait()
     return s
 
 
