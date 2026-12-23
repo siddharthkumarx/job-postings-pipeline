@@ -86,11 +86,11 @@ GUARDS: dict[str, list[tuple[str, str]]] = {
         ("stg_postings", f"delete from {{t}} where {_share(20, 'board')}"),
     ],
     "postings listed changed": [("stg_postings", f"delete from {{t}} where {_share(50)}")],
-    # one provider lists a quarter of its jobs on every board, which moves the total by less
+    # one provider lists far less on every board, which moves the total by 28 % only
     "postings listed on": [
-        ("stg_postings", f"delete from {{t}} where {_share(75)} and provider = 'lever'"),
+        ("stg_postings", f"delete from {{t}} where {_share(60)} and provider = 'ashby'"),
         ("stg_board_runs",
-         f"update {{t}} set postings = postings / 4 where {_TODAY} and provider = 'lever'"),
+         f"update {{t}} set postings = postings * 2 // 5 where {_TODAY} and provider = 'ashby'"),
     ],
 }  # fmt: skip
 
@@ -268,9 +268,12 @@ def play(code: Path, out: Path, parallel: int = 3, only: str = "") -> list[dict[
                     g = todo.get_nowait()
                 except queue.Empty:
                     return
-                got = {"gate": g.name, "on": one_day(base, copy, folder, g, off=False),
-                       "off": one_day(base, copy, folder, g, off=True)}  # fmt: skip
-                got["verdict"] = verdict(g, got["on"], got["off"])
+                try:
+                    got = {"gate": g.name, "on": one_day(base, copy, folder, g, off=False),
+                           "off": one_day(base, copy, folder, g, off=True)}  # fmt: skip
+                    got["verdict"] = verdict(g, got["on"], got["off"])
+                except Exception as exc:  # no gate may drop out of the table without a word
+                    got = {"gate": g.name, "verdict": f"NOT HELD: its day broke off: {exc!r}"}
                 done.append(got)
                 print(f"{got['verdict']:60.60s} {g.name}", flush=True)
                 (out / "gates.json").write_text(json.dumps(done, indent=1, default=str))

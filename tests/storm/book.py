@@ -38,6 +38,7 @@ class Role:
     closings: list[int] = field(default_factory=list)  # every day a closing was confirmed
     versions: int = 1
     look: tuple[Any, ...] = ()
+    said: tuple[Any, ...] = ()  # the pay in the ad, known in which money or not
     changed: dict[int, tuple[bool, bool]] = field(default_factory=dict)  # day -> pay, title
 
     @property
@@ -126,6 +127,7 @@ class Book:
                     number = pid(job, d)
                     s = at(job["states"], d)
                     look = (s["title"], (s["place"] or "").strip(), tuple(s["pay"] or ()))
+                    said = tuple(s["pay_said"])
                     if role is not None and role.confirmed is not None and number != role.pid:
                         role = None  # it had closed; a new number later is a new posting
                     if role is not None and number != role.pid and look != role.look:
@@ -140,8 +142,11 @@ class Book:
                         role.reopened.append(d)
                     if look != role.look:
                         role.versions += 1
-                        role.changed[d] = (look[2] != role.look[2], look[0] != role.look[0])
-                    role.look, role.pid, role.last = look, number, d
+                        # A job that moves to Toronto with the same "$90,000" has no edited pay,
+                        # only one that nobody can read any more.
+                        paid = look[2] != role.look[2] and said != role.said
+                        role.changed[d] = (paid, look[0] != role.look[0])
+                    role.look, role.said, role.pid, role.last = look, said, number, d
                     role.misses = []
                     role.listed.append(d)
                 elif role is not None:

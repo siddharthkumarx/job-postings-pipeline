@@ -665,7 +665,7 @@ class Judge:
         self.rows_seen += len(shown)
         for k in {*true, *got}:
             want, have = true.get(k, []), list(got.get(k, []))
-            ident = "/".join(k)
+            ident = "/".join(map(str, k))
             for r in want:
                 w = b.row(r)
                 same = [x for x in have if x["title"] == w["title"]] or have

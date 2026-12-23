@@ -552,10 +552,10 @@ class World:
     @staticmethod
     def knowable(provider: str, s: State) -> list[Any] | None:
         """The pay as far as a reader can know it: "$90,000" for a job in Toronto could be
-        either dollar, unless the provider's own pay field (Greenhouse has none) names one."""
+        either dollar, unless the provider's own pay field (Greenhouse has none) states it."""
         p = s.pay
         bare = re.search(r"(?<![A-Z])\$", p.text) and "USD" not in p.text
-        named = p.field and provider != "greenhouse"
+        named = p.field and p.field[0] != 0 and provider != "greenhouse"
         if p.low is None or (bare and not named and s.place.country in f.DOLLAR_AT_HOME):
             return None
         return [p.low, p.high, p.currency, p.period]
@@ -577,6 +577,7 @@ class World:
                         "state": s.place.state, "city": s.place.city,
                         "remote_in_place": s.place.remote, "stated": s.stated,
                         "pay": self.knowable(b.provider, s),
+                        "pay_said": [s.pay.low, s.pay.high, s.pay.currency, s.pay.period],
                         "published": s.published,
                     } for s in j.states],
                 } for j in b.jobs],

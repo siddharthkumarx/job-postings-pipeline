@@ -137,3 +137,35 @@ A reviewer who had not seen this work got a copy of the repository after these f
 | A board answers 401 for weeks; a host refuses us near the end | nobody was told | both are in the owner's note |
 
 What he tried and the code already held: Greenhouse out for a day, boards that fail one by one, a missing or half stored file, a cut-off gzip or HTML answer, an id used again.
+
+## Ten days in the normal tests (extra 1)
+
+`tests/test_storm_short.py` plays 27 December to 5 January with about 60 boards that hold every trouble that ever put a wrong number on the page, and the machine's worst: a death while writing, half files, a lost push, a start after midnight, a day without a start. It runs the real steps of the workflows and takes about 50 seconds. On the old code it ends with 1,519 wrong numbers and one of ten days published; on the new code with none, and the only days missing are the two that nobody read.
+
+## Every gate switched off once (extra 2)
+
+`python -m tests.storm.gates --out <folder>` takes the last day of the short storm once per gate, breaks it in the way that the gate was made for, and plays it twice: with the gate, and in a copy without it. 13 limits of `guards.py` and all 106 dbt tests, 119 gates.
+
+- **All 119 hold their day**, and the run names them.
+- **Without it, 46 of them let wrong numbers out** (from 1 to 719 on that one day).
+- **For 56 another gate holds the same day**: a second lock on the same door. They stay, because the first one may be changed one day.
+- **For 17 the day goes out and no number on the page is wrong**: the fault sits in a column that is only in the download or in a table between (such as `employment_type`, `salary_source`, `last_fetch_status`). For these the gate is the only one who notices.
+
+| Limit in `guards.py` | Its day | Without it |
+|---|---|---|
+| no postings listed | a day without a single posting | held by the number of postings |
+| no boards fetched | a day without a board | held by "company_null" |
+| boards fetched OK | a fifth of the boards not read | 153 wrong numbers go out |
+| were not read on | answers of another day | the day goes out under a wrong date |
+| title_null | empty titles | 90 wrong numbers go out |
+| job_url_null | empty links | a dbt test holds it first |
+| company_null | empty company names | a dbt test holds it first |
+| location_null | empty places | held by "country_unknown" |
+| role_other | roles that nobody can name | 719 wrong numbers go out |
+| country_unknown | countries unknown | 582 wrong numbers go out |
+| tracked boards fell | the board list cut by a fifth | 161 wrong numbers go out |
+| postings listed changed | half of the postings gone | 340 wrong numbers go out |
+| postings listed on one provider (new) | one provider lists 60 % less | 236 wrong numbers go out |
+
+The limits on answers of another day and on one provider alone are new on this branch. The normal tests keep the round alive: `tests/test_lifecycle.py` breaks the tables once for every dbt test, `tests/test_guards.py` and `tests/test_bad_days.py` do it for the limits.
+
