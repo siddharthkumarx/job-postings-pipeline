@@ -19,7 +19,7 @@ One row per job: company, job title, location, remote or on-site, salary range w
 | Company | Job title | Location | Work type | Salary (per year) | First seen |
 |---|---|---|---|---|---|
 {% for r in real_rows -%}
-| {{ r.company_name }} | [{{ r.title | short(48) }}]({{ r.job_url }}) | {{ r.location }} | {{ r.remote_type | worktype }} | {{ r | salary }} | {{ r.first_seen }} |
+| {{ r.company_name | cell }} | [{{ r.title | short(48) | cell }}]({{ r.job_url }}) | {{ r.location | cell }} | {{ r.remote_type | worktype }} | {{ r | salary }} | {{ r.first_seen }} |
 {% endfor %}
 The latest run counts {{ open_jobs | num }} open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
 

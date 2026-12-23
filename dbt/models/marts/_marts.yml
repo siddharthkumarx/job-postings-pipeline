@@ -168,7 +168,8 @@ models:
           - unknown
   - name: salary_min
     data_type: double
-    description: as published, in `salary_currency` per `salary_period`
+    description: as published, in `salary_currency` per `salary_period`; null when the ad does not say which money (a "$"
+      alone outside the US, in a country with its own dollar or peso; D-025)
   - name: salary_max
     data_type: double
     description: as published
@@ -309,7 +310,7 @@ models:
     description: first run date the board was fetched
   - name: last_fetch_status
     data_type: varchar
-    description: '`ok`, `not_found`, `error`, `blocked` on the latest run'
+    description: '`ok`, `not_found`, `error`, `blocked` on the latest run; an answer that is not believed is `error` (D-025)'
     data_tests:
     - accepted_values:
         arguments:
@@ -573,7 +574,8 @@ models:
     description: '`full_time`, `part_time`, `contract`, `intern`, `temporary`, `unknown`'
   - name: salary_min
     data_type: double
-    description: as published, in `salary_currency` per `salary_period`
+    description: as published, in `salary_currency` per `salary_period`; null when the ad does not say which money (a "$"
+      alone outside the US, in a country with its own dollar or peso; D-025)
   - name: salary_max
     data_type: double
     description: as published

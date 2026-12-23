@@ -6,3 +6,4 @@ select
     company as company_name,
     try_cast(recon_date as date) as recon_date
 from {{ source('bronze', 'tracked_boards') }}
+where {{ not_removed() }}

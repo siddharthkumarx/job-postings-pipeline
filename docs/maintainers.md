@@ -88,6 +88,12 @@ python3 scripts/check_links.py            # internal Markdown links
 cd dbt && uv run dbt build --profiles-dir . # needs JOBPIPE_DATA / JOBPIPE_DUCKDB env vars
 ```
 
+## Remove a company's postings (opt-out)
+The promise in `SECURITY.md`: out of the published data within 24 hours.
+1. Add one line to `seeds/removed.csv` (`provider,board,removed_on`), take its line off `seeds/boards.csv`, and push to `main`.
+2. The next daily run no longer reads the board, reads the whole history again without it (a few minutes more) and writes every table, the page and all monthly files again. To have it at once, start `daily.yml` with `mode` `rebuild`.
+3. Two places are not cleaned by the run: the raw daily files (`postings_*.parquet` in the `bronze-*` releases) still hold its rows, and old commits still hold files that showed one of its jobs. Whether to clean those as well is the owner's decision (D-025).
+
 ## On-time trigger
 
 GitHub starts the 07:41 UTC schedule hours late, so the owner's own cron starts the

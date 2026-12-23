@@ -261,8 +261,8 @@ def _pick_incident(d: ReadmeData) -> tuple[Incident | None, str | None]:
 def maintenance_loop(d: ReadmeData) -> str:
     inc, run_id = _pick_incident(d)
     attempts = d.runs[-14:]
-    ing = d.last_run.get("ingest") or {}
-    ok, total = int(ing.get("boards_ok") or 0), int(ing.get("boards") or d.companies)
+    run = d.last_run
+    ok, total = int(run.get("boards_ok") or 0), int(run.get("boards") or d.companies)
     bad_total = sum(r.get("status") != "published" for r in d.runs)
     c = Canvas(
         1000,

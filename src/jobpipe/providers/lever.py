@@ -33,10 +33,11 @@ class Lever:
     def has_shape(self, payload: Any) -> bool:
         return isinstance(payload, list)
 
+    def items(self, payload: Any) -> list[Any]:
+        return payload if isinstance(payload, list) else []
+
     def jobs(self, payload: Any) -> list[dict[str, Any]]:
-        if not isinstance(payload, list):
-            return []
-        return [j for j in payload if isinstance(j, dict)]
+        return [j for j in self.items(payload) if isinstance(j, dict)]
 
     def company_name(self, payload: Any) -> str | None:
         return None  # The Postings API does not expose the company name.

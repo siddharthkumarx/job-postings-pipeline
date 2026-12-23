@@ -165,6 +165,9 @@ class Pay:
 
 NO_PAY = Pay(None, None, None, None)
 
+# Where people write "$" for their own money: a "$" alone says nothing about which one.
+DOLLAR_AT_HOME = {"AR", "AU", "BR", "CA", "CL", "CO", "HK", "MX", "NZ", "SG", "TW", "UY"}
+
 PAY_HOUR = [
     Pay(45.5, 60, "USD", "hour", "The pay range is $45.50 - $60 per hour.", (45.5, 60, "USD", "hour")),
     Pay(28, 34, "USD", "hour", "Pay: $28/hr - $34/hr.", (28, 34, "USD", "hour")),

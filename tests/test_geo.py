@@ -59,3 +59,26 @@ def test_parse_location(loc: str, hint: str | None, expected: tuple[object, ...]
 def test_parse_location_separator_only(loc: str) -> None:
     p = parse_location(loc)
     assert (p.country_code, p.state_code, p.city) == (None, None, None)
+
+
+@pytest.mark.parametrize(
+    ("country", "places"),
+    [
+        # two letters after a foreign city are its country, after a city of the US its state
+        ("DE", ["Stuttgart, DE", "Hybrid - Stuttgart, DE"]),
+        ("IL", ["Tel-Aviv, IL", "Ramat Gan, IL"]),
+        ("IN", ["Kochi, IN", "Jaipur, IN"]),
+        ("CO", ["Cali, CO", "Cartagena, CO"]),
+        ("US", ["Newark, DE", "Fort Wayne, IN", "Denver, CO", "Bentonville, AR", "Ontario, CA",
+                "New Brunswick, NJ", "Vancouver, WA", "Victoria, TX", "New England",
+                "Buffalo, NY; Toronto, ON"]),
+        ("CA", ["Mississauga, ON, CA", "Markham, Ontario, CA", "Kirkland, Quebec", "London, ON",
+                "Victoria, British Columbia, CA", "New Brunswick, Canada", "Halifax, NS",
+                "Remote - Ontario", "Toronto, ON; Buffalo, NY"]),
+        ("AU", ["Sydney, New South Wales, Australia", "Sydney, NSW"]),
+        ("GB", ["Swansea, Wales"]),
+        ("MA", ["Casablanca, MA"]),
+    ],
+)  # fmt: skip
+def test_a_code_is_read_with_its_city(country: str, places: list[str]) -> None:
+    assert {p: parse_location(p).country_code for p in places} == dict.fromkeys(places, country)

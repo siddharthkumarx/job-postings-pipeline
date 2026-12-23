@@ -86,6 +86,12 @@ GUARDS: dict[str, list[tuple[str, str]]] = {
         ("stg_postings", f"delete from {{t}} where {_share(20, 'board')}"),
     ],
     "postings listed changed": [("stg_postings", f"delete from {{t}} where {_share(50)}")],
+    # one provider lists a quarter of its jobs on every board, which moves the total by less
+    "postings listed on": [
+        ("stg_postings", f"delete from {{t}} where {_share(75)} and provider = 'lever'"),
+        ("stg_board_runs",
+         f"update {{t}} set postings = postings / 4 where {_TODAY} and provider = 'lever'"),
+    ],
 }  # fmt: skip
 
 

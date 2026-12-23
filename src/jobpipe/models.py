@@ -9,12 +9,19 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationInfo, field_validator
 
 SCHEMA_VERSION = 1
 
 ProviderName = Literal["greenhouse", "lever", "ashby"]
 SalaryPeriod = Literal["year", "month", "week", "day", "hour"]
+
+
+# The longest text a field keeps; the ids and the link are kept whole or not at all.
+TEXT_LIMITS = {
+    "requisition_id": 120, "title": 300, "department": 200, "team": 200, "location_raw": 500,
+    "workplace_type_raw": 50, "employment_type": 50, "country_hint": 60,
+}  # fmt: skip
 
 
 class Posting(BaseModel):
@@ -52,12 +59,22 @@ class Posting(BaseModel):
     fetched_at: datetime
     schema_version: int = SCHEMA_VERSION
 
+    @field_validator(*TEXT_LIMITS, mode="before")
+    @classmethod
+    def _fit(cls, v: object, info: ValidationInfo) -> object:
+        """A text that is too long is cut, and half a character is replaced. Setting the ad
+        aside for it would count the job as closed while its company still lists it."""
+        if not isinstance(v, str) or info.field_name is None:
+            return v
+        clean = v.encode("utf-8", "replace").decode("utf-8").strip()
+        return clean[: TEXT_LIMITS[info.field_name]].strip()
+
     @field_validator("locations_all")
     @classmethod
     def _cap_locations(cls, v: list[str]) -> list[str]:
         out: list[str] = []
         for loc in v:
-            loc = loc.strip()[:200]
+            loc = loc.encode("utf-8", "replace").decode("utf-8").strip()[:200]
             if loc and loc not in out:
                 out.append(loc)
         return out[:25]

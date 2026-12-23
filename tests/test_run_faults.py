@@ -198,7 +198,9 @@ def test_the_gate_knows_yesterday_without_a_snapshot(tmp_path: Path) -> None:
             {"run_date": d, "status": status, "boards": boards, "postings_listed": 60000},
         )
     before = pipeline.previous_stats(paths, {}, date(2026, 12, 31))
-    assert before == {"boards_total": 1500, "postings_listed": 60000}
+    assert before == {
+        "boards_total": 1500, "postings_listed": 60000, "run_date": "2026-12-29",
+    }  # fmt: skip
     today = guards.RunStats(**{**GOOD, "postings_listed": 30000})
     assert any("60000 → 30000" in r for r in guards.evaluate(today, before))
 

@@ -11,6 +11,7 @@ import csv
 import io
 import json
 import random
+import re
 import uuid
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
@@ -548,6 +549,17 @@ class World:
                     return True
         return False
 
+    @staticmethod
+    def knowable(provider: str, s: State) -> list[Any] | None:
+        """The pay as far as a reader can know it: "$90,000" for a job in Toronto could be
+        either dollar, unless the provider's own pay field (Greenhouse has none) names one."""
+        p = s.pay
+        bare = re.search(r"(?<![A-Z])\$", p.text) and "USD" not in p.text
+        named = p.field and provider != "greenhouse"
+        if p.low is None or (bare and not named and s.place.country in f.DOLLAR_AT_HOME):
+            return None
+        return [p.low, p.high, p.currency, p.period]
+
     def truth(self) -> dict[str, Any]:
         boards = []
         for b in self.boards:
@@ -564,8 +576,7 @@ class World:
                         "place": s.place.text, "country": s.place.country,
                         "state": s.place.state, "city": s.place.city,
                         "remote_in_place": s.place.remote, "stated": s.stated,
-                        "pay": [s.pay.low, s.pay.high, s.pay.currency, s.pay.period]
-                        if s.pay.low is not None else None,
+                        "pay": self.knowable(b.provider, s),
                         "published": s.published,
                     } for s in j.states],
                 } for j in b.jobs],

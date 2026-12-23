@@ -11,8 +11,9 @@ from pathlib import Path
 import pytest
 
 from jobpipe.checks import SYNTHETIC_DESCRIPTION
+from jobpipe.geo import parse_location
 from jobpipe.providers import get_provider
-from jobpipe.providers.base import RunContext, to_postings
+from jobpipe.providers.base import OWN_DOLLAR, RunContext, to_postings
 
 FIXTURES = sorted(Path("tests/fixtures").glob("*/*.json"))
 PROVIDERS = {"greenhouse", "lever", "ashby"}
@@ -34,8 +35,11 @@ def test_fixture_parses_into_valid_postings(path: Path) -> None:
     assert len(postings) == len(jobs)
     for p in postings:
         assert p.title and str(p.job_url).startswith("https://")
-        # the synthetic description drives the in-memory extraction
-        assert p.desc_salary_min == 120000 and p.desc_salary_max == 150000
+        # The synthetic description drives the in-memory extraction. It says "$": in a country
+        # with a dollar or peso of its own that is no US dollar for sure.
+        own = parse_location(p.location_raw, p.country_hint).country_code in OWN_DOLLAR
+        pay = (p.desc_salary_min, p.desc_salary_max)
+        assert pay == ((None, None) if own else (120000, 150000))
         assert p.desc_remote_hint == "hybrid"
         assert p.desc_seniority_hint == "senior"
         assert p.description_sha256 is not None

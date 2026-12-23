@@ -30,6 +30,7 @@ from typing import Any
 import httpx
 
 from jobpipe import USER_AGENT
+from jobpipe.csvio import removed_boards
 
 API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
@@ -276,6 +277,35 @@ def push_bronze(gh: GitHubReleases, data_dir: Path, d: date) -> list[str]:
     return names
 
 
+def boards_read(data_dir: Path, d: date) -> int:
+    """How many boards one local day read OK."""
+    import pyarrow.parquet as pq
+
+    log = pq.read_table(bronze_local(data_dir, "board_runs", d), columns=["status"])
+    return sum(s == "ok" for s in log["status"].to_pylist())
+
+
+def keep_better_read(gh: GitHubReleases, data_dir: Path, d: date) -> tuple[int, int] | None:
+    """A second start of the day can read worse than the first one, which stored its boards
+    and then died: a host may block it by now. When the stored day is sound and has more boards,
+    it takes the place of the new read. Returns (boards stored, boards read now) then."""
+    if f"postings_{d.isoformat()}.parquet" not in gh.files(bronze_tag(d)):
+        return None
+    aside = data_dir / "stored"
+    shutil.rmtree(aside, ignore_errors=True)
+    try:
+        if not pull_bronze(gh, aside, d):
+            return None
+        before, now = boards_read(aside, d), boards_read(data_dir, d)
+        if before <= now:
+            return None
+        for table in BRONZE_ASSETS:
+            bronze_local(aside, table, d).replace(bronze_local(data_dir, table, d))
+        return before, now
+    finally:
+        shutil.rmtree(aside, ignore_errors=True)
+
+
 def fx_local(data_dir: Path) -> Path:
     return data_dir / "bronze" / "fx" / "ecb_eurofxref.parquet"
 
@@ -434,7 +464,7 @@ REQUIRED_TABLES = [
 ]  # fmt: skip
 
 
-def rules_id(seeds_dir: Path | None = None) -> str:
+def rules_id(seeds_dir: Path = Path("seeds")) -> str:
     """One short id for everything that turns bronze into the snapshot's tables: the place
     rules, the taxonomy, the SQL. A snapshot made with other rules is rebuilt from bronze,
     or old and new days would be read by different rules."""
@@ -453,6 +483,8 @@ def rules_id(seeds_dir: Path | None = None) -> str:
     h = hashlib.sha256()
     for f in files:
         h.update(f.name.encode() + b"\0" + f.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    for board in removed_boards(seeds_dir):  # a company that asked to leave leaves every day
+        h.update(board.encode() + b"\0")
     return h.hexdigest()[:16]
 
 

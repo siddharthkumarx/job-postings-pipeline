@@ -74,3 +74,55 @@ def test_find_salary_decimal_formats(text: str, expected: tuple[float, float, st
 def test_analyse_never_raises_on_odd_numbers() -> None:
     for text in ("$1.2.3.4 - $5", "$999,999,999,999,999 - $1", "$.5 - $.6/hr", "$140.000.00"):
         analyse(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # money that is no pay, before or after the pay
+        ("Referral bonus $250 - $500. Base salary $150,000 - $180,000", (150000, 180000, "USD")),
+        ("Home office stipend $500 - $900, base $140,000 - $170,000", (140000, 170000, "USD")),
+        ("You will close deals from $50K to $150K. Pay: $120,000 - $140,000",
+         (120000, 140000, "USD")),
+        ("$10,000 sign-on bonus. Salary $90,000 - $100,000", (90000, 100000, "USD")),
+        ("Annual bonus target $10,000 - $20,000", None),
+        ("$10,000 a year learning stipend", None),
+        ("A $1,000 - $2,000 monthly housing allowance", None),
+        ("The proposal budget is between $1,000,000 and $2,000,000", None),
+        ("quota of $900,000 - $1,200,000", None),
+        # the same words around real pay
+        ("$150,000 - $180,000 plus bonus and equity", (150000, 180000, "USD")),
+        ("In addition to a bonus, the base salary range is $120,000 - $140,000",
+         (120000, 140000, "USD")),
+        ("Benefits include tuition reimbursement and a salary of $30,000 - $38,000",
+         (30000, 38000, "USD")),
+        ("Deal Desk Analyst $90,000 - $110,000", (90000, 110000, "USD")),
+        ("Grant Writer $60,000 - $70,000", (60000, 70000, "USD")),
+        # which money
+        ("$40,000 - $60,000 MXN per month", None),
+        ("HK$45,000 per month", None),
+        ("R$ 9.000 per month", None),
+        ("CAD $120,000 - $150,000", (120000, 150000, "CAD")),
+        ("$120,000 - $150,000 CAD", (120000, 150000, "CAD")),
+        ("S$ 90,000 - S$ 120,000", (90000, 120000, "SGD")),
+        ("San Francisco, CA $120,000 - $150,000", (120000, 150000, "USD")),
+        # without a unit: by the hour only when it can be
+        ("$25 - $35", (25, 35, "USD")),
+        ("$110 - $140 per hour", (110, 140, "USD")),
+        ("$600 - $800", None),
+        ("$142 - $178", None),
+    ],
+)  # fmt: skip
+def test_only_pay_is_pay(text: str, expected: tuple[float, float, str] | None) -> None:
+    s = find_salary(text)
+    assert (None if s is None else (s.min, s.max, s.currency)) == expected
+
+
+def test_a_dollar_alone_is_marked() -> None:
+    """Which dollar it is depends on the country (docs/decisions.md D-025)."""
+    marked = {
+        t: s is not None and s.bare_dollar
+        for t in ("$90,000 - $110,000", "US$90,000 - US$110,000", "USD 90,000", "CA$90,000")
+        for s in [find_salary(t + " per year")]
+    }
+    assert list(marked.values()) == [True, False, False, False]

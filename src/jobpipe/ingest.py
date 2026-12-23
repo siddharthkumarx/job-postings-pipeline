@@ -26,11 +26,11 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from jobpipe import __version__
-from jobpipe.csvio import read_csv
+from jobpipe.csvio import read_csv, removed_boards
 from jobpipe.http import FetchResult, HostPolicy, PoliteClient
 from jobpipe.models import PARQUET_FIELDS, SCHEMA_VERSION, BoardRun, Posting
-from jobpipe.providers import get_provider
-from jobpipe.providers.base import RunContext, to_postings
+from jobpipe.providers import PROVIDERS, get_provider
+from jobpipe.providers.base import Provider, RunContext, answer_problem, to_postings
 
 # Same limits as recon (docs/decisions.md D-002); Lever ≤ 1 request start per second.
 HOST_POLICIES = {
@@ -80,7 +80,16 @@ class Board:
 
 
 def load_boards(path: Path) -> list[Board]:
-    return [Board(r["provider"], r["board"], r["company"]) for r in read_csv(path)]
+    """The tracked boards, each once. A line that cannot be read (an unknown provider) or that
+    stands there twice must not cost the day: the boards are read, and the dbt tests on the
+    list itself hold the run and name the line. A company that asked to leave is never read."""
+    boards: dict[tuple[str, str], Board] = {}
+    gone = removed_boards(path.parent)
+    for r in read_csv(path):
+        provider, name = r["provider"].strip().lower(), r["board"].strip()
+        if provider in PROVIDERS and f"{provider}|{name}".lower() not in gone:
+            boards.setdefault((provider, name), Board(provider, name, r["company"]))
+    return list(boards.values())
 
 
 def partition_path(data_dir: Path, table: str, run_date: date) -> Path:
@@ -117,33 +126,50 @@ def _status(res: FetchResult) -> str:
     return "error"
 
 
+MAX_INVALID_SHARE = 0.5  # of a board's ads; the worst real board has 5 %
+
+
+def _read(
+    provider: Provider, res: FetchResult, ctx: RunContext, addresses: dict[str, str]
+) -> tuple[str, list[Posting], list[str]]:
+    """Status, postings and errors of one board. Only an answer that can be the whole list of
+    this board is "ok": every posting missing from such an answer counts as closed."""
+    if not res.ok:
+        return _status(res), [], []
+    problem = answer_problem(provider, res.data)
+    if problem:
+        return "error", [], [problem]
+    came_from = addresses.get((res.final_url or "").split("?")[0], ctx.board)
+    if came_from != ctx.board:
+        return "error", [], [f"the address leads to the list of {came_from}"]
+    found, errors = to_postings(provider, res.data, ctx)
+    ads = len(provider.jobs(res.data)) or len(errors)
+    if len(errors) > MAX_INVALID_SHARE * ads:
+        # A renamed field, not that many broken ads: nothing is known about this board today.
+        return "error", [], [f"{len(errors)} of {ads} ads cannot be read", *errors[:2]]
+    return "ok", found, errors
+
+
 async def fetch_all(
     boards: list[Board], run_date: date, client: PoliteClient
 ) -> tuple[list[Posting], list[BoardRun]]:
     postings: list[Posting] = []
     runs: list[BoardRun] = []
     gate = asyncio.Semaphore(16)
+    addresses = {get_provider(b.provider).board_url(b.board): b.board for b in boards}
 
     async def one(b: Board) -> None:
         provider = get_provider(b.provider)
         async with gate:
             res = await client.get_json(provider.board_url(b.board), provider.ingest_params())
         fetched_at = datetime.now(UTC)
-        found: list[Posting] = []
-        errors: list[str] = []
-        status = _status(res)
-        if res.ok and not provider.has_shape(res.data):
-            status = "error"
-            errors = ["the answer is JSON but not a job board"]
-        elif res.ok:
-            try:
-                found, errors = to_postings(
-                    provider, res.data, RunContext(b.board, run_date, fetched_at)
-                )
-            except Exception as exc:  # a parsing bug fails this board, never the run
-                status, found = "error", []
-                errors = [f"parse failed: {type(exc).__name__}: {exc}"[:300]]
-            res.data = None  # drop descriptions now
+        ctx = RunContext(b.board, run_date, fetched_at)
+        try:
+            status, found, errors = _read(provider, res, ctx, addresses)
+        except Exception as exc:  # a parsing bug fails this board, never the run
+            status, found = "error", []
+            errors = [f"parse failed: {type(exc).__name__}: {exc}"[:300]]
+        res.data = None  # drop descriptions now
         postings.extend(found)
         runs.append(
             BoardRun(
@@ -153,7 +179,7 @@ async def fetch_all(
                 status=status,  # type: ignore[arg-type]
                 http_status=res.status,
                 postings=len(found),
-                invalid_postings=len(errors),
+                invalid_postings=len(errors) if status == "ok" else 0,
                 attempts=res.attempts,
                 elapsed_s=res.elapsed_s,
                 bytes=res.bytes,
@@ -186,12 +212,11 @@ def _single_posting(posting: Posting) -> tuple[str, dict[str, str]] | None:
 def _single_view(provider: str, payload: Any) -> tuple[str, str]:
     if not isinstance(payload, dict):
         return "", ""
-    if provider == "greenhouse":
-        return str(payload.get("title") or ""), str(
-            (payload.get("location") or {}).get("name") or ""
-        )
-    cats = payload.get("categories") or {}
-    return str(payload.get("text") or ""), str(cats.get("location") or "")
+    title, place = ("title", "location") if provider == "greenhouse" else ("text", "categories")
+    where = payload.get(place)
+    name = where.get("name" if provider == "greenhouse" else "location") if (
+        isinstance(where, dict)) else where  # fmt: skip
+    return str(payload.get(title) or ""), str(name or "")
 
 
 async def spot_check(
@@ -250,16 +275,23 @@ def run(
         c = client or PoliteClient(host_policies=HOST_POLICIES, timeout_s=60.0)
         try:
             p, r = await fetch_all(boards, run_date, c)
-            spot["result"] = await spot_check(p, run_date, c)
+            p.sort(key=lambda p: (p.provider, p.board, p.posting_id))
+            r.sort(key=lambda r: (r.provider, r.board))
+            # On disk before anything else can go wrong: the boards cannot show the past.
+            for table, name in (
+                (postings_table(p), "postings"),
+                (board_runs_table(r), "board_runs"),
+            ):
+                _atomic_write_table(table, partition_path(data_dir, name, run_date))
+            try:
+                spot["result"] = await spot_check(p, run_date, c)
+            except Exception as exc:  # a second look at 30 jobs is never worth the day
+                spot["result"] = {"checked": 0, "error": f"{type(exc).__name__}: {exc}"[:200]}
             return p, r, c.stats_summary()
         finally:
             await c.aclose()
 
     postings, runs, http_stats = asyncio.run(go())
-    postings.sort(key=lambda p: (p.provider, p.board, p.posting_id))
-    runs.sort(key=lambda r: (r.provider, r.board))
-    _atomic_write_table(postings_table(postings), partition_path(data_dir, "postings", run_date))
-    _atomic_write_table(board_runs_table(runs), partition_path(data_dir, "board_runs", run_date))
     status_counts = Counter(f"{r.provider}:{r.status}" for r in runs)
     manifest = {
         "run_date": run_date.isoformat(),

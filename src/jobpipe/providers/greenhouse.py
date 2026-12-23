@@ -26,11 +26,11 @@ class Greenhouse:
     def has_shape(self, payload: Any) -> bool:
         return isinstance(payload, dict) and isinstance(payload.get("jobs"), list)
 
+    def items(self, payload: Any) -> list[Any]:
+        return list(payload.get("jobs") or []) if isinstance(payload, dict) else []
+
     def jobs(self, payload: Any) -> list[dict[str, Any]]:
-        if not isinstance(payload, dict):
-            return []
-        jobs = payload.get("jobs") or []
-        return [j for j in jobs if isinstance(j, dict)]
+        return [j for j in self.items(payload) if isinstance(j, dict)]
 
     def company_name(self, payload: Any) -> str | None:
         for job in self.jobs(payload):

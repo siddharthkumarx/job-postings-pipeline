@@ -170,6 +170,50 @@ FOREIGN_REGIONS = {
     ("lagos", "LA"),
 }  # fmt: skip
 
+# Two letters that are a US state and a country as well, written after a city of that country.
+# Only with the code: "Cali" or "London" alone says nothing about Colombia or Canada.
+CITIES_WITH_CODE: dict[str, frozenset[str]] = {
+    "DE": frozenset({
+        "stuttgart", "düsseldorf", "dusseldorf", "duesseldorf", "leipzig", "dresden", "nuremberg",
+        "nürnberg", "hannover", "bonn", "essen", "dortmund", "karlsruhe", "mannheim", "heidelberg",
+        "bremen", "aachen", "freiburg", "jena", "potsdam", "köln", "koln", "walldorf",
+        "ingolstadt", "wolfsburg", "augsburg", "ulm", "regensburg", "münster", "darmstadt",
+        "erlangen"}),
+    "IN": frozenset({
+        "kochi", "jaipur", "indore", "coimbatore", "thiruvananthapuram", "trivandrum",
+        "chandigarh", "mohali", "lucknow", "nagpur", "vadodara", "surat", "bhubaneswar",
+        "visakhapatnam", "mysore", "mysuru", "mangalore", "goa", "faridabad", "nashik", "bhopal",
+        "patna", "vijayawada", "madurai", "kozhikode", "ghaziabad", "navi mumbai", "thane"}),
+    "IL": frozenset({
+        "tel-aviv", "tel aviv yafo", "ramat gan", "petah tikva", "petach tikva", "herzeliya",
+        "netanya", "beer sheva", "be'er sheva", "ra'anana", "raanana", "kfar saba",
+        "hod hasharon", "rehovot", "yokneam", "caesarea", "rishon lezion", "holon", "bnei brak",
+        "rosh haayin", "ashdod"}),
+    "CO": frozenset({"cali", "barranquilla", "cartagena", "bucaramanga", "pereira"}),
+    "MA": frozenset({"casablanca", "rabat", "tangier", "marrakesh", "marrakech"}),
+    "CA": frozenset({
+        "mississauga", "markham", "brampton", "hamilton", "quebec city", "québec city",
+        "winnipeg", "halifax", "surrey", "burnaby", "victoria", "regina", "saskatoon", "laval",
+        "gatineau", "oakville", "guelph", "vaughan", "kelowna", "london"}),
+    "AR": frozenset({"cordoba", "córdoba", "rosario", "mendoza", "la plata"}),
+    "ID": frozenset({"bandung", "surabaya", "bali", "yogyakarta"}),
+    "PA": frozenset({"panama", "panama city"}),
+    "MT": frozenset({"valletta", "sliema", "st. julians", "st julians"}),
+    "AL": frozenset({"tirana"}), "MD": frozenset({"chisinau", "chișinău"}),
+    "TN": frozenset({"tunis"}), "AZ": frozenset({"baku"}),
+}  # fmt: skip
+# Provinces and states abroad: they say the country before any two letters after them do.
+# "NL" and "PE" stand for the Netherlands and Peru as well, so they are not in here.
+_PROVINCE_CODES = {"ON": "CA", "QC": "CA", "BC": "CA", "AB": "CA", "MB": "CA", "NS": "CA",
+                   "NB": "CA", "NSW": "AU", "QLD": "AU"}  # fmt: skip
+_PROVINCE = re.compile(
+    r"\b(?:(?P<CA>ontario|qu[eé]bec|british columbia|alberta|manitoba|saskatchewan|nova scotia"
+    r"|new brunswick(?!,? (?:nj|new jersey)\b)|newfoundland)|(?P<AU>new south wales|queensland"
+    r"|tasmania))\b",
+    re.IGNORECASE,
+)
+_ONTARIO_IN_CALIFORNIA = re.compile(r"^ontario,\s*(?:ca|california)\b", re.IGNORECASE)
+
 # Region words: definitely not US-only, but no single country.
 NON_US_REGIONS = ("emea", "apac", "latam", "europe", "asia", "africa", "middle east", "oceania")
 NON_US_REGION_CODE = "XX"
@@ -182,7 +226,7 @@ _US_MARKER = re.compile(
     r"|\b(?:remote|anywhere)[ ,\-–(]*(?:in the )?us\b",
     re.IGNORECASE,
 )
-_STATE_CODE = re.compile(r",\s*([A-Z]{2})\b(?![a-z])")
+_STATE_CODE = re.compile(r",\s*([A-Z]{2,3})\b(?![a-z])")
 _WORD_BOUNDARY_CACHE: dict[str, re.Pattern[str]] = {}
 
 _HINTS: dict[str, str] = {
@@ -260,6 +304,20 @@ def _georgia(low: str) -> str | None:
     return "US" if re.search(r"[^\W\d_]{2,}", rest) else None
 
 
+def _province(seg: str) -> str | None:
+    """ "Markham, Ontario, CA", "Sydney, New South Wales, Australia": the country of the province,
+    unless a US state is named before it ("Virginia - Remote, Toronto, Ontario")."""
+    m = _PROVINCE.search(seg)
+    if m is None or _ONTARIO_IN_CALIFORNIA.search(_PREFIX.sub("", seg)):
+        return None
+    before = seg[: m.start()].lower()
+    if any(_word(name).search(before) for name in US_STATE_NAMES):
+        return None
+    if any(c.group(1) in US_STATES for c in _STATE_CODE.finditer(seg[: m.start()])):
+        return None
+    return m.lastgroup
+
+
 def classify_segment(segment: str) -> str | None:
     """Return an ISO-2 country code, ``XX`` for a non-US region, or None (unknown)."""
     seg = segment.strip()
@@ -268,15 +326,24 @@ def classify_segment(segment: str) -> str | None:
     low = seg.lower()
     if _US_MARKER.search(seg):
         return "US"
+    if abroad_state := _province(seg):
+        return abroad_state
     for m in _STATE_CODE.finditer(seg):
         code = m.group(1)
+        if code in _PROVINCE_CODES:
+            return _PROVINCE_CODES[code]
         if code in US_STATES:
+            town = _PREFIX.sub("", low[: m.start()]).rpartition(",")[2].strip()
+            if town in CITIES_WITH_CODE.get(code, ()):
+                return code
             # "Berlin, DE" / "Toronto, CA" / "Bangalore, IN": after a city of that country the
             # code is the country, not a state. After any other city it is the state.
             abroad = _first_named(low[: m.start()], NON_US_CITIES)
             if abroad and (abroad[1] == code or (abroad[0], code) in FOREIGN_REGIONS):
                 return abroad[1]
             return "US"
+    if _word("new england").search(low):  # the region around Boston, not England
+        return "US"
     for name in US_STATE_NAMES:
         if name != "georgia" and _word(name).search(low):
             return "US"

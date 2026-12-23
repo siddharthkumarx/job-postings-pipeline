@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import asyncio
 import email.utils
-import json
 import random
 import time
 from collections import defaultdict
@@ -43,6 +42,7 @@ class FetchResult:
     elapsed_s: float = 0.0
     bytes: int = 0
     error: str | None = None
+    final_url: str | None = None  # where the answer came from, after redirects
 
     @property
     def ok(self) -> bool:
@@ -96,6 +96,7 @@ class PoliteClient:
         max_retry_after_s: float = 120.0,
         block_after_network_errors: int = 20,
         timeout_s: float = 30.0,
+        answer_timeout_s: float | None = None,
         user_agent: str = USER_AGENT,
         transport: httpx.AsyncBaseTransport | None = None,
         sleep: Any = asyncio.sleep,
@@ -107,6 +108,8 @@ class PoliteClient:
         self.max_backoff_s = max_backoff_s
         self.max_retry_after_s = max_retry_after_s
         self.block_after_network_errors = block_after_network_errors
+        # timeout_s ends a silence; this ends an answer that never stops dripping in
+        self.answer_timeout_s = answer_timeout_s or 3 * timeout_s
         self._sleep: Any = sleep
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(timeout_s),
@@ -187,8 +190,9 @@ class PoliteClient:
                 st.requests += 1
                 retry_wait: float | None = None
                 try:
-                    resp = await self._client.get(url, params=params)
-                except (httpx.TransportError, httpx.TimeoutException) as exc:
+                    async with asyncio.timeout(self.answer_timeout_s):
+                        resp = await self._client.get(url, params=params)
+                except (httpx.TransportError, TimeoutError) as exc:
                     st.consecutive_network_errors += 1
                     result.outcome = "network_error"
                     result.error = f"{type(exc).__name__}: {exc}"[:300]
@@ -196,9 +200,17 @@ class PoliteClient:
                         self._block(host, "too many consecutive network errors")
                         result.outcome = "host_blocked"
                         break
+                except Exception as exc:
+                    # A redirect loop or broken compression: the host works, this address does
+                    # not. Asking again changes nothing, and it must never stop the run.
+                    st.consecutive_network_errors = 0
+                    result.outcome = "http_error"
+                    result.error = f"{type(exc).__name__}: {exc}"[:300]
+                    break
                 else:
                     st.consecutive_network_errors = 0
                     result.status = resp.status_code
+                    result.final_url = str(resp.url)
                     result.bytes = len(resp.content)
                     if resp.status_code == 200 and not as_json:
                         result.data = resp.content if raw else resp.text
@@ -208,7 +220,7 @@ class PoliteClient:
                         try:
                             result.data = resp.json()
                             result.outcome = "ok"
-                        except (json.JSONDecodeError, ValueError) as exc:
+                        except (ValueError, RecursionError) as exc:
                             result.outcome = "bad_json"
                             result.error = str(exc)[:300]
                         break

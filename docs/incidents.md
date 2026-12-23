@@ -2,6 +2,16 @@
 
 What broke, the impact, and the fix, newest first. Every entry has the same fields. The two "In plain words" lines are what the README shows, so keep them short and free of jargon. The other fields are for engineers.
 
+### 2026-12-23 · Pay in pesos was shown as dollars, and Sydney was put in Great Britain
+
+- **Run / check:** daily runs 2026-11-04 to 2026-12-22; found by a reviewer who invented bad days, and proven on the stored files (`docs/reviews/jobs-storm-1223.md`)
+- **In plain words:** Four jobs in Mexico were listed at up to $1,975,000 a year, because the ad wrote pesos with a "$". And 61 jobs in New South Wales, Australia, were listed under Great Britain.
+- **Fix in plain words:** A "$" in a country with its own dollar or peso is no longer read as US dollars; the pay stays empty unless the ad names the money. Places are now read by city, province and country together.
+- **Symptom:** On 2026-12-22, 203 of 42,616 open roles with pay stood in US dollars, as read from the ad, in a country with its own dollar or peso (160 of them in Canada, where that may be right), and 16 roles of two companies showed "$10,000" as their pay for a year, which no such job pays. The country of 316 of 61,439 listed roles was wrong or empty. The medians by role use US roles only and did not move.
+- **Root cause:** The pay reader took every "$" for USD and any amount with a unit for pay. The place reader knew "Wales" but not "New South Wales", and took "DE", "IL" and "CA" after a foreign city for US states.
+- **Fix:** D-025 (`extract.py`, `providers/base.py`, `geo.py`).
+- **Follow-up:** `tests/test_extract.py`, `tests/test_geo.py`, `tests/test_bad_days.py`. Places are read again for all days. Pay is read from the ad on the day itself and the text is not kept, so an open job gets the right pay on its next read, and a closed one keeps what was read then.
+
 ### 2026-12-23 · Roles of companies whose job board was gone stayed open
 
 - **Run / check:** daily runs 2026-11-12 to 2026-12-22; found by a storm of made-up days and proven on the stored files (`docs/reviews/jobs-storm-1223.md`)
@@ -20,7 +30,7 @@ What broke, the impact, and the fix, newest first. Every entry has the same fiel
 - **Symptom:** 1,413 times in 46 days a board dropped a posting and listed the same title, place and text under another id in the same run or the next one. The other way round, 22 ids were used again for a different job, which then carried the dates of the first one.
 - **Root cause:** `posting_key` was made of the board's id alone.
 - **Fix:** D-023, `int_posting_keys`: an id given anew keeps the first key; an id used again for another job gets its own.
-- **Follow-up:** `tests/test_lifecycle.py`. With the same rules two smaller errors went: weekly open roles counted the roles listed on the last run of the week instead of the open ones (61,439 instead of 62,413 for the week of 21 December), and the country of 212 of 61,439 roles was read wrong ("Darmstadt, DE", "San Jose, Costa Rica" and "Latin America" as US, "Vancouver, WA" as Canada).
+- **Follow-up:** `tests/test_lifecycle.py`. With the same rules two smaller errors went: weekly open roles counted the roles listed on the last run of the week instead of the open ones (61,439 instead of 62,413 for the week of 21 December), and the reading of places was put right ("Darmstadt, DE", "San Jose, Costa Rica" and "Latin America" were read as US, "Vancouver, WA" as Canada).
 
 ### 2026-11-27 · A held day was left out until a full rebuild
 

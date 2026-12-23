@@ -36,7 +36,7 @@ models:
         data_tests: [not_null]
 
   - name: stg_board_runs
-    description: One row per board per run with the fetch outcome.
+    description: One row per board per run with the fetch outcome, and whether it is believed.
     data_tests:
       - unique_combination:
           arguments:
@@ -48,6 +48,9 @@ models:
           - accepted_values:
               arguments:
                 values: [ok, not_found, error, blocked, skipped]
+      - name: answer
+        description: How the fetch itself ended. A list that a provider's fault cut short is
+          "ok" here and "error" in status (docs/decisions.md D-025).
 
   - name: stg_fx_rates
     description: ECB reference rates with USD per unit of currency.

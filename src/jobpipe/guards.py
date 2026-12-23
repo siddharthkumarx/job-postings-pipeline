@@ -14,14 +14,17 @@ and "back" the postings of boards that stopped existing or exist again (D-023).
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 MAX_OPEN_CHANGE = 0.35
+JUMPED = "postings listed on"  # how the reason begins that the same boards list far more or less
+MIN_PROVIDER_ADS = 200  # a provider with fewer can change by chance
 MIN_BOARDS_OK_SHARE = 0.90
 MAX_BOARDS_DROPPED = 0.10  # share of the tracked boards that may leave the list at once
+UNREAD_DAYS = 7  # after so many days without an answer the owner hears about a board
 MAX_READ_HOURS = 36  # a day's answers were read on that day, or in the night right after it
 NULL_LIMITS = {
     "title_null": 0.0,
@@ -57,6 +60,8 @@ class RunStats:
     us_share: float
     salary_share: float
     reads_off_day: int = 0  # boards whose answer was read on another day
+    # Per provider: ads on the last published run and now, on the boards read both times.
+    provider_listed: dict[str, tuple[int, int]] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -157,7 +162,20 @@ def flow_asof(con: Any, run_date: date | str) -> dict[str, int]:
     return {k: int(v) for k, v in zip(FLOW_KEYS, row, strict=True)}
 
 
-def collect(duckdb_path: Path, run_date: date) -> RunStats:
+# What every provider listed on the boards that were read today and on or before $prev.
+PROVIDER_SQL = """
+with before as (
+    select company_id, arg_max(postings, run_date) as listed
+    from silver.stg_board_runs where status = 'ok' and run_date <= $prev::date group by 1
+)
+select t.provider, sum(b.listed), sum(t.postings)
+from silver.stg_board_runs as t inner join before as b using (company_id)
+where t.run_date = $d::date and t.status = 'ok'
+group by 1
+"""
+
+
+def collect(duckdb_path: Path, run_date: date, last_published: str | None = None) -> RunStats:
     import duckdb
 
     d = run_date.isoformat()
@@ -194,6 +212,8 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
             [d, d],
         ).fetchone()
         flow = flow_asof(con, run_date)
+        before = last_published or str(previous_run(con, run_date) or date(1970, 1, 1))
+        listed = con.execute(PROVIDER_SQL, {"d": d, "prev": before}).fetchall()
         # Boards that answer "not found" for good; the ones off the list were not asked.
         g = con.execute(
             "select count(distinct g.company_id) from history.int_board_gone as g "
@@ -227,7 +247,51 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
         us_share=float(q[7] or 0),
         salary_share=float(q[8] or 0),
         reads_off_day=int(b[2]),
+        provider_listed={p: (int(was), int(now)) for p, was, now in listed},
     )
+
+
+def unread_boards(duckdb_path: Path, run_date: date) -> list[str]:
+    """What the owner should know about boards that count as not read. Their roles stay open as
+    they were, so the counts are no lie, but nobody else would say that they grow old."""
+    import duckdb
+
+    con = duckdb.connect(str(duckdb_path))
+    try:
+        doubted = con.execute(
+            "select provider, count(*), sum(postings) from silver.stg_board_runs "
+            "where run_date = ? and answer = 'ok' and status <> 'ok' group by 1 order by 1",
+            [str(run_date)],
+        ).fetchall()
+        rows = con.execute(
+            """
+            with last as (
+                select company_id, max(run_date) filter (where status = 'ok') as ok_on,
+                       min(run_date) as listed_on
+                from silver.stg_board_runs where run_date <= $d::date group by 1
+            )
+            select t.provider, string_agg(t.board, ', ' order by t.board), count(*),
+                   min(coalesce(l.ok_on, l.listed_on))
+            from silver.stg_board_runs as t inner join last as l using (company_id)
+            where t.run_date = $d::date and t.status <> 'ok' and t.answer <> 'ok'
+              and coalesce(l.ok_on, l.listed_on) <= $d::date - $n::int
+              and not exists (select 1 from history.int_board_gone as g
+                              where g.company_id = t.company_id and g.back_on is null)
+            group by t.provider, t.answer order by 1
+            """,
+            {"d": str(run_date), "n": UNREAD_DAYS},
+        ).fetchall()
+    finally:
+        con.close()
+    out = [
+        f"{n} {p} boards list less than half of their jobs since the same day ({ads} left): "
+        "taken for a fault of the provider, their roles stay as they were"
+        for p, n, ads in doubted
+    ]
+    for p, names, n, since in rows:
+        which = f"board {p}/{names}" if n == 1 else f"{n} {p} boards ({names[:200]})"
+        out.append(f"{which} not read since {since}: the roles shown for it are that old")
+    return out
 
 
 def gone_boards(duckdb_path: Path) -> list[str]:
@@ -288,5 +352,12 @@ def evaluate(current: RunStats, previous: dict[str, Any] | None) -> list[str]:
             reasons.append(
                 f"postings listed changed {change:+.1%} vs last published run "
                 f"({prev} → {current.postings_listed}), limit ±{MAX_OPEN_CHANGE:.0%}"
+            )
+    # One provider alone hardly moves the total: without Ashby it falls by 27 %.
+    for provider, (was, now) in sorted(current.provider_listed.items()):
+        if was >= MIN_PROVIDER_ADS and abs(now - was) / was > MAX_OPEN_CHANGE:
+            reasons.append(
+                f"{JUMPED} {provider} changed {(now - was) / was:+.1%} vs last "
+                f"published run ({was} → {now}), limit ±{MAX_OPEN_CHANGE:.0%}"
             )
     return reasons

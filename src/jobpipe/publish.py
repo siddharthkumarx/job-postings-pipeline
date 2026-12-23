@@ -111,11 +111,16 @@ def monthly_dataset(duckdb_path: Path, month_start: date, out_dir: Path) -> Path
     out_dir.mkdir(parents=True, exist_ok=True)
     con = _connect(duckdb_path)
     try:
+        # The rows stand as of the last run that wrote the file: a December job that closed in
+        # January says so in a December file written in January.
+        row = con.execute("select max(run_date) from history.int_run_calendar").fetchone()
+        as_of = row[0] if row else ""
         # dates come from date objects and the path from our own data dir, not user input
         sql = (
             "copy (select * from gold.fct_job_postings "  # noqa: S608
             f"where first_seen < date '{next_month}' and last_seen >= date '{month_start}' "
-            f"order by provider, board, posting_id) to '{path}' (format parquet, compression zstd)"
+            f"order by provider, board, posting_id) to '{path}' "
+            f"(format parquet, compression zstd, kv_metadata {{as_of: '{as_of}'}})"
         )
         con.execute(sql)
     finally:
@@ -412,13 +417,24 @@ def changes_today(con: Any) -> list[dict[str, Any]]:
                     lag(salary_min) over w as prev_min, lag(salary_max) over w as prev_max,
                     lag(title) over w as prev_title
              from history.int_posting_versions
-             window w as (partition by posting_key order by valid_from))
+             window w as (partition by posting_key order by valid_from)),
+           texts as (
+             select posting_key,
+                    arg_max(description_sha256, run_date) filter (where run_date = $d) as now_text,
+                    arg_max(description_sha256, run_date) filter (where run_date < $d) as old_text,
+                    arg_max(salary_source, run_date) filter (where run_date = $d) as source
+             from history.int_role_days
+             where posting_key in (select posting_key from v where valid_from = $d)
+             group by 1)
            select
-             count(*) filter (where prev_min is distinct from salary_min
-                                 or prev_max is distinct from salary_max),
+             -- a range read from a text that did not change was read by another rule of ours
+             count(*) filter (where (prev_min is distinct from salary_min
+                                 or prev_max is distinct from salary_max)
+                                and (source = 'api' or now_text is distinct from old_text)),
              count(*) filter (where prev_title is distinct from title)
-           from v where valid_from = ? and prev_title is not null""",
-        [latest],
+           from v left join texts using (posting_key)
+           where valid_from = $d and prev_title is not null""",
+        {"d": latest},
     ).fetchone()
     out.append({"kind": "salary_changed", "company": "", "count": int(changed[0]), "detail": ""})
     out.append({"kind": "title_changed", "company": "", "count": int(changed[1]), "detail": ""})

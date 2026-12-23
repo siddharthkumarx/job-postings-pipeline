@@ -253,7 +253,8 @@ class Judge:
             self.check(day, f, "jobs_tracked", st.get("jobs_tracked"), len(b.open()))
             self.check(day, f, "rows_today", st.get("rows_today"), len(b.listed()))
             self.check(day, f, "companies_tracked", st.get("companies_tracked"), b.followed())
-        self.slots(st.get("schedule") or {}, day, at)
+        # As of the last run that could write the file, like every count above.
+        self.slots(st.get("schedule") or {}, day, datetime.fromisoformat(runs[-1]["ended"]))
         badge = {k: json.loads((p / "public" / "badges" / f"{k}.json").read_text())["message"]
                  for k in ("days-running", "missed-runs", "jobs-tracked", "rows-today", "last-run")
                  if (p / "public" / "badges" / f"{k}.json").exists()}  # fmt: skip

@@ -14,8 +14,8 @@ and in [`public/status.json`](../public/status.json).
 ## The checks
 
 - **Second source.** Every run re-reads random jobs one by one from a second official address at the job board and compares the title and location. The count and the result are in the README.
-- **Doubtful values.** A salary far outside any normal yearly pay once converted is left empty instead of published, and a malformed job ad is set aside. If a whole run looks wrong, it is not published at all and yesterday's data stays up until it is fixed.
-- **Missing boards.** A board that could not be read keeps its open jobs until it is read again. A job only counts as closed after it is missing on two days in a row, so one bad day cannot wipe out real openings.
+- **Doubtful values.** A salary far outside any normal yearly pay once converted is left empty instead of published, and a malformed job ad is set aside. A "$" alone stays empty for a job in a country that has its own dollar or peso, because the ad does not say which one it means. If a whole run looks wrong, it is not published at all and yesterday's data stays up until it is fixed.
+- **Missing boards.** A board that could not be read keeps its open jobs until it is read again. A job only counts as closed after it is missing on two days in a row, so one bad day cannot wipe out real openings. The same holds for an answer that cannot be true, such as a list shorter than its own total, or the lists of many companies cut by more than half on the same day: their jobs stay as they were.
 - **Pace.** One request per company per day plus the spot checks, a short pause between requests, no logins, and only the official public job-board feeds that the companies use for their own career pages.
 - **Delivery record.** Missed or held days are counted in public, in the README badges and the [run log](../public/runs.jsonl).
 

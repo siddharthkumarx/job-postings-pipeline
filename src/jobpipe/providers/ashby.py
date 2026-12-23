@@ -34,12 +34,13 @@ class Ashby:
     def has_shape(self, payload: Any) -> bool:
         return isinstance(payload, dict) and isinstance(payload.get("jobs"), list)
 
+    def items(self, payload: Any) -> list[Any]:
+        return list(payload.get("jobs") or []) if isinstance(payload, dict) else []
+
     def jobs(self, payload: Any) -> list[dict[str, Any]]:
-        if not isinstance(payload, dict):
-            return []
-        jobs = payload.get("jobs") or []
         # Unlisted postings are reachable only by direct link; they are not on the board.
-        return [j for j in jobs if isinstance(j, dict) and j.get("isListed", True)]
+        listed = self.items(payload)
+        return [j for j in listed if isinstance(j, dict) and j.get("isListed", True)]
 
     def company_name(self, payload: Any) -> str | None:
         return None  # The Posting API does not expose the organisation name.

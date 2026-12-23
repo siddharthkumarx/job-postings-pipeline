@@ -14,7 +14,7 @@
 with src as (
     select *
     from {{ source('bronze', 'postings') }}
-    where {{ run_window() }}
+    where {{ run_window() }} and {{ not_removed() }}
 ),
 
 dedup as (

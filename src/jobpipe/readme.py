@@ -26,6 +26,7 @@ from jobpipe.readme_data import ReadmeData, load
 
 ROOT_TEMPLATES = Path("templates")
 TEMPLATES = ("README.md.j2", "dataset-card.md.j2")
+# In the README's own words only: a company may well write "Program Manager (start TBD)".
 FORBIDDEN = ("{{", "{%", "<!--", "TODO", "TBD", "lorem", "placeholder", "XXX")
 BANNED = re.compile(
     r"\b(?:exampl\w*|sampl\w*|illustrative|synthetic|invented|dumm(?:y|ies)|"
@@ -44,9 +45,9 @@ def _num(v: Any) -> str:
         return "0"
 
 
-def _short(s: str, n: int) -> str:
-    s = " ".join(str(s).split()).replace("|", "/")
-    return s if len(s) <= n else s[: n - 1].rstrip(" ,-–") + "…"
+def _short(s: Any, n: int) -> str:
+    text = " ".join(str(s).split()).replace("|", "/").replace("<", "‹")
+    return text if len(text) <= n else text[: n - 1].rstrip(" ,-–") + "…"
 
 
 def _salary(row: dict[str, str]) -> str:
@@ -142,7 +143,7 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
     ch = {r["kind"]: r for r in d.changes}
     first_day = "first_day" in ch or not d.changes
     run = d.last_run
-    ing = run.get("ingest") or {}
+    ing = d.last_read.get("ingest") or {}
     # the latest real spot-check result (from the newest run that ran one)
     spot: dict[str, Any] = {}
     spot_date = ""
@@ -157,7 +158,7 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
     def badge(name: str) -> str:
         return "https://img.shields.io/endpoint?url=" + quote(f"{raw}/{name}.json", safe="")
 
-    sample_names = ", ".join(r["company_name"] for r in d.sample[:3])
+    sample_names = ", ".join(_cell(r["company_name"]) for r in d.sample[:3])
     return {
         "cfg": cfg,
         "badge": badge,
@@ -174,17 +175,18 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
         "salary_changed": ch.get("salary_changed", {}).get("count", 0),
         "title_changed": ch.get("title_changed", {}).get("count", 0),
         "most_new": [
-            f"{r['company']} ({r['count']})" for r in d.changes if r["kind"] == "most_new"
+            f"{_cell(r['company'])} ({r['count']})" for r in d.changes if r["kind"] == "most_new"
         ],
         "most_closed": [
-            f"{r['company']} ({r['count']})" for r in d.changes if r["kind"] == "most_closed"
+            f"{_cell(r['company'])} ({r['count']})" for r in d.changes if r["kind"] == "most_closed"
         ],
         "spot": spot,
         "spot_date": spot_date,
         "q": d.quality,
         "invalid": ing.get("invalid_postings", 0),
-        "boards_ok": ing.get("boards_ok", run.get("boards_ok", 0)),
-        "boards": ing.get("boards", run.get("boards", d.companies)),
+        # As the history counts them: an answer can come and still not be believed (D-025).
+        "boards_ok": run.get("boards_ok", ing.get("boards_ok", 0)),
+        "boards": run.get("boards", ing.get("boards", d.companies)),
         "requests": ing.get("requests") or ing.get("boards", 0),
         "tests": dbt.get("pass", 0),
         "dbt_tests": dbt.get("pass", 0),
@@ -227,6 +229,12 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _cell(value: Any) -> str:
+    """A company's own text in the page: "US | Remote" would open a new column of a table, a
+    bracket would end the link around a title, and "<!--" would hide the rest of the page."""
+    return re.sub(r"([\[\]])", r"\\\1", _short("" if value is None else value, 500))
+
+
 def environment() -> jinja2.Environment:
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(str(ROOT_TEMPLATES)),
@@ -237,6 +245,7 @@ def environment() -> jinja2.Environment:
     env.filters["num"] = _num
     env.filters["short"] = _short
     env.filters["salary"] = _salary
+    env.filters["cell"] = _cell
     env.filters["worktype"] = lambda v: WORKTYPE.get(v, v)
     return env
 
@@ -252,7 +261,9 @@ def data_text(d: ReadmeData) -> list[str]:
     values: list[str] = []
     for row in [*d.sample, *d.changes, d.example]:
         values += [str(v) for v in row.values() if v not in (None, "")]
-    return values
+    # as they stand in the text: whole, cut to the width of a table, with "|" replaced
+    cut = [_short(v, 48).rstrip("…") for v in values]
+    return [*values, *cut, *(_cell(v) for v in (*values, *cut))]
 
 
 def template_words(source: str) -> list[str]:
@@ -262,7 +273,7 @@ def template_words(source: str) -> list[str]:
 
 
 def check_rendered(text: str, data: Iterable[str] = ()) -> list[str]:
-    problems = [f"contains {f!r}" for f in FORBIDDEN if f.lower() in text.lower()]
+    problems = []
     if re.search(r"\]\(\s*\)", text):
         problems.append("empty link target")
     # The companies' own text (longest first, so a title is removed before its words).
@@ -270,6 +281,7 @@ def check_rendered(text: str, data: Iterable[str] = ()) -> list[str]:
     for value in sorted(set(data), key=len, reverse=True):
         if len(value) >= 3:
             owner_text = owner_text.replace(value, " ")
+    problems += [f"contains {w!r}" for w in FORBIDDEN if w.lower() in owner_text.lower()]
     problems += [f"banned word {w!r}" for w in banned_words(owner_text)]
     return problems
 

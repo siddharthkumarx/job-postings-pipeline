@@ -69,10 +69,18 @@ def _vars(d_from: date | None, d_to: date | None) -> dict[str, Any]:
 
 
 def pull_history(
-    gh: state.GitHubReleases, paths: Paths, before: date, warnings: list[str]
-) -> list[date]:
-    """Download every complete stored day before ``before``, for a rebuild from bronze."""
-    dates = [d for d in state.bronze_dates(gh, _months(PIPELINE_START, before)) if d < before]
+    gh: state.GitHubReleases, paths: Paths, before: date, warnings: list[str],
+    after: date = date.min,
+) -> list[date]:  # fmt: skip
+    """Download every complete stored day before ``before``, for a rebuild from bronze. A day
+    that was held for a jump and never released stays out, as in ``load_unpublished``."""
+    months = _months(max(PIPELINE_START, after), before)
+    dates = [d for d in state.bronze_dates(gh, months) if after < d < before]
+    jumped = held_for_a_jump(paths)
+    if skipped := [d.isoformat() for d in dates if d.isoformat() in jumped]:
+        warnings.append(f"held for a jump and not released, so not in the history: "
+                        f"{', '.join(skipped)}")  # fmt: skip
+        dates = [d for d in dates if d.isoformat() not in jumped]
     return [d for d in dates if state.pull_bronze(gh, paths.data_dir, d, warnings)]
 
 
@@ -85,7 +93,7 @@ def restore(
     Returns (state, full_refresh_needed).
     """
     st = state.pull_warehouse(gh, paths.duckdb, warnings)
-    rules = state.rules_id()
+    rules = state.rules_id(paths.seeds_dir)
     if st is not None:
         warnings += state.damaged_days(gh, st, before)
         if st.get("rules") == rules:
@@ -131,6 +139,23 @@ def unpublished_dates(gh: state.GitHubReleases, st: dict[str, Any], before: date
     ]
 
 
+def held_for_a_jump(paths: Paths) -> set[str]:
+    """Run dates whose last word is a hold because the boards of a provider that were read list
+    far more or less than before, less the ones the owner has published since (``release-hold``
+    or ``backfill``). Boards that were not read are no jump: they never close a posting."""
+    runs = publish.read_runs(paths.public_dir / "runs.jsonl")
+    held = {
+        r["run_date"]
+        for r in publish.last_per_date(runs)
+        if r.get("status") == "held"
+        and any(str(x).startswith(guards.JUMPED) for x in r.get("hold_reasons") or [])
+    }
+    released = {
+        d for r in runs if r.get("status") == "published" for d in r.get("dates_found") or []
+    }
+    return held - released
+
+
 def load_unpublished(
     gh: state.GitHubReleases,
     paths: Paths,
@@ -144,12 +169,21 @@ def load_unpublished(
     The days join this build's window and ``st["bronze_dates"]``, so the next snapshot lists
     them and they are never loaded twice. An incomplete day stays out: absences would count
     without the board log. Returns the days loaded.
+
+    A day held because its lists jumped was a fault in reading, or something nobody has looked
+    at yet: its false closings would be published one good day later. It stays out until the
+    owner releases it (``release-hold``), and the owner hears about it every day.
     """
-    loaded = [
-        d
-        for d in unpublished_dates(gh, st, before)
-        if state.pull_bronze(gh, paths.data_dir, d, warnings)
-    ]
+    jumped = held_for_a_jump(paths)
+    loaded = []
+    for d in unpublished_dates(gh, st, before):
+        if d.isoformat() in jumped:
+            warnings.append(
+                f"the day {d} stays out of the history: it was held because its lists jumped; "
+                "release it with mode release-hold if the numbers were true"
+            )
+        elif state.pull_bronze(gh, paths.data_dir, d, warnings):
+            loaded.append(d)
     if loaded:
         notes.append("loaded unpublished days " + ", ".join(d.isoformat() for d in loaded))
         st["bronze_dates"] = sorted({*st.get("bronze_dates", []), *(d.isoformat() for d in loaded)})
@@ -287,7 +321,8 @@ def previous_stats(paths: Paths, st: dict[str, Any], run_date: date) -> dict[str
         stats: dict[str, Any] | None = st.get("last_good_stats")
         return stats
     last = published[-1]
-    return {"boards_total": last.get("boards"), "postings_listed": last.get("postings_listed")}
+    return {"boards_total": last.get("boards"), "postings_listed": last.get("postings_listed"),
+            "run_date": last["run_date"]}  # fmt: skip
 
 
 def _months_to_write(
@@ -332,7 +367,8 @@ def build_and_gate(
     reasons: list[str] = [f"dbt: {f}" for f in res.failures[:10]]
     stats: guards.RunStats | None = None
     if res.success:
-        stats = guards.collect(paths.duckdb, run_date)
+        previous = previous_stats(paths, st, run_date)
+        stats = guards.collect(paths.duckdb, run_date, (previous or {}).get("run_date"))
         entry.update(
             {
                 "boards": stats.boards_total,
@@ -352,12 +388,13 @@ def build_and_gate(
                 "companies": stats.boards_total,
             }
         )
-        reasons += guards.evaluate(stats, previous_stats(paths, st, run_date))
+        reasons += guards.evaluate(stats, previous)
         note = stats.flow_note()  # a note, not a hold: the run itself is still sound
         if note:
             notes.append(note)
             warnings.append("the day's open, new and closed roles do not add up (flow check)")
         warnings += guards.gone_boards(paths.duckdb)
+        warnings += guards.unread_boards(paths.duckdb, run_date)
     entry["hold_reasons"] = reasons
     if stats is None or (reasons and not force):
         return "held", None
@@ -494,7 +531,20 @@ def daily(
         entry["ingest"]["blocked_hosts"] = [
             h for h, s in manifest["http"].items() if s.get("blocked")
         ]
-        state.push_bronze(gh, paths.data_dir, run_date)
+        better = None
+        try:
+            better = state.keep_better_read(gh, paths.data_dir, run_date)
+        except Exception as exc:  # cannot be compared now: today's read must not wait for that
+            warnings.append(f"an earlier read of today could not be compared: {exc}")
+        if better:
+            notes.append(f"an earlier start read {better[0]} boards, this one {better[1]}: "
+                         "the earlier read is used")  # fmt: skip
+        else:
+            state.push_bronze(gh, paths.data_dir, run_date)
+        for host, h in manifest["http"].items():
+            if h.get("blocked"):
+                warnings.append(f"{host} stopped answering during the run ({h['block_reason']}): "
+                                "the boards after that were not read")  # fmt: skip
         _fx(gh, paths, run_date, notes, warnings)
         st, full_refresh = restore(gh, paths, run_date, warnings, notes)
         # A rebuild has read every stored day already.
@@ -535,6 +585,11 @@ def backfill(
         while d <= d_to:
             (found if state.pull_bronze(gh, paths.data_dir, d, warnings) else missing).append(d)
             d += timedelta(days=1)
+        if full_refresh:  # there is no history: the days after the range are needed as well
+            later = pull_history(
+                gh, paths, datetime.now(UTC).date() + timedelta(days=1), warnings, after=d_to
+            )
+            st["bronze_dates"] += [d.isoformat() for d in later]
         entry["dates_found"] = [d.isoformat() for d in found]
         entry["dates_missing"] = [d.isoformat() for d in missing]
         if not found:
@@ -564,15 +619,22 @@ def rebuild(paths: Paths | None = None, gh: state.GitHubReleases | None = None) 
     entry = _entry(tomorrow - timedelta(days=1), "rebuild")
     _mark_start(paths, entry)
     staged = None
+    known = (state.pull_warehouse(gh, paths.duckdb, entry["warnings"]) or {}).get("bronze_dates")
     paths.duckdb.unlink(missing_ok=True)
     dates = pull_history(gh, paths, tomorrow, entry["warnings"])
     if not dates:
         raise RuntimeError("no bronze snapshots to rebuild from")
     entry["run_date"] = dates[-1].isoformat()
     try:
+        lost = sorted(set(known or []) - {d.isoformat() for d in dates})
+        if lost:  # the stored history is the last place that has them
+            raise RuntimeError(f"a rebuild would lose days that are no longer stored: {lost}")
         if state.pull_latest_fx(gh, paths.data_dir, tomorrow) is None:
             raise RuntimeError("no exchange rates are stored")
-        st = {"bronze_dates": [d.isoformat() for d in dates], "rules": state.rules_id()}
+        st = {
+            "bronze_dates": [d.isoformat() for d in dates],
+            "rules": state.rules_id(paths.seeds_dir),
+        }
         status, staged = build_and_gate(
             paths, dates[-1], st, True, (dates[0], dates[-1]), entry, gh
         )

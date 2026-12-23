@@ -39,7 +39,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | city | VARCHAR | city when identifiable |
 | remote_type | VARCHAR | `remote`, `hybrid`, `onsite`, `unknown` |
 | employment_type | VARCHAR | `full_time`, `part_time`, `contract`, `intern`, `temporary`, `unknown` |
-| salary_min | DOUBLE | as published, in `salary_currency` per `salary_period` |
+| salary_min | DOUBLE | as published, in `salary_currency` per `salary_period`; null when the ad does not say which money (a "$" alone outside the US, in a country with its own dollar or peso; D-025) |
 | salary_max | DOUBLE | as published |
 | salary_currency | VARCHAR | ISO 4217 |
 | salary_period | VARCHAR | `year`, `month`, `week`, `day`, `hour` |
@@ -76,7 +76,7 @@ One row per tracked company. Primary key `company_id`.
 | board | VARCHAR | board name |
 | board_url | VARCHAR | public API URL of the board |
 | first_tracked | DATE | first run date the board was fetched |
-| last_fetch_status | VARCHAR | `ok`, `not_found`, `error`, `blocked` on the latest run |
+| last_fetch_status | VARCHAR | `ok`, `not_found`, `error`, `blocked` on the latest run; an answer that is not believed is `error` (D-025) |
 | open_postings | INTEGER | open postings on the latest run |
 | open_us_postings | INTEGER | open postings with country_code = 'US' |
 | postings_seen | INTEGER | all postings ever seen |

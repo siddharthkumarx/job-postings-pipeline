@@ -5,11 +5,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from functools import lru_cache
 from typing import Any, Protocol
 
 from pydantic import ValidationError
 
 from jobpipe.extract import analyse
+from jobpipe.geo import parse_location
 from jobpipe.models import Posting
 
 
@@ -44,6 +46,10 @@ class Provider(Protocol):
     def has_shape(self, payload: Any) -> bool:
         """Is this a job board at all? An error page sent as JSON with HTTP 200 is not: read as
         a board without postings it would close every role of that company."""
+        ...
+
+    def items(self, payload: Any) -> list[Any]:
+        """The list of the board as it came, with whatever stands in it."""
         ...
 
     def jobs(self, payload: Any) -> list[dict[str, Any]]: ...
@@ -119,6 +125,33 @@ def api_salary(
     }
 
 
+# Countries that write their own money with a "$". There a "$" alone can be either.
+OWN_DOLLAR = frozenset({"AR", "AU", "BR", "CA", "CL", "CO", "HK", "MX", "NZ", "SG", "TW", "UY"})
+
+
+@lru_cache(maxsize=50_000)
+def _own_dollar(location: str | None, country_hint: str | None) -> bool:
+    """ "$750,000 - $1,350,000" for a job in Mexico City is in pesos, and "$120,000" in Toronto
+    can be in either dollar: read as US dollars it would be a wrong number."""
+    return parse_location(location, country_hint).country_code in OWN_DOLLAR
+
+
+MIN_LISTED_SHARE = 0.9  # of the number of jobs that the answer itself names
+
+
+def answer_problem(provider: Provider, payload: Any) -> str | None:
+    """Why an answer cannot be a complete job board, None when it can. Every job it lacks
+    would be counted as closed."""
+    if not provider.has_shape(payload):
+        return "the answer is JSON but not a job board"
+    meta = payload.get("meta") if isinstance(payload, dict) else None
+    total = meta.get("total") if isinstance(meta, dict) else None
+    listed = len(provider.items(payload))
+    if isinstance(total, int) and listed < total * MIN_LISTED_SHARE:
+        return f"the answer names {total} jobs but lists {listed}"
+    return None
+
+
 def to_postings(
     provider: Provider, payload: Any, ctx: RunContext
 ) -> tuple[list[Posting], list[str]]:
@@ -126,6 +159,7 @@ def to_postings(
     postings: list[Posting] = []
     errors: list[str] = []
     seen: set[str] = set()
+    errors += ["not a job" for item in provider.items(payload) if not isinstance(item, dict)]
     for job in provider.jobs(payload):
         try:
             fields, description = provider.posting_fields(job)
@@ -137,6 +171,9 @@ def to_postings(
         for name in ("published_at", "updated_at"):
             fields[name] = possible_date(fields.get(name), ctx.run_date)
         sal = facts.salary
+        if sal and sal.bare_dollar and _own_dollar(fields.get("location_raw"),
+                                                   fields.get("country_hint")):  # fmt: skip
+            sal = None
         fields.update(
             board=ctx.board,
             run_date=ctx.run_date,

@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from jobpipe.csvio import removed_boards
+
 DBT_DIR = Path(__file__).resolve().parents[2] / "dbt"
 
 
@@ -50,6 +52,8 @@ def run_dbt(
     os.environ["JOBPIPE_SEEDS"] = str(seeds_dir.resolve())
     duckdb_path.parent.mkdir(parents=True, exist_ok=True)
     cli = [*args, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
+    if removed := removed_boards(seeds_dir):
+        vars_ = {**(vars_ or {}), "removed": removed}
     if vars_:
         cli += ["--vars", json.dumps(vars_)]
     try:

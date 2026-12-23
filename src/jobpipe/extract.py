@@ -32,6 +32,7 @@ class Salary:
     max: float
     currency: str
     period: str
+    bare_dollar: bool = False  # only "$" stood there: whose dollar it is, the place decides
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,15 +54,15 @@ _RANGE = re.compile(
     + r"\s?"
     + _NUM.format(n="a")
     + r"\s?(?:USD|CAD|AUD|GBP|EUR)?(?:\s?/\s?(?:hr|hour|yr|year))?"
-    + r"\s?(?:-|–|—|to)\s?(?:CA\$|C\$|A\$|US\$|\$|£|€|₹)?\s?"
+    + r"\s?(?:-|–|—|to)\s?(?:CA\$|C\$|AU?\$|NZ\$|S\$|US\$|\$|£|€|₹)?\s?"
     + _NUM.format(n="b")
-    + r"(?P<cur2>\s?(?:USD|CAD|AUD|GBP|EUR|INR))?",
+    + r"(?P<cur2>\s?(?:USD|CAD|AUD|NZD|SGD|GBP|EUR|INR)\b)?",
 )
 _SINGLE = re.compile(
     _CUR_PREFIX
     + r"\s?"
     + _NUM.format(n="a")
-    + r"(?P<cur2>\s?(?:USD|CAD|AUD|GBP|EUR))?"
+    + r"(?P<cur2>\s?(?:USD|CAD|AUD|NZD|SGD|GBP|EUR)\b)?"
     + r"\s?(?=(?:/|per |an |a )\s?(?:hour|hr|year|yr|annum|month|week))",
     re.IGNORECASE,
 )
@@ -74,7 +75,8 @@ _PERIOD = [
 ]
 _CURRENCY_MAP = {
     "$": "USD", "US$": "USD", "USD": "USD", "CA$": "CAD", "C$": "CAD", "CAD": "CAD",
-    "A$": "AUD", "AU$": "AUD", "AUD": "AUD", "NZ$": "NZD", "S$": "SGD", "£": "GBP",
+    "A$": "AUD", "AU$": "AUD", "AUD": "AUD", "NZ$": "NZD", "NZD": "NZD", "S$": "SGD",
+    "SGD": "SGD", "£": "GBP",
     "GBP": "GBP", "€": "EUR", "EUR": "EUR", "₹": "INR", "INR": "INR",
 }  # fmt: skip
 _BOUNDS = {
@@ -101,49 +103,115 @@ def _num(raw: str, k: str | None) -> float:
     return value * 1000 if k else value
 
 
-def _period_after(text: str, end: int, lo: float) -> str:
+MAX_UNSAID_HOURLY = 100  # above it, "$600 - $800" without a unit can be a day or thousands
+
+
+def _period_after(text: str, end: int, lo: float, hi: float) -> str | None:
     tail = text[end : end + 40]
     for period, pat in _PERIOD:
         if pat.search(tail):
             return period
-    return "hour" if lo < 1000 else "year"
+    if lo < 1000:
+        return "hour" if hi <= MAX_UNSAID_HOURLY else None
+    return "year"
 
 
 # "$10 - $20 billion in payments", "$5M", "$2.5bn": company size or funding, never pay.
 _MILLIONS = re.compile(r"\s?(?:m|mm|mn|b|bn|t|tn)\b|\s?-?(?:million|billion|trillion)s?\b", re.I)
 
 
-def _is_company_money(text: str, m: re.Match[str]) -> bool:
-    return any(_MILLIONS.match(text, m.end(n)) for n in ("a", "b") if n in m.re.groupindex)
+# What an amount is called in the words right before it, up to the end of the sentence. The last
+# of these words decides: "Referral bonus $250 - $500" is no pay, "Plus a bonus. The salary range
+# is $150,000 - $180,000" is.
+_CLAUSE_END = re.compile(r"[.;!?|•]\s|\s[-–—]\s(?=[A-Z])")
+_PAY = (
+    r"salar(?:y|ies)|\bpay\b|\bpaid\b|\bbase\b|compensation|\bwages?\b|\brates?\b|\bearn\w*"
+    r"|\bOTE\b|\btarget earnings|\bhiring range|\bpackage\b|\bcomp\b"
+)
+_ON_TOP = r"bonus(?:es)?|stipends?|allowances?|referrals?|reimburse\w*|tuition|scholarships?"
+_CALLED = re.compile(f"(?P<pay>{_PAY})|(?P<on_top>{_ON_TOP})", re.I)
+MAX_ON_TOP = 40_000  # "base and bonus $150,000 - $180,000" names the whole pay after all
+# "$10,000 sign-on bonus", but not "$150,000 - $180,000 plus bonus"
+_ON_TOP_AFTER = re.compile(
+    rf"^\s?(?:(?!(?:plus|and|with|or|incl\w*|as|DOE)\b)[\w/-]+\s){{0,4}}(?:{_ON_TOP})\b", re.I
+)
+# "deals of $50K - $150K", "a budget between $1,000 and ...", but not "Deal Desk Analyst $90,000"
+_BUSINESS = re.compile(
+    r"\b(?:quotas?|deals?(?: sizes?)?|budgets?|contracts?(?: values?)?|ACV|ARR|revenues?|funding"
+    r"|raised|grants?|portfolios?|accounts?|spend|projects?|transactions?|proposals?|customers?)"
+    r"(?:\s(?!salar|pay|base|comp)[\w-]+){0,3}?"
+    r"\s?(?:of|from|between|worth|valued at|averaging|sizes?|over|above|up to|:)"
+    r"(?: about| around| up to)?\s*$", re.I)  # fmt: skip
+
+
+def _is_other_money(text: str, m: re.Match[str], lo: float) -> bool:
+    """Money that is not the pay: of the company, of its customers, or paid on top of the pay."""
+    if any(_MILLIONS.match(text, m.end(n)) for n in ("a", "b") if n in m.re.groupindex):
+        return True
+    before = _CLAUSE_END.split(text[max(0, m.start() - 90) : m.start()])[-1]
+    if _BUSINESS.search(before):
+        return True
+    if lo >= MAX_ON_TOP:
+        return False
+    called = [c.lastgroup for c in _CALLED.finditer(before)]
+    if called:
+        return called[-1] == "on_top"
+    return bool(_ON_TOP_AFTER.search(text[m.end() : m.end() + 60]))
+
+
+# "HK$45,000", "R$ 9.000", "$40,000 - $60,000 MXN": a money that this reader does not know.
+# Read as US dollars it would be a wrong number, so the ad counts as one without a range.
+_UNKNOWN = (
+    r"AED|ARS|BRL|CHF|CLP|CNY|COP|CZK|DKK|HKD|HUF|IDR|ILS|JPY|KRW|MXN|MXP|MYR|NOK|NTD|PEN|PHP|PLN"
+    r"|RMB|RON|SEK|THB|TRY|TWD|UAH|UYU|VND|ZAR"
+)
+_UNKNOWN_BEFORE = re.compile(rf"(?:[A-Z]|\b(?:{_UNKNOWN})\s?)$")
+_UNKNOWN_AFTER = re.compile(rf"\s?\(?(?:(?:{_UNKNOWN})\b|(?i:pesos?|reais|yen|won)\b)")
+_CODE_BEFORE = re.compile(r"\b(USD|US|CAD|AUD|NZD|SGD)\s?$")
+
+
+def _currency(text: str, m: re.Match[str]) -> tuple[str, bool] | None:
+    """The currency, and whether it is only a bare "$". None: a money this reader does not know."""
+    before = text[max(0, m.start() - 5) : m.start()]
+    sign, code = m.group("cur").strip().upper(), (m.group("cur2") or "").strip().upper()
+    ends = [m.end(n) for n in ("a", "b") if n in m.re.groupindex]
+    if any(_UNKNOWN_AFTER.match(text, e) for e in ends):
+        return None
+    if sign == "$" and not code:
+        named = _CODE_BEFORE.search(before)
+        if named:
+            code = "USD" if named.group(1) == "US" else named.group(1)
+        elif _UNKNOWN_BEFORE.search(before):
+            return None
+    return _CURRENCY_MAP[code or sign], not code and sign == "$"
+
+
+def _salary(text: str, m: re.Match[str], lo: float, hi: float) -> Salary | None:
+    money = _currency(text, m)
+    period = _period_after(text, m.end(), lo, hi)
+    if money is None or period is None or _is_other_money(text, m, lo):
+        return None
+    b_lo, b_hi = _BOUNDS[period]
+    if b_lo <= lo and hi <= b_hi and hi <= lo * 4:
+        return Salary(lo, hi, money[0], period, money[1])
+    return None
 
 
 def find_salary(text: str) -> Salary | None:
+    """The first amount in the text that can be the pay."""
     for m in _RANGE.finditer(text):
-        if _is_company_money(text, m):
-            continue
         lo = _num(m.group("a"), m.group("ak"))
         hi = _num(m.group("b"), m.group("bk"))
         if m.group("ak") and not m.group("bk") and hi < 1000:
             hi *= 1000
         if m.group("bk") and not m.group("ak") and lo < 1000:
             lo *= 1000
-        lo, hi = min(lo, hi), max(lo, hi)
-        cur_raw = (m.group("cur2") or m.group("cur")).strip().upper()
-        currency = _CURRENCY_MAP.get(cur_raw, _CURRENCY_MAP.get(m.group("cur").strip(), "USD"))
-        period = _period_after(text, m.end(), lo)
-        b_lo, b_hi = _BOUNDS[period]
-        if b_lo <= lo <= b_hi and b_lo <= hi <= b_hi and hi <= lo * 4:
-            return Salary(lo, hi, currency, period)
+        if found := _salary(text, m, min(lo, hi), max(lo, hi)):
+            return found
     for m in _SINGLE.finditer(text):
-        if _is_company_money(text, m):
-            continue
         value = _num(m.group("a"), m.group("ak"))
-        cur_raw = (m.group("cur2") or m.group("cur")).strip().upper()
-        currency = _CURRENCY_MAP.get(cur_raw, "USD")
-        period = _period_after(text, m.end(), value)
-        b_lo, b_hi = _BOUNDS[period]
-        if b_lo <= value <= b_hi:
-            return Salary(value, value, currency, period)
+        if found := _salary(text, m, value, value):
+            return found
     return None
 
 
@@ -210,6 +278,6 @@ def analyse(description: str | None) -> DescriptionFacts:
         salary=_safe_salary(text),
         remote_hint=remote_hint(text),
         seniority_hint=seniority_hint(text),
-        sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        sha256=hashlib.sha256(text.encode("utf-8", "replace")).hexdigest(),
         chars=len(text),
     )

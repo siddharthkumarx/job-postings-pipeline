@@ -39,6 +39,7 @@ class Incident:
 class ReadmeData:
     status: dict[str, Any]
     last_run: dict[str, Any]
+    last_read: dict[str, Any]  # the last published run that read the boards (no rebuild)
     runs: list[dict[str, Any]]
     sample: list[dict[str, str]]
     changes: list[dict[str, str]]
@@ -72,7 +73,7 @@ class ReadmeData:
 
     @property
     def minutes(self) -> float:
-        return round(float(self.last_run.get("duration_s") or 0) / 60, 1)
+        return round(float(self.last_read.get("duration_s") or 0) / 60, 1)
 
     @property
     def runs_delivered(self) -> tuple[int, int]:
@@ -280,6 +281,7 @@ def load(root: Path = Path(".")) -> ReadmeData:
     return ReadmeData(
         status=_json(public / "status.json", {}),
         last_run=published[-1] if published else {},
+        last_read=next((r for r in reversed(published) if r.get("ingest")), {}),
         runs=runs,
         sample=_csv(public / "summary" / "sample_postings.csv"),
         changes=_csv(public / "summary" / "changes_today.csv"),
