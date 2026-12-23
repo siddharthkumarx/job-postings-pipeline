@@ -23,6 +23,9 @@ models:
   - expression_is_true:
       arguments:
         expression: close_confirmed_on is null or close_confirmed_on > closed_on
+  - expression_is_true:
+      arguments:
+        expression: is_open = (closed_on is null and board_gone_on is null)
   columns:
   - name: posting_key
     data_type: varchar
@@ -131,7 +134,7 @@ models:
     description: primary location string as published
   - name: country_code
     data_type: varchar
-    description: ISO 3166-1 alpha-2, `XX` multi-country region, null unknown
+    description: ISO 3166-1 alpha-2, `XX` multi-country region, null unknown; the first country named when there are several
   - name: state_code
     data_type: varchar
     description: US state/territory postal code (US only)
@@ -220,7 +223,7 @@ models:
     - not_null
   - name: published_at
     data_type: timestamp with time zone
-    description: provider's publish/update timestamp when given
+    description: provider's publish/update timestamp when given; null when it cannot be true (before 2000 or in the future)
   - name: first_seen
     data_type: date
     description: first run date listed
@@ -239,8 +242,8 @@ models:
     description: run date of the second successful-fetch absence, the run that counts the closing; null while open
   - name: is_open
     data_type: boolean
-    description: 'open on the latest run: not closed (D-011), so listed, missing once, or on a board not read OK that run;
-      the count is "open roles" (D-020)'
+    description: 'open on the latest run: not closed (D-011) and its board still exists (D-023), so listed, missing once,
+      or on a board not read OK that run; the count is "open roles" (D-020)'
     data_tests:
     - not_null
   - name: days_open
@@ -266,6 +269,10 @@ models:
   - name: taxonomy_version
     data_type: varchar
     description: version of role/seniority rules applied
+  - name: board_gone_on
+    data_type: date
+    description: run date from which the company's board no longer exists or is no longer tracked; the role is then neither
+      open nor closed, because nobody saw it close (D-023); null otherwise
 - name: dim_company
   description: One row per tracked company with the latest fetch status and posting counts. Public; contract enforced.
   config:
@@ -551,7 +558,7 @@ models:
     description: primary location string as published
   - name: country_code
     data_type: varchar
-    description: ISO 3166-1 alpha-2, `XX` multi-country region, null unknown
+    description: ISO 3166-1 alpha-2, `XX` multi-country region, null unknown; the first country named when there are several
   - name: state_code
     data_type: varchar
     description: US state/territory postal code (US only)
@@ -599,7 +606,7 @@ models:
     description: public posting URL at the provider
   - name: published_at
     data_type: timestamp with time zone
-    description: provider's publish/update timestamp when given
+    description: provider's publish/update timestamp when given; null when it cannot be true (before 2000 or in the future)
   - name: first_seen
     data_type: date
     description: first run date listed
@@ -614,8 +621,8 @@ models:
     description: run date of the second successful-fetch absence, the run that counts the closing; null while open
   - name: is_open
     data_type: boolean
-    description: 'open on the latest run: not closed (D-011), so listed, missing once, or on a board not read OK that run;
-      the count is "open roles" (D-020)'
+    description: 'open on the latest run: not closed (D-011) and its board still exists (D-023), so listed, missing once,
+      or on a board not read OK that run; the count is "open roles" (D-020)'
   - name: days_open
     data_type: integer
     description: see D-011
@@ -628,3 +635,7 @@ models:
   - name: taxonomy_version
     data_type: varchar
     description: version of role/seniority rules applied
+  - name: board_gone_on
+    data_type: date
+    description: run date from which the company's board no longer exists or is no longer tracked; the role is then neither
+      open nor closed, because nobody saw it close (D-023); null otherwise

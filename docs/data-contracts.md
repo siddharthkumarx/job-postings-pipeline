@@ -22,7 +22,7 @@ One row per posting ever seen. Primary key `posting_key`.
 
 | Column | Type | Meaning |
 |---|---|---|
-| posting_key | VARCHAR | md5 of `provider|board|posting_id` |
+| posting_key | VARCHAR | md5 of `provider|board|posting_id`, for the id the job was first seen with; it stays when the provider gives the same job a new id (D-023) |
 | provider | VARCHAR | `greenhouse`, `lever`, `ashby` |
 | board | VARCHAR | board name at the provider |
 | company_id | VARCHAR | FK → dim_company.company_id |
@@ -34,7 +34,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | seniority_source | VARCHAR | `title`, `description`, `default` |
 | department | VARCHAR | department or team as published |
 | location_raw | VARCHAR | primary location string as published |
-| country_code | VARCHAR | ISO 3166-1 alpha-2, `XX` multi-country region, null unknown |
+| country_code | VARCHAR | ISO 3166-1 alpha-2, `XX` multi-country region, null unknown; the first country named when there are several |
 | state_code | VARCHAR | US state/territory postal code (US only) |
 | city | VARCHAR | city when identifiable |
 | remote_type | VARCHAR | `remote`, `hybrid`, `onsite`, `unknown` |
@@ -50,16 +50,17 @@ One row per posting ever seen. Primary key `posting_key`.
 | salary_source | VARCHAR | `api`, `description`, null |
 | fx_rate_date | DATE | ECB business day used for USD conversion |
 | job_url | VARCHAR | public posting URL at the provider |
-| published_at | TIMESTAMPTZ | provider's publish/update timestamp when given |
+| published_at | TIMESTAMPTZ | provider's publish/update timestamp when given; null when it cannot be true (before 2000 or in the future) |
 | first_seen | DATE | first run date listed |
 | last_seen | DATE | last run date listed |
 | closed_on | DATE | first missing run date once closed (2 consecutive successful-fetch absences), else null |
 | close_confirmed_on | DATE | run date of the second successful-fetch absence, the run that counts the closing; null while open |
-| is_open | BOOLEAN | open on the latest run: not closed (D-011), so listed, missing once, or on a board not read OK that run; the count is "open roles" (D-020) |
+| is_open | BOOLEAN | open on the latest run: not closed (D-011) and its board still exists (D-023), so listed, missing once, or on a board not read OK that run; the count is "open roles" (D-020) |
 | days_open | INTEGER | see D-011 |
 | left_censored | BOOLEAN | already open on the first run of the pipeline |
 | version_count | INTEGER | number of SCD2 versions (title/location/salary changes + 1) |
 | taxonomy_version | VARCHAR | version of role/seniority rules applied |
+| board_gone_on | DATE | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise |
 
 Accepted `role_family` values: `software_engineer`, `data_engineer`, `analytics_engineer`, `data_analyst`, `data_scientist`, `ml_engineer`, `devops_sre`, `security`, `product_manager`, `design`, `qa_test`, `it_support`, `hardware_engineer`, `solutions_engineer`, `engineering_manager`, `sales`, `marketing`, `customer_success`, `operations`, `finance`, `people_hr`, `legal`, `other`.
 

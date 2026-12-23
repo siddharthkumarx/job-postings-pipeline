@@ -10,7 +10,7 @@ with lc as (
 
 cur as (
     select d.*
-    from {{ ref('int_postings_daily') }} as d
+    from {{ ref('int_role_days') }} as d
     inner join lc on lc.posting_key = d.posting_key and lc.last_seen = d.run_date
 ),
 
@@ -22,6 +22,14 @@ versions as (
 
 fx as (
     select * from {{ ref('stg_fx_rates') }}
+),
+
+-- the name a company had while its board was tracked
+names as (
+    select company_id, arg_max(company_name, run_date) as company_name
+    from {{ ref('stg_board_runs') }}
+    where company_name is not null
+    group by 1
 ),
 
 priced as (
@@ -50,7 +58,7 @@ select
     c.provider,
     c.board,
     c.company_id,
-    coalesce(tb.company_name, c.board) as company_name,
+    coalesce(tb.company_name, cn.company_name, c.board) as company_name,
     c.posting_id,
     c.title,
     c.role_family,
@@ -83,8 +91,10 @@ select
     cast(lc.days_open as integer) as days_open,
     lc.left_censored,
     cast(coalesce(v.version_count, 1) as integer) as version_count,
-    c.taxonomy_version
+    c.taxonomy_version,
+    lc.board_gone_on
 from checked as c
 inner join lc on lc.posting_key = c.posting_key
 left join versions as v on v.posting_key = c.posting_key
 left join {{ ref('stg_tracked_boards') }} as tb on tb.company_id = c.company_id
+left join names as cn on cn.company_id = c.company_id

@@ -110,7 +110,9 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
                 avg(case when remote_type = 'remote' then 1.0 else 0 end) filter (where is_open)
             from gold.fct_job_postings""",
         )[0]
-        d["tracked"] = q(con, "select count(*) from gold.dim_company")[0][0]
+        d["tracked"] = q(
+            con, "select count(*) from silver.stg_board_runs where run_date = ?", [latest]
+        )[0][0]
         d["daily"] = q(
             con,
             """select run_date, count(*) from history.int_postings_daily
@@ -121,8 +123,8 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
             """select c.run_date,
                  (select count(*) from gold.fct_job_postings f
                    where f.first_seen = c.run_date and not f.left_censored),
-                 (select count(*) from gold.fct_job_postings f
-                   where f.close_confirmed_on = c.run_date)
+                 (select count(*) from history.int_posting_spans s
+                   where s.close_confirmed_on = c.run_date)
                from history.int_run_calendar c order by 1""",
         )
         d["families"] = q(
@@ -134,7 +136,10 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
             con,
             # every tracked board, so the bars add up to the open-roles figure
             """select provider, count(*), sum(open_postings) from gold.dim_company
+               where company_id in (
+                   select company_id from silver.stg_board_runs where run_date = ?)
                group by 1 order by 1""",
+            [latest],
         )
         d["data_by_family"] = q(
             con,

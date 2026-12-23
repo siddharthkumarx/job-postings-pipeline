@@ -8,7 +8,7 @@ with d as (
         posting_key, run_date, title, location_raw, salary_min, salary_max,
         salary_currency, salary_period, attr_hash,
         lag(attr_hash) over (partition by posting_key order by run_date) as prev_hash
-    from {{ ref('int_postings_daily') }}
+    from {{ ref('int_role_days') }}
 ),
 
 starts as (

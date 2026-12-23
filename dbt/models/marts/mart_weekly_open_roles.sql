@@ -5,16 +5,55 @@ with last_run as (
     group by 1
 ),
 
+-- Open on the last run of the week, as that run saw it: listed, missing once, or on a board
+-- not read that day (D-020); closed later or reopened later makes no difference.
+open_then as (
+    select lr.week_start, lr.last_run, s.posting_key, s.opened_on
+    from last_run as lr
+    inner join {{ ref('int_posting_spans') }} as s
+        on s.opened_on <= lr.last_run
+        and (s.close_confirmed_on is null or s.close_confirmed_on > lr.last_run)
+    left join {{ ref('int_board_gone') }} as g
+        on g.company_id = s.company_id and g.gone_on <= lr.last_run
+        and (g.back_on is null or g.back_on > lr.last_run)
+    where g.company_id is null
+),
+
+listed_then as (
+    select o.week_start, o.last_run, d.*
+    from open_then as o
+    inner join {{ ref('int_role_days') }} as d
+        on d.posting_key = o.posting_key and d.run_date = o.last_run
+),
+
+not_listed_then as (
+    select o.week_start, max_by(d, d.run_date) as d
+    from open_then as o
+    inner join {{ ref('int_role_days') }} as d
+        on d.posting_key = o.posting_key and d.run_date between o.opened_on and o.last_run
+    where not exists (
+        select 1 from listed_then as l
+        where l.posting_key = o.posting_key and l.week_start = o.week_start
+    )
+    group by o.week_start, o.posting_key
+),
+
+open_rows as (
+    select week_start, company_id, role_family, country_code, state_code from listed_then
+    union all
+    select week_start, d.company_id, d.role_family, d.country_code, d.state_code
+    from not_listed_then
+),
+
 open_roles as (
     select
-        lr.week_start,
-        d.company_id,
-        d.role_family,
-        coalesce(d.country_code, '') as country_code,
-        coalesce(d.state_code, '') as state_code,
+        week_start,
+        company_id,
+        role_family,
+        coalesce(country_code, '') as country_code,
+        coalesce(state_code, '') as state_code,
         count(*) as open_roles
-    from last_run as lr
-    inner join {{ ref('int_postings_daily') }} as d on d.run_date = lr.last_run
+    from open_rows
     group by all
 ),
 

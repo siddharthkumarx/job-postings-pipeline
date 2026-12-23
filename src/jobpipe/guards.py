@@ -7,8 +7,9 @@ A closing is counted in the run that confirms it (``close_confirmed_on``: the
 second successful board fetch that misses the posting), never on ``closed_on``
 (the first missed day, which is always one run earlier). ``flow_asof`` rebuilds
 what any run saw from history alone; ``RunStats.flow_gap`` checks
-open(today) = open(previous run) + new + first fetch + reopened - closed, where
-"first fetch" are the left-censored postings of a board's first successful fetch.
+open(today) = open(previous run) + new + first fetch + reopened + back - closed - gone, where
+"first fetch" are the left-censored postings of a board's first successful fetch, and "gone"
+and "back" the postings of boards that stopped existing or exist again (D-023).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from typing import Any
 
 MAX_OPEN_CHANGE = 0.35
 MIN_BOARDS_OK_SHARE = 0.90
+MAX_BOARDS_DROPPED = 0.10  # share of the tracked boards that may leave the list at once
 NULL_LIMITS = {
     "title_null": 0.0,
     "job_url_null": 0.0,
@@ -42,6 +44,9 @@ class RunStats:
     reopened_postings: int
     first_fetch_postings: int
     open_previous: int
+    gone_postings: int
+    back_postings: int
+    boards_gone: int
     title_null: float
     job_url_null: float
     company_null: float
@@ -62,7 +67,9 @@ class RunStats:
             + self.new_postings
             + self.first_fetch_postings
             + self.reopened_postings
+            + self.back_postings
             - self.closed_postings
+            - self.gone_postings
         )
 
     def flow_note(self) -> str | None:
@@ -71,14 +78,16 @@ class RunStats:
         return (
             f"flow check: open {self.open_postings} != previous open {self.open_previous}"
             f" + new {self.new_postings} + first fetch {self.first_fetch_postings}"
-            f" + reopened {self.reopened_postings} - closed {self.closed_postings}"
+            f" + reopened {self.reopened_postings} + back {self.back_postings}"
+            f" - closed {self.closed_postings} - on gone boards {self.gone_postings}"
             f" (gap {self.flow_gap:+d})"
         )
 
 
 # State of every posting as of two run dates ($d and $prev), from history alone: a posting
 # is closed as of a date once 2 successful fetches of its board after its last listing (up to
-# that date) missed it. Same rule as int_posting_lifecycle.
+# that date) missed it, and it is on a gone board while int_board_gone says so. Same rules as
+# int_posting_spans and int_posting_lifecycle, worked out a second way.
 FLOW_SQL = """
 with ok as (
     select company_id, run_date from silver.stg_board_runs where status = 'ok'
@@ -89,34 +98,45 @@ first_ok as (
 listed as (
     select l.posting_key, x.as_of, any_value(l.company_id) as company_id,
            min(l.run_date) as first_seen, max(l.run_date) as last_listed
-    from history.int_postings_daily as l
+    from history.int_role_days as l
     inner join (select $d::date as as_of union all select $prev::date) as x
         on l.run_date <= x.as_of
     group by 1, 2
 ),
 st as (
     select s.posting_key, s.as_of, s.company_id, s.first_seen, s.last_listed,
-           count(o.run_date) >= 2 as closed
+           count(o.run_date) >= 2 as closed,
+           exists (
+               select 1 from history.int_board_gone as g
+               where g.company_id = s.company_id and g.gone_on <= s.as_of
+                 and (g.back_on is null or g.back_on > s.as_of)
+           ) as gone
     from listed as s
     left join ok as o
         on o.company_id = s.company_id and o.run_date > s.last_listed and o.run_date <= s.as_of
-    group by 1, 2, 3, 4, 5
+    group by 1, 2, 3, 4, 5, 7
 ),
 today as (select * from st where as_of = $d::date),
-before as (select * from st where as_of = $prev::date)
+before as (select * from st where as_of = $prev::date),
+both_days as (
+    select t.closed, t.gone, b.closed as was_closed, b.gone as was_gone
+    from today as t inner join before as b using (posting_key)
+)
 select
-    (select count(*) from before where not closed),
-    (select count(*) from today where not closed),
+    (select count(*) from before where not closed and not gone),
+    (select count(*) from today where not closed and not gone),
     (select count(*) from today as t inner join first_ok as f using (company_id)
       where t.first_seen = $d::date and t.first_seen > f.first_ok_run),
     (select count(*) from today as t inner join first_ok as f using (company_id)
       where t.first_seen = $d::date and t.first_seen <= f.first_ok_run),
-    (select count(*) from today as t inner join before as b using (posting_key)
-      where t.last_listed = $d::date and b.closed),
-    (select count(*) from today as t inner join before as b using (posting_key)
-      where t.closed and not b.closed)
+    (select count(*) from both_days where was_closed and not closed),
+    (select count(*) from both_days where closed and not was_closed),
+    (select count(*) from both_days where gone and not closed and not was_gone and not was_closed),
+    (select count(*) from both_days where was_gone and not gone and not was_closed)
 """
-FLOW_KEYS = ("open_previous", "open_now", "new", "first_fetch", "reopened", "closed")
+FLOW_KEYS = (
+    "open_previous", "open_now", "new", "first_fetch", "reopened", "closed", "gone", "back",
+)  # fmt: skip
 
 
 def previous_run(con: Any, run_date: date | str) -> date | None:
@@ -158,7 +178,7 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
                 avg(case when d.country_code is null then 1 else 0 end),
                 avg(case when d.country_code = 'US' then 1 else 0 end),
                 avg(case when f.salary_min_usd_annual is not null then 1 else 0 end)
-            from history.int_postings_daily d
+            from history.int_role_days d
             left join gold.fct_job_postings f using (posting_key)
             where d.run_date = ?
             """,
@@ -171,9 +191,16 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
             [d, d],
         ).fetchone()
         flow = flow_asof(con, run_date)
+        # Boards that answer "not found" for good; the ones off the list were not asked.
+        g = con.execute(
+            "select count(distinct g.company_id) from history.int_board_gone as g "
+            "inner join silver.stg_board_runs as r on r.company_id = g.company_id "
+            "where r.run_date = ? and r.status <> 'ok' and g.gone_on <= ? and g.back_on is null",
+            [d, d],
+        ).fetchone()
     finally:
         con.close()
-    assert b is not None and q is not None and o is not None
+    assert b is not None and q is not None and o is not None and g is not None
     return RunStats(
         run_date=d,
         boards_total=int(b[0]),
@@ -185,6 +212,9 @@ def collect(duckdb_path: Path, run_date: date) -> RunStats:
         reopened_postings=flow["reopened"],
         first_fetch_postings=flow["first_fetch"],
         open_previous=flow["open_previous"],
+        gone_postings=flow["gone"],
+        back_postings=flow["back"],
+        boards_gone=int(g[0]),
         title_null=float(q[1] or 0),
         job_url_null=float(q[2] or 0),
         company_null=float(q[3] or 0),
@@ -202,15 +232,25 @@ def evaluate(current: RunStats, previous: dict[str, Any] | None) -> list[str]:
         reasons.append("no postings listed in this run")
     if current.boards_total == 0:
         reasons.append("no boards fetched")
-    elif current.boards_ok / current.boards_total < MIN_BOARDS_OK_SHARE:
-        reasons.append(
-            f"boards fetched OK {current.boards_ok}/{current.boards_total} "
-            f"< {MIN_BOARDS_OK_SHARE:.0%}"
-        )
+    else:
+        # Boards that are gone for good cannot be read by any run: they are reported on their
+        # own and leave this share, or it would sink below the limit without any fault.
+        alive = max(1, current.boards_total - current.boards_gone)
+        if current.boards_ok / alive < MIN_BOARDS_OK_SHARE:
+            reasons.append(
+                f"boards fetched OK {current.boards_ok}/{alive} < {MIN_BOARDS_OK_SHARE:.0%}"
+            )
     for key, limit in NULL_LIMITS.items():
         value = getattr(current, key)
         if value > limit:
             reasons.append(f"{key} {value:.1%} > {limit:.0%}")
+    if previous and previous.get("boards_total"):
+        had = int(previous["boards_total"])
+        if (had - current.boards_total) / had > MAX_BOARDS_DROPPED:
+            reasons.append(
+                f"tracked boards fell from {had} to {current.boards_total}, "
+                f"limit -{MAX_BOARDS_DROPPED:.0%}"
+            )
     if previous and previous.get("postings_listed"):
         prev = int(previous["postings_listed"])
         change = (current.postings_listed - prev) / prev

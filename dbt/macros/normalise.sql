@@ -25,3 +25,15 @@
         when regexp_matches(lower({{ col }}), 'on-?site|office|in[- ]person') then 'onsite'
     end
 {%- endmacro %}
+
+{# The words of a title that name the work: level words and the plain job words left out. #}
+{% macro title_words(col) -%}
+    list_filter(
+        regexp_extract_all(lower({{ col }}), '\p{L}+'),
+        lambda x: x not in (
+            'senior', 'sr', 'junior', 'jr', 'staff', 'principal', 'lead', 'head', 'of', 'the', 'and',
+            'a', 'for', 'to', 'in', 'i', 'ii', 'iii', 'iv', 'vp', 'director', 'manager', 'intern',
+            'associate', 'engineer', 'engineering', 'analyst', 'specialist'
+        )
+    )
+{%- endmacro %}

@@ -52,10 +52,14 @@ SUMMARY_QUERIES: dict[str, str] = {
     "top_companies_open_roles": """
         select company_name, provider, open_postings, open_us_postings
         from gold.dim_company order by open_postings desc, company_name limit 100""",
+    # Companies are the tracked ones: each has a line in the latest run's board log.
     "providers": """
         select provider, count(*) as companies, sum(open_postings) as open_postings,
                sum(open_us_postings) as open_us_postings
-        from gold.dim_company group by 1 order by 1""",
+        from gold.dim_company where company_id in (
+            select company_id from silver.stg_board_runs
+            where run_date = (select max(run_date) from history.int_run_calendar))
+        group by 1 order by 1""",
     "remote_mix": """
         select remote_type, count(*) as open_roles
         from gold.fct_job_postings where is_open group by 1 order by 2 desc""",
@@ -270,8 +274,12 @@ def write_status(
 OPEN_ROLES_SQL = """
 with latest as (select max(run_date) as d from history.int_run_calendar),
 listed as (
-    select distinct p.posting_key from history.int_postings_daily as p, latest
+    select distinct p.posting_key from history.int_role_days as p, latest
     where p.run_date = latest.d
+),
+tracked as (
+    select distinct b.company_id from silver.stg_board_runs as b, latest
+    where b.run_date = latest.d
 ),
 read_ok as (
     select distinct b.company_id from silver.stg_board_runs as b, latest
@@ -290,8 +298,8 @@ select
     count(*) filter (where is_listed),
     count(*) filter (where not is_listed and board_read),
     count(*) filter (where not is_listed and not board_read),
-    (select count(*) from gold.dim_company),
-    (select count(*) from gold.dim_company where company_id in (select company_id from read_ok))
+    (select count(*) from tracked),
+    (select count(*) from read_ok)
 from f
 """
 OPEN_ROLES_KEYS = (
@@ -426,7 +434,7 @@ def readme_extracts(duckdb_path: Path, public_dir: Path) -> dict[str, Any]:
         q = con.execute(
             """with today as (
                  select d.*, f.salary_min_usd_annual as pub_salary
-                 from history.int_postings_daily d
+                 from history.int_role_days d
                  left join gold.fct_job_postings f using (posting_key)
                  where d.run_date = (select max(run_date) from history.int_run_calendar))
                select count(*),

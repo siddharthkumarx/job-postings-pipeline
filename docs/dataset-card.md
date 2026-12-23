@@ -72,6 +72,7 @@ Open jobs at 1,500 US tech companies, collected every day from their public Gree
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked |
 | `version_count` | whole number | How many times the title, location or salary changed, plus one |
 | `taxonomy_version` | text | Version of the rules used for role type and level |
+| `board_gone_on` | date | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise |
 
 The full contract (types, keys, guarantees, versioning policy) is in [docs/data-contracts.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/data-contracts.md).
 

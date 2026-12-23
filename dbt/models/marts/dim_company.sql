@@ -4,7 +4,9 @@ with tracked as (
 ),
 
 seen as (
-    select distinct company_id, provider, board from {{ ref('stg_board_runs') }}
+    select company_id, provider, board, arg_max(company_name, run_date) as company_name
+    from {{ ref('stg_board_runs') }}
+    group by 1, 2, 3
 ),
 
 companies as (
@@ -12,7 +14,7 @@ companies as (
         coalesce(t.company_id, s.company_id) as company_id,
         coalesce(t.provider, s.provider) as provider,
         coalesce(t.board, s.board) as board,
-        coalesce(t.company_name, s.board) as company_name
+        coalesce(t.company_name, s.company_name, s.board) as company_name
     from tracked as t
     full outer join seen as s on s.company_id = t.company_id
 ),

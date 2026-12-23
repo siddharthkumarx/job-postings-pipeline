@@ -120,6 +120,7 @@ MODEL_TESTS: dict[str, list[Any]] = {
         expr("closed_on is null or closed_on > last_seen"),
         expr("(closed_on is null) = (close_confirmed_on is null)"),
         expr("close_confirmed_on is null or close_confirmed_on > closed_on"),
+        expr("is_open = (closed_on is null and board_gone_on is null)"),
     ],
     "mart_weekly_open_roles": [
         combo(["week_start", "company_id", "role_family", "country_code", "state_code"])

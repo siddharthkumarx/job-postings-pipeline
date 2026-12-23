@@ -36,6 +36,57 @@ models:
       - name: run_date
         data_tests: [unique, not_null]
 
+  - name: int_board_gone
+    description: >
+      Boards that no longer exist (404 for 7 days, no successful fetch in between) or left the
+      tracked list, as intervals gone_on to back_on (null while it lasts). D-023.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [company_id, gone_on]
+      - expression_is_true:
+          arguments:
+            expression: "back_on is null or back_on > gone_on"
+    columns:
+      - name: company_id
+        data_tests: [not_null]
+      - name: gone_on
+        data_tests: [not_null]
+
+  - name: int_posting_keys
+    description: >
+      The exceptions to "one provider id, one job": ids used again for another job, and jobs
+      that got a new id. id_key and run dates to the posting_key the job is kept under. D-023.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [id_key, valid_from]
+      - expression_is_true:
+          arguments:
+            expression: "valid_to >= valid_from"
+    columns:
+      - name: posting_key
+        data_tests: [not_null]
+
+  - name: int_role_days
+    description: int_postings_daily with the key of the job instead of the key of the provider's id.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [posting_key, run_date]
+
+  - name: int_posting_spans
+    description: >
+      Every period a posting was open: opened_on, last_listed, closed_on (first miss),
+      close_confirmed_on (second miss, the run that counts it). Past days are read from here.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [posting_key, span_number]
+      - expression_is_true:
+          arguments:
+            expression: "closed_on is null or (closed_on > last_listed and close_confirmed_on > closed_on)"
+
   - name: int_posting_lifecycle
     description: >
       First/last seen, closed (2 consecutive successful-fetch absences), reopen count, days open.
