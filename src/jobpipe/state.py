@@ -62,6 +62,11 @@ class Asset:
     state: str = "uploaded"  # "starter" while an upload is under way, and for ever if it broke off
 
 
+class UnreachableError(RuntimeError):
+    """GitHub has the file but does not hand it over now (a limit, an outage, a connection
+    that broke): try again later. A file that is gone or damaged is a plain RuntimeError."""
+
+
 class GitHubReleases:
     def __init__(
         self,
@@ -103,7 +108,7 @@ class GitHubReleases:
                     return resp
                 last = RuntimeError(f"{method} {url} -> HTTP {resp.status_code}")
             time.sleep(min(30, 2 ** (attempt + 1)))
-        raise RuntimeError(f"GitHub API failed after retries: {last}")
+        raise UnreachableError(f"GitHub API failed after retries: {last}")
 
     def release(self, tag: str, *, create: bool = False, body: str = "") -> dict[str, Any] | None:
         resp = self._req("GET", f"{API}/repos/{self.repo}/releases/tags/{tag}")
@@ -235,10 +240,12 @@ class GitHubReleases:
             f"{API}/repos/{self.repo}/releases/assets/{asset.id}",
             headers={"Accept": "application/octet-stream"},
         )
-        if resp.status_code != 200:
+        if resp.status_code in (404, 410):
             raise RuntimeError(f"{asset.name}: HTTP {resp.status_code}")
+        if resp.status_code != 200:
+            raise UnreachableError(f"{asset.name}: HTTP {resp.status_code}")
         if asset.size and len(resp.content) != asset.size:
-            raise RuntimeError(f"{asset.name}: {len(resp.content)} of {asset.size} bytes came")
+            raise UnreachableError(f"{asset.name}: {len(resp.content)} of {asset.size} bytes came")
         tmp.write_bytes(resp.content)
         os.replace(tmp, dest)
         return dest
@@ -329,7 +336,9 @@ def pull_bronze(
     gh: GitHubReleases, data_dir: Path, d: date, problems: list[str] | None = None
 ) -> bool:
     """Download one run date's bronze; True when the day is complete. An incomplete day is
-    removed again, and the reason goes to ``problems`` (none when nothing was stored)."""
+    removed again, and the reason goes to ``problems`` (none when nothing was stored). A file
+    that is there but cannot be read right now is no such day: ``UnreachableError`` ends the run,
+    or the history would go on without that day for good."""
     stored = gh.files(bronze_tag(d))
     names = {t: f"{t}_{d.isoformat()}.parquet" for t in BRONZE_ASSETS}
     if not any(n in stored for n in names.values()):
@@ -339,6 +348,9 @@ def pull_bronze(
         if name in stored:
             try:
                 gh.download(stored[name], bronze_local(data_dir, table, d))
+            except UnreachableError:
+                drop_bronze_local(data_dir, d)
+                raise
             except RuntimeError as exc:
                 problem = str(exc)
     problem = problem or day_problem(data_dir, d)

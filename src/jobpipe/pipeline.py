@@ -90,7 +90,13 @@ def restore(
         warnings += state.damaged_days(gh, st, before)
         if st.get("rules") == rules:
             return st, False
-    dates = [d.isoformat() for d in pull_history(gh, paths, before, warnings)]
+    try:
+        dates = [d.isoformat() for d in pull_history(gh, paths, before, warnings)]
+    except state.UnreachableError as exc:
+        if st is None:
+            raise  # better no numbers today than numbers without some of the days
+        warnings.append(f"the rules changed, but the history could not be rebuilt now ({exc})")
+        return st, False
     if st is not None:
         lost = sorted(set(st.get("bronze_dates", [])) - set(dates))
         if lost:  # the history knows days that bronze no longer has: keep it as it is

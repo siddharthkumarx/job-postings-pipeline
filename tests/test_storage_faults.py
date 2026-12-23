@@ -10,7 +10,7 @@ import httpx
 import pyarrow.parquet as pq
 import pytest
 
-from jobpipe import fixtures, fx, ingest, state, warehouse
+from jobpipe import fixtures, fx, ingest, pipeline, state, warehouse
 from tests.test_state import FakeGitHub, store_day
 
 D = date(2026, 11, 4)
@@ -147,6 +147,50 @@ def test_a_day_mixed_from_two_reads_is_left_out(tmp_path: Path) -> None:
     problems: list[str] = []
     assert not state.pull_bronze(_gh(fake), tmp_path / "dst", D, problems)
     assert "from two different reads" in problems[0]
+
+
+class BusyGitHub(FakeGitHub):
+    """Has every file, but answers for some with an error, or with half of the bytes."""
+
+    busy: tuple[str, ...] = ()
+    how: str = "403"
+
+    def handler(self, req: httpx.Request) -> httpx.Response:
+        name = req.url.path.rsplit("/", 1)[-1]
+        asset = self.assets.get(int(name)) if name.isdigit() else None
+        if req.method == "GET" and asset and str(asset["name"]).startswith(self.busy or "-"):
+            if self.how == "half":
+                data = asset["data"]
+                assert isinstance(data, bytes)
+                return httpx.Response(200, content=data[: len(data) // 2])
+            return httpx.Response(int(self.how))
+        return super().handler(req)
+
+
+@pytest.mark.parametrize("how", ["403", "429", "503", "half"])
+def test_a_day_that_cannot_be_read_now_ends_the_run_and_is_never_left_out(
+    built: Path, tmp_path: Path, how: str
+) -> None:
+    fake = BusyGitHub()
+    days = [date(2026, 11, 2), date(2026, 11, 3), D]
+    for d in days:
+        store_day(_gh(fake), tmp_path / "src", d)
+    fake.busy, fake.how = ("postings_2026-11-03",), how
+    paths, warnings = pipeline.Paths(data_dir=tmp_path / "data"), []
+    later = date(2026, 11, 5)
+    # No history to fall back on: no numbers today are better than numbers without a day.
+    with pytest.raises(state.UnreachableError):
+        pipeline.restore(_gh(fake), paths, later, warnings, [])
+    assert not state.bronze_local(paths.data_dir, "postings", days[1]).exists()
+    # A history made with older rules: it stays as it is until the rebuild can read every day.
+    old = {"bronze_dates": [d.isoformat() for d in days], "rules": "older"}
+    state.push_warehouse(_gh(fake), built, old)
+    st, rebuild = pipeline.restore(_gh(fake), paths, later, warnings, [])
+    assert (st["rules"], rebuild) == ("older", False)
+    assert "could not be rebuilt now" in warnings[-1]
+    fake.busy = ()
+    st, rebuild = pipeline.restore(_gh(fake), paths, later, warnings, [])
+    assert rebuild and st["bronze_dates"] == [d.isoformat() for d in days]
 
 
 def test_a_day_that_was_never_stored_is_no_problem(tmp_path: Path) -> None:
