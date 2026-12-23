@@ -22,12 +22,12 @@ configs:
 
 # US tech job postings (daily)
 
-Open jobs at 1,500 US tech companies, collected every day from their public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The latest run, on 2026-12-22, counts 63,253 open roles: 63,253 open = 61,439 listed today + 939 missing once (closed after a 2nd miss) + 875 on 32 boards not read today.
+Open jobs at 1,500 US tech companies, collected every day from their public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The latest run, on 2026-12-23, counts 63,236 open roles: 63,236 open = 61,372 listed today + 989 missing once (closed after a 2nd miss) + 875 on 32 boards not read today.
 
 ## Dataset summary
 
 - **One row per job posting ever seen.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
-- **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. It is refreshed every day of the month.
+- **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. It is refreshed every day of the month. A job stands as of the run that wrote the file last (`as_of` in the metadata of the file), so an older file can say that a job closed after its month.
 - **Coverage:** 779 companies on Greenhouse, 669 on Ashby and 52 on Lever. How they were chosen is in [docs/sources.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md).
 
 ## Fields
