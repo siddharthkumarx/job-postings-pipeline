@@ -1,6 +1,6 @@
 # The storm: 60 days of the daily run against 1,500 boards that misbehave
 
-**Continue here:** stages A to D and extras 1 and 2 are done and written up below; the storms on the final code show no wrong number. Left: extra 3 (growth), the gate, the merge of main, the last commit.
+**Continue here:** stages A to D and extras 1 to 3 are done and written up below. Left: the merge of main, the gate once more, the last commit.
 
 ## The storm (stage A)
 
@@ -189,4 +189,56 @@ What he tried and the code already held: Greenhouse out for a day, boards that f
 | postings listed on one provider (new) | one provider lists 60 % less | 236 wrong numbers go out |
 
 The limits on answers of another day and on one provider alone are new on this branch. The normal tests keep the round alive: `tests/test_lifecycle.py` breaks the tables once for every dbt test, `tests/test_guards.py` and `tests/test_bad_days.py` do it for the limits.
+
+## Growth over two years (extra 3)
+
+Measured, not guessed: a history grown with the real rate (about 61,400 listed postings and 740 new ones a day), and on it one more daily run without the reading, on a machine of the size GitHub gives us (4 cores, 16 GB). Day 1 is 4 November 2026.
+
+| | today, day 50 | day 228, 19 June 2027 | day 411, 19 December 2027 | day 729, 1 November 2028 | limit |
+|---|---:|---:|---:|---:|---:|
+| `history.tar` | 54 MB | 170 MB | 270 MB | 434 MB | 2 GB per file |
+| Read the history back | | 14 s | 25 s | 52 s | |
+| dbt build, one day more | | 26 s | 38 s | 89 s | |
+| Guards | | 2 s | 10 s | 84 s | |
+| Store the history | | 27 s | 54 s | 286 s | |
+| These four together | | 1.2 min | 2.1 min | 8.5 min | 60 min with the reading (8 to 9 min) |
+| Most memory | 6.4 GB (first run, rebuild) | 11.9 GB | 12.0 GB | 12.3 GB | 16 GB |
+| Most disk | | 3.2 GB | 7.4 GB | **30.2 GB** | 14 GB |
+
+DuckDB takes up to 80 % of the memory when it can and moves the rest to disk, so memory stays flat and the disk pays.
+
+**What breaks first, in this order:**
+
+1. **About 4 October 2027 (day 335): a rebuild from the raw days.** It needs about three requests per stored day, and the token of a workflow has 1,000 an hour. Only a run that must rebuild is hit: after a change of the rules, or when both copies of the history are gone. It then fails with a clear message and the old history stays.
+2. **About April 2028 (day 530): every run, for lack of disk.** Storing the history needs more than the 14 GB that GitHub promises. This date is read off the line between day 411 and day 729.
+3. Not within two years: file size on a Release, the run's time limit, memory, the repository (10 MB today, about 36 KB more a day), the monthly dataset (about 6 MB a file).
+
+Neither comes within six months, so both stay as they are. One that did was already fixed on this branch: the old single copy of the whole warehouse (682 MB, 14 to 15 MB more a day) would have hit GitHub's 2 GB in about April 2027, and the run would have failed every day from then on.
+
+## The first run after a merge, rehearsed
+
+The real daily run was played once on the real stored files of 4 November to 23 December, with the answers of 23 December from the storage in place of the boards and no network. It rebuilds the history in 74 seconds with 137 requests to GitHub, passes every gate and publishes:
+
+| 23 December | published by the old code | the new code |
+|---|---:|---:|
+| Open roles | 63,236 | 62,403 |
+| New | 851 | 838 |
+| Closed | 931 | 902 |
+| Share in the US | 83.24 % | 83.15 % |
+| Share with pay | 67.52 % | 67.52 % |
+
+The step down in open roles is the 27 boards that no longer exist: their roles leave the counts. The run names each of them in one `pipeline-notes` issue.
+
+## Decisions for Siddharth
+
+Each was taken on the side that holds data back or changes less.
+
+1. **A start from outside.** If GitHub starts no run, nothing inside the repository can read the boards or raise an alarm. All 8 days that storm C lost are such days. An outside timer (D-022) and the date in `token_expires` of `config/trigger.yml` are yours to set.
+2. **32 of 1,500 boards could not be read on 23 December, and 27 of them have been gone for a week or more.** Replace or remove them in `seeds/boards.csv`. The guard on the board list allows 10 % at once.
+3. **"Georgia" alone is published as unknown**, and pay with a bare "$" in a country that has its own dollar or peso is left empty.
+4. **A provider that jumps by more than 35 % holds the day**, and that day stays out of the history until `release-hold`. If more than 10 % of a provider's boards halve on one day, their answers are doubted (D-025). Should that ever be real, somebody has to say so.
+5. **A company that asks to leave** goes into `seeds/removed.csv` and disappears from every table and file that is built from then on. The raw files in the Releases and the old commits still hold its rows; deleting those is your call.
+6. **Old files `warehouse.duckdb.gz` and `state.json` on the `state` release** are no longer used. They can be deleted once the new history has been stored for a few days.
+7. **Before October 2027:** give the rebuild fewer requests (one file per month) if you still plan to change rules by then. **Before April 2028:** give the storing step less to sort.
+8. **Not proven here:** the check of a provider's own total against the postings it sent was tested on made-up answers only, because no live read was allowed.
 
