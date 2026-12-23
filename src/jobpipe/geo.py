@@ -118,6 +118,16 @@ _ISO = (
 )
 ISO_CODES = frozenset(_ISO.split())
 
+# Three-letter codes, read only in capitals after a comma ("Nova Lima, BRA").
+ALPHA3 = {
+    "ARG": "AR", "AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "CHL": "CL", "CHN": "CN",
+    "COL": "CO", "CRI": "CR", "DEU": "DE", "DNK": "DK", "ESP": "ES", "FRA": "FR", "GBR": "GB",
+    "HKG": "HK", "KWT": "KW", "LTU": "LT", "NOR": "NO", "TWN": "TW",
+    "IND": "IN", "IRL": "IE", "ISR": "IL", "ITA": "IT", "JOR": "JO", "JPN": "JP", "KOR": "KR",
+    "KSA": "SA", "MEX": "MX", "NLD": "NL", "PHL": "PH", "POL": "PL", "PRT": "PT", "QAT": "QA",
+    "SGP": "SG", "ZAF": "ZA",
+}  # fmt: skip
+
 NON_US_CITIES: dict[str, str] = {
     "london": "GB", "manchester": "GB", "edinburgh": "GB", "cambridge, uk": "GB",
     "bristol": "GB", "belfast": "GB", "glasgow": "GB", "leeds": "GB", "dublin": "IE",
@@ -213,6 +223,28 @@ def _first_named(low: str, names: dict[str, str]) -> tuple[str, str] | None:
     return (min(hits)[2], names[min(hits)[2]]) if hits else None
 
 
+def _comes_first(low: str, name: str, other: str) -> bool:
+    a, b = _word(name).search(low), _word(other).search(low)
+    return a is not None and (b is None or a.start() <= b.start())
+
+
+def _city_and_country(seg: str) -> str | None:
+    """ "San Jose, Costa Rica": two parts, and the second one is a country and nothing else."""
+    parts = [p.strip() for p in _PREFIX.sub("", seg).split(",")]
+    if len(parts) == 1:
+        return ALPHA3.get(parts[0])
+    if len(parts) != 2:
+        return None
+    if country := COUNTRIES.get(parts[1].lower()):
+        return country
+    # "Jakarta, IND" is written so by a real board: a known city says more than its code.
+    code = ALPHA3.get(parts[1])
+    return NON_US_CITIES.get(parts[0].lower(), code) if code else None
+
+
+_PREFIX = re.compile(
+    r"^\s*(?:remote|hybrid|on[- ]?site|in[- ]office)\s*(?:[-–:,(/]|\bin\b)\s*", re.IGNORECASE
+)
 _AMERICAS = re.compile(r"\b(?:north|south|central|latin) america\b")
 _NOT_A_PLACE = re.compile(r"\b(?:georgia|remote|hybrid|on[- ]?site|in[- ]office)\b")
 
@@ -249,11 +281,14 @@ def classify_segment(segment: str) -> str | None:
             return "US"
     if _word("georgia").search(low):
         return _georgia(low)
-    if _first_named(low, US_CITIES):
+    if country := _city_and_country(seg):
+        return country
+    us_city, city = _first_named(low, US_CITIES), _first_named(low, NON_US_CITIES)
+    if us_city and (city is None or _comes_first(low, us_city[0], city[0])):
         return "US"
     if _AMERICAS.search(low):  # "Latin America" names no single country, least of all the US
         return NON_US_REGION_CODE
-    found = _first_named(low, COUNTRIES) or _first_named(low, NON_US_CITIES)
+    found = (None if us_city else _first_named(low, COUNTRIES)) or city
     if found:
         return found[1]
     for region in NON_US_REGIONS:
@@ -279,9 +314,6 @@ def job_countries(locations: Iterable[str], hints: Iterable[str] = ()) -> set[st
 
 _REMOTE_WORD = re.compile(r"\bremote\b|\banywhere\b|\bwork from home\b|\bwfh\b", re.I)
 _HYBRID_WORD = re.compile(r"\bhybrid\b", re.I)
-_PREFIX = re.compile(
-    r"^\s*(?:remote|hybrid|on[- ]?site|in[- ]office)\s*(?:[-–:,(/]|\bin\b)\s*", re.IGNORECASE
-)
 _PAREN = re.compile(r"\s*\((?:remote|hybrid|on[- ]?site)[^)]*\)\s*", re.IGNORECASE)
 _STATE_SUFFIX = re.compile(
     r"^(?P<city>[A-Za-zÀ-ÿ .'\-]+?),\s*(?P<st>[A-Z]{2}|[A-Za-z .]+?)"

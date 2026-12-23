@@ -143,6 +143,17 @@ def test_company_money_is_not_pay(text: str) -> None:
         ("Remote", "U.S.A.", "US", None),
         ("Remote", "QQ", None, None),
         ("-", None, None, None),
+        # Read wrong on real boards until 2026-12-22 (docs/incidents.md)
+        ("San Jose, Costa Rica", None, "CR", None),
+        ("San Jose, CA", None, "US", "CA"),
+        ("Nova Lima, BRA", None, "BR", None),
+        ("Jakarta, IND", None, "ID", None),
+        ("Remote, KSA", None, "SA", None),
+        ("Darmstadt, DE", "Germany", "DE", None),
+        ("Brisbane, CA", "United States", "US", "CA"),
+        ("Melbourne, FL", None, "US", "FL"),
+        ("London, NYC", None, "GB", None),
+        ("Los Angeles, Toronto, Singapore", None, "US", "CA"),
     ],
 )
 def test_places(place: str, hint: str | None, country: str | None, state: str | None) -> None:

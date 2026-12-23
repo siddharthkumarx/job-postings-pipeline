@@ -1,6 +1,6 @@
 # The storm: 60 days of the daily run against 1,500 boards that misbehave
 
-**Continue here:** stage C. The baseline (stage B) is measured and stands below. Fixed with tests so far: boards that say something false, boards that are gone, ids given anew or used again (D-023), storage, publishing, the slot after midnight, the commit, telling the owner (D-024). Now: the same storms again on the fixed code, then what is still wrong in them.
+**Continue here:** stage C. The baseline (stage B) is measured and stands below. Fixed with tests so far: boards that say something false, boards that are gone, ids given anew or used again (D-023), storage, publishing, the slot after midnight, the commit, telling the owner (D-024). Stage D is done (below). Now: the same storms again on the fixed code, then what is still wrong in them.
 
 ## The storm (stage A)
 
@@ -65,3 +65,31 @@ What stood behind them, the worst first:
 | A publish date in year 1, 1970 or 2031 | published as it came |
 | Every start arrives after midnight, or none at all | the day is missing and nobody hears about it |
 | A run dies while it writes its results | the page mixes numbers of two days |
+
+## The numbers we already published (stage D)
+
+`scripts/recheck_published.py` works out ten past days once more from the stored files of the `bronze-*` releases and from GitHub's own list of runs. It is plain Python without a database, and shares no code with `src/` or `dbt/`; the one thing it reads from there is the published table of role names, which is the definition of a role. The published side is the commit each run made on its day.
+
+| Day | Runs due / delivered / missed | Boards read | Open roles | New | Closed | Remote share | All of these equal? | Median pay per role, 24 rows: equal, largest gap | Of the open roles: on boards that no longer exist | Of the new roles: a known job under a new id |
+|---|---|---:|---:|---:|---:|---:|---|---|---:|---:|
+| 2026-11-25 | 22 / 22 / 0 | 1,489 | 64,072 | 896 | 1,075 | 16.17 % | yes | 17, 1.4 % | 132 | 37 |
+| 2026-11-28 | 25 / 25 / 0 | 1,489 | 63,199 | 51 | 145 | 16.07 % | yes | 18, 1.4 % | 142 | 2 |
+| 2026-11-30 | 27 / 27 / 0 | 1,489 | 63,882 | 693 | 39 | 16.08 % | yes | 14, 1.2 % | 150 | 36 |
+| 2026-12-02 | 29 / 28 / 1 | 1,486 | 64,744 | 1,629 | 876 | 16.03 % | yes | 18, 0.3 % | 176 | 89 |
+| 2026-12-05 | 32 / 31 / 1 | 1,484 | 64,010 | 730 | 1,345 | 15.99 % | yes | 14, 0.6 % | 176 | 15 |
+| 2026-12-09 | 36 / 35 / 1 | 1,480 | 64,373 | 1,307 | 1,044 | 15.88 % | yes | 17, 0.6 % | 563 | 46 |
+| 2026-12-12 | 39 / 37 / 2 | 1,476 | 64,224 | 1,124 | 1,175 | 15.68 % | yes | 17, 0.3 % | 649 | 114 |
+| 2026-12-15 | 42 / 39 / 3 | 1,474 | 64,189 | 1,000 | 46 | 15.63 % | yes | 15, 0.3 % | 728 | 44 |
+| 2026-12-19 | 46 / 43 / 3 | 1,469 | 63,528 | 852 | 1,169 | 15.44 % | yes | 19, 0.6 % | 802 | 23 |
+| 2026-12-22 | 49 / 46 / 3 | 1,468 | 63,253 | 792 | 482 | 15.30 % | yes | 18, 0.6 % | 811 | 29 |
+
+What this says:
+
+- **The counts were counted right.** Runs due, delivered and missed, boards read, listed, open, new, closed, remote and hybrid roles are equal to the last digit on all ten days.
+- **Two of them did not mean what they said.** Open roles held roles of boards that no longer exist, and new roles held known jobs under a new id (docs/incidents.md, 2026-12-23). Both are fixed. The recheck also proves the number after the fix: 63,253 − 811 − 29 = 62,413 open roles on 22 December, which is what the new rules give on the same files; 792 − 29 = 763 new.
+- **Runs on time.** Published: none, because on time is counted only for the owner's own trigger (D-022), and that has not started a single run yet. The recheck agrees. Two runs happened to start within two hours after 07:41 UTC, one by hand (5 November) and one by GitHub (3 December); they are not claimed.
+- **The delay sentence** of 22 December ("5.9 to 15.7 hours late, median 8.5; 12 of those 14 days delivered") follows from GitHub's list of runs.
+- **Pay by role.** The differences come from one thing alone, how a place written in free words is read as US or not. With the published country of each job, all 24 rows of 22 December are equal to the dollar (one differs by rounding). Read independently, the counts are 0.6 % apart and no median moves by more than 1.4 %. The comparison of all 98,029 places, one by one, found places that the pipeline read wrong; they are fixed and in `tests/test_bad_boards.py`.
+- **What cannot be proven from here:** the pay figure itself, as read from the text of an ad. The text is never stored (a rule of this project), so only the reading of it can be tested, not the past days. No number on the page depends on more than that.
+
+No number had to leave the page.

@@ -2,6 +2,26 @@
 
 What broke, the impact, and the fix, newest first. Every entry has the same fields. The two "In plain words" lines are what the README shows, so keep them short and free of jargon. The other fields are for engineers.
 
+### 2026-12-23 · Roles of companies whose job board was gone stayed open
+
+- **Run / check:** daily runs 2026-11-12 to 2026-12-22; found by a storm of made-up days and proven on the stored files (`docs/reviews/jobs-storm-1223.md`)
+- **In plain words:** When a company closed or moved its job board, its last roles stayed in the count of open roles. By 22 December that was 811 of 63,253 roles, about 1 in 78.
+- **Fix in plain words:** After a board is gone for a week, its roles leave the count, and they are not reported as closed, because nobody saw them close. I now get a message with the name of the board.
+- **Symptom:** 26 boards answered 404 on every run for at least a week, 22 of them with roles still shown as open: 132 roles on 2026-11-25, 563 on 2026-12-09, 811 on 2026-12-22.
+- **Root cause:** A posting closes after two successful reads of its board without it. A board that is gone is never read successfully again, so its postings could never close.
+- **Fix:** D-023: a board is gone 7 days after its first 404; its roles are neither open nor closed (`board_gone_on`). The gate on the share of boards read leaves gone boards out, and only them. The owner is told (D-024).
+- **Follow-up:** `tests/test_lifecycle.py` and `tests/test_guards.py`. The numbers of past days stay in the run log as written (append-only, D-015); the first run with the new rules rebuilds the whole history.
+
+### 2026-12-23 · The same job under a new number was counted as closed and as new
+
+- **Run / check:** daily runs 2026-11-05 to 2026-12-22; found and proven in the same way
+- **In plain words:** Some job boards give a job a new number without changing the job. It was then counted once as closed and once as new, and for one day it was open twice. On 22 December that was 29 of 792 new roles.
+- **Fix in plain words:** A job with the same title, place and text on the same board is now recognised, keeps its first date and is counted once.
+- **Symptom:** 1,413 times in 46 days a board dropped a posting and listed the same title, place and text under another id in the same run or the next one. The other way round, 22 ids were used again for a different job, which then carried the dates of the first one.
+- **Root cause:** `posting_key` was made of the board's id alone.
+- **Fix:** D-023, `int_posting_keys`: an id given anew keeps the first key; an id used again for another job gets its own.
+- **Follow-up:** `tests/test_lifecycle.py`. With the same rules two smaller errors went: weekly open roles counted the roles listed on the last run of the week instead of the open ones (61,439 instead of 62,413 for the week of 21 December), and the country of 212 of 61,439 roles was read wrong ("Darmstadt, DE", "San Jose, Costa Rica" and "Latin America" as US, "Vancouver, WA" as Canada).
+
 ### 2026-11-27 · A held day was left out until a full rebuild
 
 - **Run / check:** found by tests on the synthetic fixture days (`tests/test_pipeline.py`); no published day was affected, because every held attempt in `public/runs.jsonl` was re-run and published on its own date
