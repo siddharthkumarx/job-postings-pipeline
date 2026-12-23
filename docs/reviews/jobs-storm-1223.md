@@ -1,6 +1,6 @@
 # The storm: 60 days of the daily run against 1,500 boards that misbehave
 
-**Continue here:** stages A to D and extra 1 are done, and the finds of the fresh reviewer are fixed (D-025). Running now: the three storms and the 14 short ones on the final code (`python -m tests.storm.machine`), then extra 2 (`python -m tests.storm.gates --out <folder>`), extra 3 (growth), the gate, the merge of main.
+**Continue here:** stages A to D and extras 1 and 2 are done and written up below; the storms on the final code show no wrong number. Left: extra 3 (growth), the gate, the merge of main, the last commit.
 
 ## The storm (stage A)
 
@@ -65,6 +65,27 @@ What stood behind them, the worst first:
 | A publish date in year 1, 1970 or 2031 | published as it came |
 | Every start arrives after midnight, or none at all | the day is missing and nobody hears about it |
 | A run dies while it writes its results | the page mixes numbers of two days |
+
+## Before and after
+
+The same three storms and the 14 short ones, on the unchanged code and on the final code, both judged by the final judge. It is stricter than the one of the table above: it also knows that a bare "$" in Toronto does not say which dollar, and which boards somebody should have heard about.
+
+| | A: as ordered, before | after | B: before | after | C: before | after | 14 short storms, before | after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Days published, of 60 (short: 70) | 1 | 45 | 5 | 45 | 20 | 45 | 60 | 66 |
+| **Wrong number public** | 1,190 | **0** | 28,770 | **0** | 31,569 | **0** | 5,124 | **0** |
+| Wrong rows in the monthly dataset | 86 | **0** | 152 | **0** | 1,372 | **0** | 301 | **0** |
+| History of 500 postings: wrong | none to read | **0** | none to read | **0** | 10 | **0** | | |
+| **Day lost** | 15 | 9 | 16 | 9 | 40 | 8 | 7 | 2 |
+| **Trouble nobody was told about** | 57 | **0** | 54 | **0** | 20 | **0** | 3 | **0** |
+| **Good day held without need** | 24 | 4 | 36 | 4 | 1 | 4 | 3 | 2 |
+
+About 6.3 million numbers and cells were compared per long storm. The days that are left in storm A:
+
+- **8 lost: nothing read the boards that day.** GitHub started no run at all, or only after midnight. The boards cannot show a past day, so no code in this repository can bring it back; only a start from outside can (D-022).
+- **1 lost: 31 December.** The history could not be stored that day, and the day's own file went bad on the next one, so both copies were gone. The run says so.
+- **4 published a day late:** the machine died in the middle of the run and nothing started another one before midnight. The next run published the day.
+- **3 held as they must be** (3, 15 and 22 January), because a provider refused us: more than a tenth of the boards could not be read.
 
 ## The numbers we already published (stage D)
 
