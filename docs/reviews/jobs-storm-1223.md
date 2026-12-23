@@ -1,6 +1,6 @@
 # The storm: 60 days of the daily run against 1,500 boards that misbehave
 
-**Continue here:** stages A to D and extras 1 to 3 are done and written up below. Left: the merge of main, the gate once more, the last commit.
+**Continue here:** all is done: stages A to D, the reviewer, extras 1 to 3, the merge of main (39b5749, the run of 23 December) and the gate after it. What is left is under "Decisions for Siddharth".
 
 ## The storm (stage A)
 
@@ -241,4 +241,8 @@ Each was taken on the side that holds data back or changes less.
 6. **Old files `warehouse.duckdb.gz` and `state.json` on the `state` release** are no longer used. They can be deleted once the new history has been stored for a few days.
 7. **Before October 2027:** give the rebuild fewer requests (one file per month) if you still plan to change rules by then. **Before April 2028:** give the storing step less to sort.
 8. **Not proven here:** the check of a provider's own total against the postings it sent was tested on made-up answers only, because no live read was allowed.
+
+## The gate
+
+After the merge of main: `ruff check`, `ruff format --check` and `mypy` are clean, all 27 test files pass (404 tests, the eight that need a browser included), `dbt build` on the fixtures ends with 129 of 129, `actionlint` is clean on the one changed workflow (`daily.yml`). `src/`, `dbt/` and `seeds/` are byte for byte what the last storms played. No job board was asked, no live run was started, `checks/request.yml` is as it was.
 
