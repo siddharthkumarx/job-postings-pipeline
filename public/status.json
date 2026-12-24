@@ -1,18 +1,18 @@
 {
   "first_run": "2026-11-04",
-  "last_run": "2026-12-23",
+  "last_run": "2026-12-24",
   "last_status": "published",
-  "last_published": "2026-12-23",
-  "days_running": 50,
-  "runs_published": 47,
+  "last_published": "2026-12-24",
+  "days_running": 51,
+  "runs_published": 48,
   "runs_held": 0,
   "runs_failed": 0,
   "missed_runs": 3,
-  "attempts": 56,
+  "attempts": 57,
   "failed_attempts": 1,
   "held_attempts": 1,
-  "jobs_tracked": 63236,
-  "rows_today": 61372,
+  "jobs_tracked": 62119,
+  "rows_today": 61388,
   "companies_tracked": 1500,
   "schedule": {
     "slot_utc": "07:41",
@@ -28,5 +28,5 @@
     "late_slots": [],
     "missed_slots": []
   },
-  "updated_at": "2026-12-23T15:19:59+00:00"
+  "updated_at": "2026-12-24T15:15:33+00:00"
 }
