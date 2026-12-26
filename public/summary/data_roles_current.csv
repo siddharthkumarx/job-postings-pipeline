@@ -7,7 +7,7 @@ analytics_engineer,junior,onsite,1,0,
 analytics_engineer,manager,remote,1,1,232850.0
 analytics_engineer,mid,hybrid,9,8,168500.0
 analytics_engineer,mid,onsite,14,13,171500.0
-analytics_engineer,mid,remote,7,4,170000.0
+analytics_engineer,mid,remote,6,4,170000.0
 analytics_engineer,mid,unknown,1,1,196500.0
 analytics_engineer,senior,hybrid,18,16,195000.0
 analytics_engineer,senior,onsite,11,7,195000.0
@@ -33,7 +33,7 @@ data_analyst,mid,remote,14,7,107500.0
 data_analyst,mid,unknown,5,0,
 data_analyst,senior,hybrid,33,25,162500.0
 data_analyst,senior,onsite,36,26,168250.0
-data_analyst,senior,remote,36,20,129000.0
+data_analyst,senior,remote,37,20,129000.0
 data_analyst,staff_principal,hybrid,2,2,184271.0
 data_analyst,staff_principal,onsite,14,6,162500.0
 data_analyst,staff_principal,remote,5,4,180250.0
@@ -43,7 +43,7 @@ data_engineer,director,onsite,1,0,
 data_engineer,intern,hybrid,5,3,94640.0
 data_engineer,intern,onsite,3,2,73247.0
 data_engineer,junior,hybrid,1,0,
-data_engineer,junior,onsite,6,4,145000.0
+data_engineer,junior,onsite,5,3,145000.0
 data_engineer,junior,unknown,1,0,
 data_engineer,manager,hybrid,1,1,304650.0
 data_engineer,manager,onsite,1,0,
@@ -52,7 +52,7 @@ data_engineer,mid,hybrid,32,24,186550.0
 data_engineer,mid,onsite,55,32,168225.0
 data_engineer,mid,remote,17,14,156250.0
 data_engineer,mid,unknown,5,1,157000.0
-data_engineer,senior,hybrid,44,33,190000.0
+data_engineer,senior,hybrid,43,32,189750.0
 data_engineer,senior,onsite,68,42,172151.0
 data_engineer,senior,remote,48,28,178750.0
 data_engineer,senior,unknown,8,2,201250.0
@@ -76,11 +76,11 @@ ml_engineer,mid,hybrid,165,114,211500.0
 ml_engineer,mid,onsite,212,133,211000.0
 ml_engineer,mid,remote,61,36,192500.0
 ml_engineer,mid,unknown,21,8,211552.0
-ml_engineer,senior,hybrid,142,96,221750.0
+ml_engineer,senior,hybrid,141,95,223500.0
 ml_engineer,senior,onsite,151,107,226153.0
 ml_engineer,senior,remote,123,79,202500.0
 ml_engineer,senior,unknown,12,9,211500.0
 ml_engineer,staff_principal,hybrid,171,105,274500.0
 ml_engineer,staff_principal,onsite,133,109,250000.0
-ml_engineer,staff_principal,remote,87,68,258675.0
+ml_engineer,staff_principal,remote,86,67,257350.0
 ml_engineer,staff_principal,unknown,28,9,250000.0
