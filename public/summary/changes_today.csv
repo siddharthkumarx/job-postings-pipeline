@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,5,2026-12-25
-closed_total,,139,2026-12-25
-most_new,Ruby Labs,2,
-most_new,Everpure,1,
-most_new,Jamf,1,
-most_closed,Accenture Federal Services,13,
-most_closed,Quantum Space,9,
-salary_changed,,0,
-title_changed,,0,
+new_total,,41,2026-12-26
+closed_total,,23,2026-12-26
+most_new,Varda Space Industries,13,
+most_new,CLEAR - Corporate,11,
+most_new,Scale AI,5,
+most_closed,Biohub,2,
+most_closed,Hinge Health,2,
+salary_changed,,1,
+title_changed,,5,
