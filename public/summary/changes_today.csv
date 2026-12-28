@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,41,2026-12-26
-closed_total,,23,2026-12-26
-most_new,Varda Space Industries,13,
-most_new,CLEAR - Corporate,11,
-most_new,Scale AI,5,
-most_closed,Biohub,2,
-most_closed,Hinge Health,2,
-salary_changed,,1,
-title_changed,,5,
+new_total,,67,2026-12-27
+closed_total,,39,2026-12-27
+most_new,Lucid Motors,8,
+most_new,Box,5,
+most_new,Fictiv,4,
+most_closed,Varda Space Industries,15,
+most_closed,Anduril Industries,3,
+salary_changed,,3,
+title_changed,,11,
