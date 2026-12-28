@@ -304,6 +304,11 @@ def _finish(
             _build_site(where)
         except Exception as exc:
             log.warning("dashboard re-render skipped: %s: %s", type(exc).__name__, exc)
+        try:
+            publish.site_files(paths.duckdb, where.public_dir, where.site_dir)
+        except Exception as exc:  # a copy of the dataset: never worth a lost day
+            log.warning("files for the dashboard's address: %s: %s", type(exc).__name__, exc)
+            shutil.rmtree(where.site_dir / "data", ignore_errors=True)
         _put_in_place(where.site_dir, paths.site_dir)
         _put_in_place(where.public_dir, paths.public_dir)
     return Outcome(status, entry)

@@ -6,8 +6,10 @@ by hand, so every published number comes from a real run.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -126,6 +128,37 @@ def monthly_dataset(duckdb_path: Path, month_start: date, out_dir: Path) -> Path
     finally:
         con.close()
     return path
+
+
+# This month's file and the three before it: every job that closed in the last 90 days.
+SITE_MONTHS = 4
+
+
+def site_files(duckdb_path: Path, public_dir: Path, site_dir: Path) -> dict[str, Any]:
+    """The monthly files on the dashboard's own address, with an index that names them.
+
+    Programs that keep to robots.txt cannot read the Releases page: GitHub closes its download
+    addresses to them. All files are written by this run, so a job of December that closed on
+    2 January says so in December's file. The index carries the day and the counts of
+    ``status.json``; both are deployed in one step and always belong together (D-026).
+    """
+    st = json.loads((public_dir / "status.json").read_text())
+    last, first = (date.fromisoformat(st[k]) for k in ("last_published", "first_run"))
+    out_dir = site_dir / "data"
+    shutil.rmtree(out_dir, ignore_errors=True)
+    files: list[dict[str, Any]] = []
+    month = last.replace(day=1)
+    while len(files) < SITE_MONTHS and month >= first.replace(day=1):
+        path = monthly_dataset(duckdb_path, month, out_dir)
+        body = path.read_bytes()
+        files.append(
+            {"name": path.name, "size": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+        )
+        month = (month - timedelta(days=1)).replace(day=1)
+    keys = ("first_run", "last_published", "jobs_tracked", "rows_today", "companies_tracked")
+    index = {k: st[k] for k in keys} | {"license": "CC BY-NC 4.0", "files": files}
+    (out_dir / "index.json").write_text(json.dumps(index, indent=2) + "\n")
+    return index
 
 
 def hf_upload(files: list[Path], repo_id: str | None = None) -> str:

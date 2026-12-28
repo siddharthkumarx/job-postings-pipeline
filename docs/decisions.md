@@ -266,3 +266,11 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **Long fields** are cut to their limit. Until now the whole ad was set aside, and an ad that outgrew a limit counted as closed.
 - **Opt-out.** One line in `seeds/removed.csv` takes a company out of every table and every monthly file, of all days, on the next run (docs/maintainers.md). A line taken off `seeds/boards.csv` only stops the reading.
 - **Monthly files** hold each job as of the run that wrote the file last; the file says so itself (`as_of` in its metadata). A December job that closed in January is shown as closed in a December file that was written again in January.
+
+## D-026 The monthly files on our own address (2026-12-28)
+
+- **Problem.** GitHub's robots.txt closes `/*/*/download/*`, the address of every release file, to all crawlers. The SteadyData actor that searches this table keeps to robots.txt, and GitHub's API gives 60 answers an hour to all who share an address.
+- **Now.** Every published run also puts this month's file and the three before it under `data/` of the dashboard: `https://jobs.steadydata.co/data/job_postings_2026-12.parquet`. `data/index.json` names them with size and SHA-256, next to the day and the counts of `status.json`. GitHub Pages swaps the whole site in one step, so index and files always belong together.
+- **All of them are written again every day**, from the same history. A job last seen on 31 December that closed on 2 January is shown as closed in December's file here; the file on the Releases page keeps the state of the run that wrote it last (D-025).
+- **Not in git.** The files are part of the Pages artifact only, about 6 MB a month's file. When they cannot be made, the day is published without them.
+- **License** as before: CC BY-NC 4.0 (LICENSE-DATA.md).
