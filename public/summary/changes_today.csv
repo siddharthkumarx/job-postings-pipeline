@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,67,2026-12-27
-closed_total,,39,2026-12-27
-most_new,Lucid Motors,8,
-most_new,Box,5,
-most_new,Fictiv,4,
-most_closed,Varda Space Industries,15,
-most_closed,Anduril Industries,3,
-salary_changed,,3,
-title_changed,,11,
+new_total,,327,2026-12-28
+closed_total,,180,2026-12-28
+most_new,SpaceX,53,
+most_new,Anduril Industries,17,
+most_new,ZipRecruiter,10,
+most_closed,SpaceX,20,
+most_closed,NexHealth,9,
+salary_changed,,53,
+title_changed,,63,

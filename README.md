@@ -2,11 +2,11 @@
 
 **Every open job at 1,500 US tech companies, collected every day from their public job boards and delivered as one clean table you can download, filter and chart.**
 
-Latest run, 2026-12-28: **61,489 open roles**, 1,464 of 1,500 company job boards read.
+Latest run, 2026-12-29: **61,683 open roles**, 1,462 of 1,500 company job boards read.
 
 **[Open the live dashboard](https://jobs.steadydata.co/)** · **[Want this for your competitors? Free sample](https://steadydata.co/contact/)**
 
-![Animation: open tech jobs are spread across 1,500 company job boards; one daily run collects them into one table (real rows: SpaceX, Anduril Industries, OpenAI); result: 61,489 open roles at 1,500 US tech companies, checked every day](assets/hero.svg)
+![Animation: open tech jobs are spread across 1,500 company job boards; one daily run collects them into one table (real rows: SpaceX, Anduril Industries, OpenAI); result: 61,683 open roles at 1,500 US tech companies, checked every day](assets/hero.svg)
 
 Built and run by Siddharth Kumar, Founder of [SteadyData](https://steadydata.co). SteadyData is a founder-led e-commerce price and stock monitoring service for DTC brands, Shopify stores and online retailers. This pipeline is the public proof of scale: the same daily reading and checking, on 1,500 sources in one run.
 
@@ -14,7 +14,7 @@ Built and run by Siddharth Kumar, Founder of [SteadyData](https://steadydata.co)
 
 ## What you get
 
-One row per job: company, job title, location, remote or on-site, salary range when the company publishes one, the date it was first seen and a link to the original posting. Here are 5 real rows from the run of 2026-12-28:
+One row per job: company, job title, location, remote or on-site, salary range when the company publishes one, the date it was first seen and a link to the original posting. Here are 5 real rows from the run of 2026-12-29:
 
 | Company | Job title | Location | Work type | Salary (per year) | First seen |
 |---|---|---|---|---|---|
@@ -24,35 +24,35 @@ One row per job: company, job title, location, remote or on-site, salary range w
 | Anthropic | [ML/Research Engineer, Safeguards](https://job-boards.greenhouse.io/anthropic/jobs/4949336008) | San Francisco, CA | Hybrid | $350,000 to $500,000 | 2026-11-04 |
 | Databricks | [AI Engineer – Forward Deployed Engineering (AI…](https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002) | United States | Not stated | $182,000 to $250,208 | 2026-12-15 |
 
-The latest run counts 61,489 open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/siddharthkumarx/job-postings-pipeline/releases/latest)**
+The latest run counts 61,683 open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/siddharthkumarx/job-postings-pipeline/releases/latest)**
 
 ### What changed today
 
-Open roles on 2026-12-28: 61,489 open = 61,274 listed today + 182 missing once (closed after a 2nd miss) + 33 on 36 boards not read today.
+Open roles on 2026-12-29: 61,683 open = 61,091 listed today + 537 missing once (closed after a 2nd miss) + 55 on 38 boards not read today.
 
-Compared with the run of 2026-12-27:
+Compared with the run of 2026-12-28:
 
-- **67 new roles** opened, most at Lucid Motors (8), Box (5), Fictiv (4).
-- **39 roles closed**, most at Varda Space Industries (15), Anduril Industries (3).
-- **3 salary ranges** and **11 job titles** were edited by the companies.
+- **327 new roles** opened, most at SpaceX (53), Anduril Industries (17), ZipRecruiter (10).
+- **180 roles closed**, most at SpaceX (20), NexHealth (9).
+- **53 salary ranges** and **63 job titles** were edited by the companies.
 
 ## Why you can trust this data
 
-- **Spot-checked against a second source.** Every run re-reads 30 random jobs from a second official address at the job board. Latest run (2026-12-28): 30 of 30 matched.
-- **Doubtful values are held back, not guessed.** In the latest run, 70 salary figures that looked wrong were left empty and 0 malformed job ads were set aside. A run that looks wrong as a whole is not published; yesterday's data stays up.
-- **Nothing silently missing.** 1,464 of 1,500 company job boards were read in the latest run. A job counts as closed only after it is missing on two days in a row.
+- **Spot-checked against a second source.** Every run re-reads 30 random jobs from a second official address at the job board. Latest run (2026-12-29): 30 of 30 matched.
+- **Doubtful values are held back, not guessed.** In the latest run, 69 salary figures that looked wrong were left empty and 0 malformed job ads were set aside. A run that looks wrong as a whole is not published; yesterday's data stays up.
+- **Nothing silently missing.** 1,462 of 1,500 company job boards were read in the latest run. A job counts as closed only after it is missing on two days in a row.
 - **Polite collection.** One request per company per day plus the spot checks (1,530 requests in the latest run), no logins, official public job-board feeds only.
-- **Daily runs delivered: 52 of 55.** The latest run passed all 106 automatic data checks. Missed or held days are counted in public: see the [run log](public/runs.jsonl).
+- **Daily runs delivered: 53 of 56.** The latest run passed all 106 automatic data checks. Missed or held days are counted in public: see the [run log](public/runs.jsonl).
 
 Every rule behind these lines: [docs/method.md](docs/method.md).
 
 ## How it works
 
-![Animation of the pipeline: source (3 job boards), collect (Python), check (dbt and pytest), store (DuckDB), deliver (GitHub); 1,500 job boards in about 9 minutes, once a day](assets/pipeline.svg)
+![Animation of the pipeline: source (3 job boards), collect (Python), check (dbt and pytest), store (DuckDB), deliver (GitHub); 1,500 job boards in about 12 minutes, once a day](assets/pipeline.svg)
 
-Once a day the pipeline reads the public job board of every tracked company (779 on Greenhouse, 669 on Ashby, 52 on Lever), cleans and tests every job, keeps the history, and refreshes the table, the [dashboard](https://jobs.steadydata.co/) and a monthly download. A full run takes about 9 minutes.
+Once a day the pipeline reads the public job board of every tracked company (779 on Greenhouse, 669 on Ashby, 52 on Lever), cleans and tests every job, keeps the history, and refreshes the table, the [dashboard](https://jobs.steadydata.co/) and a monthly download. A full run takes about 12 minutes.
 
-![Bar chart of open data roles today: ml engineer 1,365, data engineer 396, data analyst 222, analytics engineer 95](assets/data-roles.svg)
+![Bar chart of open data roles today: ml engineer 1,368, data engineer 393, data analyst 224, analytics engineer 94](assets/data-roles.svg)
 
 ![The live dashboard: companies tracked, open roles, daily runs delivered, hiring trends, role families, data roles, salary bands and days open](assets/dashboard.png)
 
@@ -60,9 +60,9 @@ Once a day the pipeline reads the public job board of every tracked company (779
 
 ![Animation: one square per daily run, amber for a held or failed run; a real incident and its fix the same day; then the job boards read in the latest run](assets/maintenance-loop.svg)
 
+- **2026-12-29: Half of the "software engineers" had no word of software in their title.** Every engineer whose title fitted no other group was counted as a software engineer: chemical, civil and structures engineers too. On 28 December that was 6,906 of 13,617. The total of open roles was right. A job counts as software only when its title says so. Engineers of another or of no stated kind now have a group of their own, for every day since the start.
 - **2026-12-23: Pay in pesos was shown as dollars, and Sydney was put in Great Britain.** Four jobs in Mexico were listed at up to $1,975,000 a year, because the ad wrote pesos with a "$". And 61 jobs in New South Wales, Australia, were listed under Great Britain. A "$" in a country with its own dollar or peso is no longer read as US dollars; the pay stays empty unless the ad names the money. Places are now read by city, province and country together.
 - **2026-12-23: Roles of companies whose job board was gone stayed open.** When a company closed or moved its job board, its last roles stayed in the count of open roles. By 22 December that was 811 of 63,253 roles, about 1 in 78. After a board is gone for a week, its roles leave the count, and they are not reported as closed, because nobody saw them close. I now get a message with the name of the board.
-- **2026-12-23: The same job under a new number was counted as closed and as new.** Some job boards give a job a new number without changing the job. It was then counted once as closed and once as new, and for one day it was open twice. On 22 December that was 29 of 792 new roles. A job with the same title, place and text on the same board is now recognised, keeps its first date and is counted once.
 
 Every incident, with its cause and fix: [docs/incidents.md](docs/incidents.md).
 
@@ -86,7 +86,7 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The latest run was on 2026-12-28, and daily runs delivered so far: 52 of 55. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 5.9 to 10.7 hours late (median 7.4 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
+Every company's job board is read once a day. The latest run was on 2026-12-29, and daily runs delivered so far: 53 of 56. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 2.7 to 10.7 hours late (median 7.2 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
 
 **What happens when a site changes?**
 The daily checks notice it: that day's data is held back instead of published, yesterday's data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
@@ -102,12 +102,12 @@ On [steadydata.co/pricing](https://steadydata.co/pricing/). Custom feeds get a f
 
 ## Data dictionary
 
-One row per job posting ever seen. Real values are from the run of 2026-12-28.
+One row per job posting ever seen. Real values are from the run of 2026-12-29.
 
 <details>
 <summary>Every field, with its real value</summary>
 
-| Field | Type | Meaning | Real value (2026-12-28) |
+| Field | Type | Meaning | Real value (2026-12-29) |
 |---|---|---|---|
 | `posting_key` | text | Unique ID of the job posting in this dataset | `001d38d84cc2…` |
 | `provider` | text | Job-board software the company uses: Greenhouse, Lever or Ashby | greenhouse |
@@ -139,14 +139,14 @@ One row per job posting ever seen. Real values are from the run of 2026-12-28.
 | `job_url` | text | Link to the original posting | [link](https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002) |
 | `published_at` | date and time (UTC) | When the company published or last updated the posting | 2026-11-23 16:32:36+00:00 |
 | `first_seen` | date | First day the job was seen | 2026-11-23 |
-| `last_seen` | date | Last day the job was seen | 2026-12-28 |
+| `last_seen` | date | Last day the job was seen | 2026-12-29 |
 | `closed_on` | date | First day the job was missing (counted as closed once it is missing two days in a row) | empty while the job is open |
 | `close_confirmed_on` | date | Day the job was counted as closed: the second day in a row it was missing | empty while the job is open |
 | `is_open` | yes / no | Whether the job was open in the latest run | true |
-| `days_open` | whole number | Days the job has been open so far, or was open in total | 36 |
+| `days_open` | whole number | Days the job has been open so far, or was open in total | 37 |
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked | false |
 | `version_count` | whole number | How many times the title, location or salary changed, plus one | 2 |
-| `taxonomy_version` | text | Version of the rules used for role type and level | 2026-11-03 |
+| `taxonomy_version` | text | Version of the rules used for role type and level | 2026-12-29 |
 | `board_gone_on` | date | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise | empty |
 
 </details>
