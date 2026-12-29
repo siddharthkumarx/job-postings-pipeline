@@ -62,7 +62,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | taxonomy_version | VARCHAR | version of role/seniority rules applied |
 | board_gone_on | DATE | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise |
 
-Accepted `role_family` values: `software_engineer`, `data_engineer`, `analytics_engineer`, `data_analyst`, `data_scientist`, `ml_engineer`, `devops_sre`, `security`, `product_manager`, `design`, `qa_test`, `it_support`, `hardware_engineer`, `solutions_engineer`, `engineering_manager`, `sales`, `marketing`, `customer_success`, `operations`, `finance`, `people_hr`, `legal`, `other`.
+Accepted `role_family` values: `software_engineer`, `data_engineer`, `analytics_engineer`, `data_analyst`, `data_scientist`, `ml_engineer`, `devops_sre`, `security`, `product_manager`, `design`, `qa_test`, `it_support`, `hardware_engineer`, `solutions_engineer`, `engineering_manager`, `sales`, `marketing`, `customer_success`, `operations`, `finance`, `people_hr`, `legal`, `other_engineer`, `other`.
 
 ## dim_company
 

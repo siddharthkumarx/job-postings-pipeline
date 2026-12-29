@@ -54,6 +54,7 @@ def _data() -> dict[str, object]:
         "daily": [(d, 60000)],
         "flows": [(d, 0, 0)],
         "families": [("software_engineer", 20000), ("data_engineer", 1500)],
+        "taxonomy": "2026-12-29",
         "providers": [("greenhouse", 900, 40000), ("lever", 300, 10000), ("ashby", 300, 10000)],
         "data_by_family": [("data_engineer", 1500, 180000.0, 0.3)],
         "data_daily": [(d, "data_engineer", 1500)],

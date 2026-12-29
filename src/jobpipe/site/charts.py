@@ -136,8 +136,8 @@ def line(
 ) -> str:
     """Line chart in SVG. series: (name, [(x_label, y)], tone).
 
-    With two or more series, each line ends in a direct label (name and latest value), set in
-    HTML so it stays readable when the SVG scales down on phones.
+    With two or more series, a row above the plot names each line with its latest value. It is
+    HTML, so it stays readable when the SVG scales down, and it never covers a line.
     """
     pts_all = [y for _, pts, _ in series for _, y in pts]
     if not pts_all:
@@ -155,7 +155,7 @@ def line(
     ymax = max(pts_all) or 1
     ymin = 0.0
     labelled = len(series) > 1
-    pad_l, pad_r, pad_t, pad_b = 8, 8, 34 if labelled else 10, 10
+    pad_l, pad_r, pad_t, pad_b = 8, 8, 10, 10
     w, h = width - pad_l - pad_r, height - pad_t - pad_b
 
     def px(i: int) -> float:
@@ -171,7 +171,7 @@ def line(
     )
     paths: list[str] = []
     dots: list[str] = []
-    ends: list[tuple[float, str, str, float]] = []
+    ends: list[tuple[str, str, float]] = []
     for name, pts, tone in series:
         lookup = dict(pts)
         coords = [(px(i), py(lookup[x]), x, lookup[x]) for i, x in enumerate(xs) if x in lookup]
@@ -187,18 +187,15 @@ def line(
                 f"<title>{escape(name)} · {escape(x)}: {fmt_int(y)}</title></circle>"
             )
         if coords:
-            ends.append((100 * coords[-1][1] / height, name, tone, coords[-1][3]))
+            ends.append((name, tone, coords[-1][3]))
     labels = ""
     if labelled:
-        ends.sort(key=lambda e: e[0])
-        tops = [e[0] for e in ends]
-        for k in range(1, len(tops)):  # keep stacked end labels at least 13 % apart
-            tops[k] = max(tops[k], tops[k - 1] + 13)
-        labels = "".join(
-            f'<span class="end-label" style="top:{top:.1f}%"><span class="swatch {tone}"></span>'
+        spans = "".join(
+            f'<span class="end-label"><span class="swatch {tone}"></span>'
             f"{escape(name)} {fmt_int(v)}</span>"
-            for top, (_, name, tone, v) in zip(tops, ends, strict=True)
+            for name, tone, v in ends
         )
+        labels = f'<div class="end-labels">{spans}</div>'
     first, last = xs[0], xs[-1]
     axis = (
         f'<div class="axis-row" aria-hidden="true"><span>{escape(first)}</span>'
@@ -206,10 +203,10 @@ def line(
     )
     label = escape(caption)
     return (
-        f'<figure class="chart"><figcaption>{label}</figcaption><div class="plot">'
+        f'<figure class="chart"><figcaption>{label}</figcaption>{labels}<div class="plot">'
         f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{label}" '
         f'preserveAspectRatio="xMidYMid meet">{grid}{"".join(paths)}{"".join(dots)}</svg>'
-        f"{labels}</div>{axis}</figure>"
+        f"</div>{axis}</figure>"
     )
 
 

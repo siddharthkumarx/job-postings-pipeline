@@ -61,10 +61,10 @@ dbt now advertises "dbt v2" as the default for new installs. The brief specifies
 
 ## D-006 Role taxonomy and seniority (versioned)
 
-- `dbt/seeds/role_taxonomy.csv` lists `taxonomy_version, priority, role_family, pattern` (case-insensitive regex on the title). The lowest priority that matches wins; no match gives `other`. Specific families come before generic ones (e.g. `analytics engineer` before `data analyst` before `analyst`).
+- `dbt/seeds/role_taxonomy.csv` lists `taxonomy_version, priority, role_family, pattern` (case-insensitive regex on the title). The lowest priority that matches wins; no match gives `other`, and an engineer of another or of no stated kind is `other_engineer` (D-027). Specific families come before generic ones (e.g. `analytics engineer` before `data analyst` before `analyst`).
 - `dbt/seeds/seniority_rules.csv` lists `taxonomy_version, priority, seniority, pattern`. Levels: `intern`, `junior`, `mid`, `senior`, `staff_principal`, `manager`, `director`, `vp_exec`. No match gives `mid`, with `seniority_source = default`.
 - When the title has no seniority signal, the description hint extracted during ingest (`desc_seniority_hint`, e.g. "5+ years") is used, with `seniority_source = description`.
-- The version is a date string (`2026-11-03`), stored on every silver row (`taxonomy_version`). A change to a seed bumps the version, and `docs/decisions.md` gets a line describing it. `int_title_labels` is incremental (only new titles are matched, because the regex join took 71 s for one day's 40k titles), so a taxonomy change re-labels all history: the next daily run sees that the rules changed and rebuilds it from bronze (D-024).
+- The version is a date string (`2026-12-29`), stored on every silver row (`taxonomy_version`). A change to a seed bumps the version, and `docs/decisions.md` gets a line describing it. `int_title_labels` is incremental (only new titles are matched, because the regex join took 71 s for one day's 40k titles), so a taxonomy change re-labels all history: the next daily run sees that the rules changed and rebuilds it from bronze (D-024).
 - The "data roles" mart covers `data_engineer`, `analytics_engineer`, `data_analyst`, `ml_engineer` (`data_scientist` is shown alongside but is not part of the four).
 
 ## D-007 Where state lives: GitHub Release assets
@@ -274,3 +274,13 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **All of them are written again every day**, from the same history. A job last seen on 31 December that closed on 2 January is shown as closed in December's file here; the file on the Releases page keeps the state of the run that wrote it last (D-025).
 - **Not in git.** The files are part of the Pages artifact only, about 6 MB a month's file. When they cannot be made, the day is published without them.
 - **License** as before: CC BY-NC 4.0 (LICENSE-DATA.md).
+
+## D-027 An engineer is a software engineer only when the title says so (2026-12-29)
+
+- **Problem.** Rule 125 gave every title with "engineer" or "engineering" that no other rule took to `software_engineer`: 6,906 of 13,617 on 2026-12-28. "Systems engineer", "production engineer", "build engineer" and "release engineer" went to `devops_sre`, also at makers of rockets and cars. "Member of Technical Staff" read as the level staff, "Chief of Staff" as an executive.
+- **Now.** Taxonomy `2026-12-29`. New family `other_engineer` ("Other engineering") for those titles. Software needs a word of software: software, developer, programmer, front end, back end, full stack, a language, iOS, Android and a few more; CNC programmers, product developers and developer relations are not software. Mechanical, electrical and RF engineers are hardware engineers, also with a word in between. `devops_sre` needs a word of servers next to "systems engineer", and design release engineers and spacecraft production engineers are out.
+- **Effect on the 61,489 open roles of 2026-12-28:** software engineer 13,617 to 6,550, other engineering 0 to 7,225, DevOps / SRE 2,177 to 1,260, hardware engineer 3,685 to 4,232, other 12,057 to 12,193. The four data roles do not change. The median pay of a software engineer in the US moves from $188k to $202k.
+- **Second opinion.** A fresh reviewer read samples of every movement and found about 85 titles that were right before; the rules were changed for them. The stricter title rules of the SteadyData actor for US tech jobs, from which the list of languages comes, call none of the other engineers a software engineer.
+- **Known and left:** "Member of Technical Staff", "Research Engineer" and "Product Engineer" name no kind and stand under other engineering, also at software companies. Technicians and assistants with "engineering" in the title stand there too.
+- **Rejected:** leaving these titles in `other`. It would then hold a third of all roles and say nothing.
+- **On the page** the two collecting groups stand last, whatever their size, and the note names the version that the warehouse really used (it was typed into the page before).

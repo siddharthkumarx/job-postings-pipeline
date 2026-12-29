@@ -117,8 +117,8 @@ svg .line.look { stroke: var(--look); }
 svg .pt { stroke: var(--card); stroke-width: 2; }
 svg .pt.good { fill: var(--good); }
 svg .pt.look { fill: var(--look); }
-.end-label { position: absolute; right: 0; transform: translateY(-120%); display: inline-flex; align-items: center; gap: 6px;
-  font-size: 0.8rem; font-weight: 700; color: var(--ink); background: rgba(255, 255, 255, 0.9); padding: 0 4px; border-radius: 4px;
+.end-labels { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
+.end-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--ink);
   white-space: nowrap; }
 .axis-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
@@ -155,6 +155,8 @@ footer p { margin: 0 0 10px; max-width: 90ch; }
   .hbars li, .range-axis { grid-template-columns: minmax(80px, 38%) 1fr auto; gap: 8px; }
   .columns { height: 180px; gap: 4px; }
   th, td { padding: 8px 10px; }
+  /* the counts are what the table is for: on a phone they get the room of the board's name */
+  #companies th:nth-child(2), #companies td:nth-child(2) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .bar, .col, .range { transition: opacity 0.2s ease; }

@@ -19,7 +19,7 @@ ROLE_FAMILIES = [
     "software_engineer", "data_engineer", "analytics_engineer", "data_analyst", "data_scientist",
     "ml_engineer", "devops_sre", "security", "product_manager", "design", "qa_test", "it_support",
     "hardware_engineer", "solutions_engineer", "engineering_manager", "sales", "marketing",
-    "customer_success", "operations", "finance", "people_hr", "legal", "other",
+    "customer_success", "operations", "finance", "people_hr", "legal", "other_engineer", "other",
 ]  # fmt: skip
 SENIORITY = [
     "intern", "junior", "mid", "senior", "staff_principal", "manager", "director", "vp_exec",

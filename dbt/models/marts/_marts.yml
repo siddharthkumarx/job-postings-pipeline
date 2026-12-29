@@ -99,6 +99,7 @@ models:
           - finance
           - people_hr
           - legal
+          - other_engineer
           - other
   - name: seniority
     data_type: varchar

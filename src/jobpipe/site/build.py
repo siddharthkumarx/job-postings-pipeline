@@ -52,6 +52,7 @@ LABELS = {
     "hardware_engineer": "Hardware engineer",
     "solutions_engineer": "Solutions engineer",
     "engineering_manager": "Engineering manager",
+    "other_engineer": "Other engineering",
     "sales": "Sales",
     "marketing": "Marketing",
     "customer_success": "Customer success",
@@ -129,9 +130,12 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
         )
         d["families"] = q(
             con,
+            # largest first, the two collecting groups last: they are not a kind of role
             """select role_family, count(*) from gold.fct_job_postings where is_open
-               group by 1 order by 2 desc, 1""",
+               group by 1 order by case role_family when 'other' then 2
+                   when 'other_engineer' then 1 else 0 end, 2 desc, 1""",
         )
+        d["taxonomy"] = q(con, "select mode(taxonomy_version) from history.int_title_labels")[0][0]
         d["providers"] = q(
             con,
             # every tracked board, so the bars add up to the open-roles figure
@@ -396,8 +400,9 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
             hi=hi,
         )
         + '<p class="section-note">Midpoint of each published range, annualised (hourly × 2,080)'
-        " and converted at the ECB reference rate on the day the role was first seen. Groups"
-        " with fewer than 20 salaries are hidden.</p></div></div>"
+        " and converted at the ECB reference rate on the day the role was first seen. Closed"
+        " roles count too, so a median here can differ from the open roles under Data roles."
+        " Groups with fewer than 20 salaries are hidden.</p></div></div>"
     )
 
     bands = d["days_bands"]
@@ -515,7 +520,7 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
 <section id="overview" class="wrap" aria-labelledby="h-overview"><h2 id="h-overview" class="skip">Overview</h2><ul class="kpis" role="list">{kpis}</ul>
 {recon_html}<p class="section-note" style="margin-top:14px">Remote share of open roles: {c.fmt_pct(remote_share)}.</p></section>
 <div class="band"><section id="trends" class="wrap" aria-labelledby="h-trends"><h2 id="h-trends">Hiring trends</h2><p class="section-note">Every point is one daily run. Postings listed are the ones a run saw on the boards it read; open roles also keep postings missing once and postings on boards not read that day.</p>{trends}</section></div>
-<section id="families" class="wrap" aria-labelledby="h-families"><h2 id="h-families">Role families</h2><p class="section-note">Titles are mapped to role families by a versioned rule table (taxonomy {escape(str(d.get("taxonomy", "2026-11-03")))}).</p>{families}</section>
+<section id="families" class="wrap" aria-labelledby="h-families"><h2 id="h-families">Role families</h2><p class="section-note">Titles are mapped to role families by a versioned rule table (taxonomy {escape(str(d["taxonomy"]))}). Other engineering holds the engineering jobs of another kind (civil, process, structures) or of no stated kind.</p>{families}</section>
 <div class="band"><section id="data-roles" class="wrap" aria-labelledby="h-data"><h2 id="h-data">Data roles</h2><p class="section-note">Data engineers, analytics engineers, data analysts and ML engineers.</p>{data_section}</section></div>
 <section id="salary" class="wrap" aria-labelledby="h-salary"><h2 id="h-salary">Salary bands</h2>{salary_section}</section>
 <div class="band"><section id="days-open" class="wrap" aria-labelledby="h-days"><h2 id="h-days">Days open</h2>{days_section}</section></div>

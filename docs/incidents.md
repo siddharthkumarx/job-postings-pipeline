@@ -2,6 +2,16 @@
 
 What broke, the impact, and the fix, newest first. Every entry has the same fields. The two "In plain words" lines are what the README shows, so keep them short and free of jargon. The other fields are for engineers.
 
+### 2026-12-29 · Half of the "software engineers" had no word of software in their title
+
+- **Run / check:** daily runs 2026-11-04 to 2026-12-28; found by reading rows of the published table one by one
+- **In plain words:** Every engineer whose title fitted no other group was counted as a software engineer: chemical, civil and structures engineers too. On 28 December that was 6,906 of 13,617. The total of open roles was right.
+- **Fix in plain words:** A job counts as software only when its title says so. Engineers of another or of no stated kind now have a group of their own, for every day since the start.
+- **Symptom:** "Software engineer 13,617" stood first on the page. "DevOps / SRE" held about 900 others, most of them systems, production and release engineers of rockets, cars and factories, and the level "Staff / principal" 485 titles such as "Member of Technical Staff".
+- **Root cause:** The last rule for engineers in `role_taxonomy.csv` took the bare word "engineer" for software. Every test compared the table with the same rules.
+- **Fix:** D-027: new family `other_engineer`, taxonomy `2026-12-29`.
+- **Follow-up:** `tests/test_titles.py` holds 60 titles against the rules (24 of them failed before). The whole history was read again from the 52 stored days: 61,489 open roles, 67 new and 39 closed on 28 December, as published.
+
 ### 2026-12-23 · Pay in pesos was shown as dollars, and Sydney was put in Great Britain
 
 - **Run / check:** daily runs 2026-11-04 to 2026-12-22; found by a reviewer who invented bad days, and proven on the stored files (`docs/reviews/jobs-storm-1223.md`)
