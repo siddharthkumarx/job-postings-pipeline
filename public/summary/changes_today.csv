@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,327,2026-12-28
-closed_total,,180,2026-12-28
-most_new,SpaceX,53,
-most_new,Anduril Industries,17,
-most_new,ZipRecruiter,10,
-most_closed,SpaceX,20,
-most_closed,NexHealth,9,
-salary_changed,,53,
-title_changed,,63,
+new_total,,414,2026-12-29
+closed_total,,529,2026-12-29
+most_new,SpaceX,37,
+most_new,Esri,30,
+most_new,Rocket Lab Corporation,24,
+most_closed,SpaceX,45,
+most_closed,Anduril Industries,24,
+salary_changed,,57,
+title_changed,,89,
