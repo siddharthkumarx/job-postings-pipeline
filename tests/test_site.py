@@ -92,6 +92,20 @@ def test_render_has_no_external_scripts_and_escapes() -> None:
     assert "Acme &lt;script&gt;" in html
 
 
+def test_words_and_numbers_stand_apart_without_the_layout() -> None:
+    """Search engines and assistants read the text alone: no "Software engineer6,548"."""
+    data = _data() | {"daily": [(date(2026, 11, 4), 60000), (date(2026, 11, 5), 61000)]}
+    html = build.render(data, {"days_running": 3, "missed_runs": 0, "first_run": "2026-11-02"})
+    body = html[html.index("<main") :]
+    block = (
+        r"</?(?:li|p|ul|h\d|div|section|figure|figcaption|table|tr|t[dh]|svg|title|text)\b[^>]*>"
+    )
+    text = re.sub(r"<[^>]+>", "", re.sub(block, "\n", body))
+    glued = re.findall(r"[a-z]{2}\)?[$\d][\d,.]+\S*|\d[A-Z][a-z]+", text)
+    assert glued == []
+    assert "Software engineer 20,000" in text and "Data engineer $180k n=700" in text
+
+
 def test_head_has_icon_set_and_link_preview() -> None:
     html = build.render(_data(), {"days_running": 3})
     assert '<link rel="icon" href="assets/favicon.ico" sizes="32x32">' in html

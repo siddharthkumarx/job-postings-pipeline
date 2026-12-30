@@ -284,3 +284,10 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **Known and left:** "Member of Technical Staff", "Research Engineer" and "Product Engineer" name no kind and stand under other engineering, also at software companies. Technicians and assistants with "engineering" in the title stand there too.
 - **Rejected:** leaving these titles in `other`. It would then hold a third of all roles and say nothing.
 - **On the page** the two collecting groups stand last, whatever their size, and the note names the version that the warehouse really used (it was typed into the page before).
+
+## D-028 "Between A and B" is a range (2026-12-30)
+
+- **Problem.** An ad that writes its pay as "between $112,000 and $176,000 a year" was read as one amount, $176,000, the upper end only. Without a unit of time ("the base salary is between ...") the pay stayed empty.
+- **Now.** Both ends are read, with "and" or "&", when a unit of time follows or the sentence before speaks of pay. Budgets, revenue, bonuses and deal sizes are written the same way and stay out, and one end of such a phrase is never taken as an amount of its own. A value that is in doubt stays empty.
+- **Past days** keep what was read on them: ad texts are not stored (docs/method.md). An open job gets its range with the next run, and a range that we read differently from the same text is not reported as "edited by the company" (D-025).
+- **The page as bare text.** The labels and numbers of the charts and tiles stood without a space in between, so a search engine read "Software engineer6,548". They stand apart now; the look does not change. A test reads the page without its layout.

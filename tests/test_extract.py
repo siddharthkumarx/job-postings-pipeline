@@ -126,3 +126,33 @@ def test_a_dollar_alone_is_marked() -> None:
         for s in [find_salary(t + " per year")]
     }
     assert list(marked.values()) == [True, False, False, False]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # both ends count, with and without a unit of time
+        ("The base salary is between $112,000 and $176,000.", (112000, 176000, "year")),
+        ("Pay is between $112,000 and $176,000 per year", (112000, 176000, "year")),
+        ("Between $112,000 and $176,000 per year plus equity", (112000, 176000, "year")),
+        ("The compensation range is between US$90k and US$120k", (90000, 120000, "year")),
+        ("This role pays between $28 and $35 an hour", (28, 35, "hour")),
+        ("Salary between USD 100,000 and USD 140,000", (100000, 140000, "year")),
+        ("salary between $90 and $120k", (90000, 120000, "year")),
+        ("You earn between £45,000 & £55,000 a year", (45000, 55000, "year")),
+        # a range that was read before is read the same
+        ("between $112,000 - $176,000 per year", (112000, 176000, "year")),
+        # money that is no pay, and never one of its ends alone
+        ("You manage a budget of between $50,000 and $150,000 a year", None),
+        ("Our customers spend between $20,000 and $60,000 per year with us", None),
+        ("Stores with sales between $20,000 and $50,000 trust us", None),
+        ("A bonus between $10,000 and $20,000 per year", None),
+        ("Companies that raised between $100,000 and $300,000", None),
+        ("Deals between $5 and $10 million. Salary: $90,000 a year", (90000, 90000, "year")),
+        ("Salary between $40,000 and $60,000 MXN", None),
+        ("Salary between $20,000 and $900,000", None),
+    ],
+)  # fmt: skip
+def test_between_a_and_b_is_a_range(text: str, expected: tuple[float, float, str] | None) -> None:
+    s = find_salary(text)
+    assert (None if s is None else (s.min, s.max, s.period)) == expected

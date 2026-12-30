@@ -46,14 +46,14 @@ def hbars(
         cls = "look" if hl else tone
         width = max(0.5, 100 * value / top)
         tag = (
-            f'<span class="tag-look">{escape(highlight_label)}</span>'
+            f' <span class="tag-look">{escape(highlight_label)}</span>'
             if hl and highlight_label
             else ""
         )
         items.append(
-            f'<li><span class="bar-label">{escape(label)}{tag}</span>'
+            f'<li><span class="bar-label">{escape(label)}{tag}</span> '
             f'<span class="bar-track"><span class="bar {cls}" style="width:{width:.1f}%" '
-            f'title="{escape(label)}: {escape(text)}"></span></span>'
+            f'title="{escape(label)}: {escape(text)}"></span></span> '
             f'<span class="bar-value">{escape(text)}</span></li>'
         )
     return (
@@ -77,14 +77,14 @@ def ranges(
     for label, p25, med, p75, n in rows:
         tip = f"{label}: p25 {fmt_usd(p25)}, median {fmt_usd(med)}, p75 {fmt_usd(p75)} (n={n:,})"
         items.append(
-            f'<li><span class="bar-label">{escape(label)}</span>'
+            f'<li><span class="bar-label">{escape(label)}</span> '
             f'<span class="range-track" title="{escape(tip)}">'
             f'<span class="range good" style="left:{pos(p25):.1f}%;'
             f'width:{pos(p75) - pos(p25):.1f}%"></span>'
-            f'<span class="median" style="left:{pos(med):.1f}%"></span></span>'
+            f'<span class="median" style="left:{pos(med):.1f}%"></span></span> '
             f'<span class="bar-value">{fmt_usd(med)} <span class="quiet">n={n:,}</span></span></li>'
         )
-    ticks = "".join(
+    ticks = " ".join(
         f'<span style="left:{pos(t):.1f}%">{fmt_usd(t)}</span>' for t in _nice_ticks(lo, hi, 4)
     )
     return (
@@ -114,10 +114,10 @@ def columns(rows: Sequence[tuple[str, float, str]], *, caption: str, tone: str =
         return '<p class="empty">No data yet.</p>'
     top = max(v for _, v, _ in rows) or 1
     cols = "".join(
-        f'<li><span class="col-value">{escape(text)}</span>'
+        f'<li><span class="col-value">{escape(text)}</span> '
         f'<span class="col-track"><span class="col {tone}" '
         f'style="height:{max(1, 100 * v / top):.1f}%" title="{escape(label)}: {escape(text)}">'
-        f"</span></span>"
+        f"</span></span> "
         f'<span class="col-label">{escape(label)}</span></li>'
         for label, v, text in rows
     )
@@ -190,7 +190,7 @@ def line(
             ends.append((name, tone, coords[-1][3]))
     labels = ""
     if labelled:
-        spans = "".join(
+        spans = " ".join(
             f'<span class="end-label"><span class="swatch {tone}"></span>'
             f"{escape(name)} {fmt_int(v)}</span>"
             for name, tone, v in ends
@@ -198,8 +198,8 @@ def line(
         labels = f'<div class="end-labels">{spans}</div>'
     first, last = xs[0], xs[-1]
     axis = (
-        f'<div class="axis-row" aria-hidden="true"><span>{escape(first)}</span>'
-        f"<span>max {fmt_int(ymax)}</span><span>{escape(last)}</span></div>"
+        f'<div class="axis-row" aria-hidden="true"><span>{escape(first)}</span> '
+        f"<span>max {fmt_int(ymax)}</span> <span>{escape(last)}</span></div>"
     )
     label = escape(caption)
     return (

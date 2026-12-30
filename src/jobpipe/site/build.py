@@ -220,9 +220,9 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
 
 
 def _kpi(label_: str, value: str, sub: str = "") -> str:
-    sub_html = f'<span class="sub">{escape(sub)}</span>' if sub else ""
+    sub_html = f' <span class="sub">{escape(sub)}</span>' if sub else ""
     return (
-        f'<li class="kpi"><span class="label">{escape(label_)}</span>'
+        f'<li class="kpi"><span class="label">{escape(label_)}</span> '
         f'<span class="value">{escape(value)}</span>{sub_html}</li>'
     )
 
