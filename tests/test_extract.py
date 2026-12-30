@@ -128,31 +128,67 @@ def test_a_dollar_alone_is_marked() -> None:
     assert list(marked.values()) == [True, False, False, False]
 
 
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        # both ends count, with and without a unit of time
-        ("The base salary is between $112,000 and $176,000.", (112000, 176000, "year")),
-        ("Pay is between $112,000 and $176,000 per year", (112000, 176000, "year")),
-        ("Between $112,000 and $176,000 per year plus equity", (112000, 176000, "year")),
-        ("The compensation range is between US$90k and US$120k", (90000, 120000, "year")),
-        ("This role pays between $28 and $35 an hour", (28, 35, "hour")),
-        ("Salary between USD 100,000 and USD 140,000", (100000, 140000, "year")),
-        ("salary between $90 and $120k", (90000, 120000, "year")),
-        ("You earn between £45,000 & £55,000 a year", (45000, 55000, "year")),
-        # a range that was read before is read the same
-        ("between $112,000 - $176,000 per year", (112000, 176000, "year")),
-        # money that is no pay, and never one of its ends alone
-        ("You manage a budget of between $50,000 and $150,000 a year", None),
-        ("Our customers spend between $20,000 and $60,000 per year with us", None),
-        ("Stores with sales between $20,000 and $50,000 trust us", None),
-        ("A bonus between $10,000 and $20,000 per year", None),
-        ("Companies that raised between $100,000 and $300,000", None),
-        ("Deals between $5 and $10 million. Salary: $90,000 a year", (90000, 90000, "year")),
-        ("Salary between $40,000 and $60,000 MXN", None),
-        ("Salary between $20,000 and $900,000", None),
-    ],
-)  # fmt: skip
-def test_between_a_and_b_is_a_range(text: str, expected: tuple[float, float, str] | None) -> None:
+PAY_BETWEEN = [
+    # both ends count, with and without a unit of time
+    ("The base salary is between $112,000 and $176,000.", (112000, 176000, "year")),
+    ("Pay is between $112,000 and $176,000 per year", (112000, 176000, "year")),
+    ("Between $112,000 and $176,000 per year plus equity", (112000, 176000, "year")),
+    ("The base pay for this role will be between $95,000 AND $120,000", (95000, 120000, "year")),
+    ("The compensation range is between US$90k and US$120k", (90000, 120000, "year")),
+    ("In Ohio, the salary is between US $90,000 and US $110,000", (90000, 110000, "year")),
+    ("This role pays between $28 and $35 an hour", (28, 35, "hour")),
+    ("Pay is between $45 per hour and $60 per hour", (45, 60, "hour")),
+    ("Salary between USD 100,000 and USD 140,000", (100000, 140000, "year")),
+    ("salary between $90 and $120k", (90000, 120000, "year")),
+    ("Salary between approx. $98,000 and $120,000 a year", (98000, 120000, "year")),
+    ("You will earn between £45,000 & £55,000 a year", (45000, 55000, "year")),
+    ("We pay between $120K and $150K DOE.", (120000, 150000, "year")),
+    # "A - B" is read as before, whatever stands in front of it
+    ("between $112,000 - $176,000 per year", (112000, 176000, "year")),
+    ("Our creators earn between $20,000 and $60,000 a year. Salary: $100,000 - $120,000.",
+     (100000, 120000, "year")),
+    ("On-target earnings between $200,000 and $240,000 (base salary $120,000 - $140,000)",
+     (120000, 140000, "year")),
+    ("Salary: $120,000 per year. Commission: between $40,000 and $60,000 a year",
+     (120000, 120000, "year")),
+    ("Clinics lose between $50,000 and $150,000 per year. Salary $130,000 per year.",
+     (130000, 130000, "year")),
+    ("Deals between $5 and $10 million. Salary: $90,000 a year", (90000, 90000, "year")),
+]  # fmt: skip
+NO_PAY_BETWEEN = [
+    # money that is not the pay, and never one of its ends alone
+    "You manage a budget of between $50,000 and $150,000 a year",
+    "Our customers spend between $20,000 and $60,000 per year with us",
+    "Companies pay between $10,000 and $30,000 a year for our service",
+    "Stores with sales between $20,000 and $50,000 trust us",
+    "Our payroll tool fits firms with wages between $50,000 and $90,000",
+    "Handle claims paid between $10,000 and $40,000",
+    "A bonus between $10,000 and $20,000 per year",
+    "Compensation: equity between $50,000 and $100,000",
+    "Relocation package between $10,000 and $20,000",
+    "You earn a commission between $20,000 and $30,000",
+    "Raise conversion rates for orders between $20 and $80",
+    "Companies that raised between $100,000 and $300,000",
+    # a unit that we do not know, or one that stands before the amount
+    "Monthly pay is between $10,000 and $14,000",
+    "Daily rate between $50 and $90",
+    "Pay is between $60 and $90 per visit",
+    "Pay between $20 and $25 per 30-minute lesson",
+    "Pay is between $10,000 per month and $14,000",
+    "Compensation between $40,000 and $60,000 for a 6-month contract",
+    # another money, and a range that cannot be one
+    "Salary between $40,000 and $60,000 MXN",
+    "Salary between $20,000 and $900,000",
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), PAY_BETWEEN)
+def test_between_a_and_b_is_a_range(text: str, expected: tuple[float, float, str]) -> None:
     s = find_salary(text)
-    assert (None if s is None else (s.min, s.max, s.period)) == expected
+    assert s is not None
+    assert (s.min, s.max, s.period) == expected
+
+
+@pytest.mark.parametrize("text", NO_PAY_BETWEEN)
+def test_between_a_and_b_is_not_always_the_pay(text: str) -> None:
+    assert find_salary(text) is None

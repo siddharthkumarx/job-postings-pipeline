@@ -138,7 +138,7 @@ def test_fixture_exercises_every_part(built: dict[str, Any]) -> None:
 def test_dashboard_open_roles_are_one_number(built: dict[str, Any]) -> None:
     html, truth = built["html"], built["truth"]
     kpi = re.search(
-        r'<span class="label">Open roles</span><span class="value">([\d,]+)</span>', html
+        r'<span class="label">Open roles</span> <span class="value">([\d,]+)</span>', html
     )
     assert kpi and _n(kpi[1]) == truth["open"]
     text = plain(html)

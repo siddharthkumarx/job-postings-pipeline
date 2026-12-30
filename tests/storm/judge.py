@@ -530,7 +530,7 @@ class Judge:
     def page(self, page: str, day: int, at: datetime) -> None:
         f = "dashboard"
         m = re.search(
-            r'Open roles</span><span class="value">([\d,]+)</span><span class="sub">latest run (\S+)<',
+            r'Open roles</span> <span class="value">([\d,]+)</span> <span class="sub">latest run (\S+)<',
             page,
         )
         if m is None:
@@ -543,7 +543,7 @@ class Judge:
         b = self.book(asof, known, when)
         now = b.open()
         self.check(day, f, "open roles", m.group(1), len(now))
-        kpi = dict(re.findall(r'class="label">([^<]+)</span><span class="value">([^<]+)<', page))
+        kpi = dict(re.findall(r'class="label">([^<]+)</span> <span class="value">([^<]+)<', page))
         data = [r for r in now if r.now()["family"] in DATA_ROLES]
         us = b.us(now)
         self.check(day, f, "companies", kpi.get("Companies tracked"), b.followed())

@@ -58,15 +58,20 @@ _RANGE = re.compile(
     + _NUM.format(n="b")
     + r"(?P<cur2>\s?(?:USD|CAD|AUD|NZD|SGD|GBP|EUR|INR)\b)?",
 )
-# "between $112,000 and $176,000": a range too, but only where the pay is meant (_is_said_pay):
-# a customer's budget and a store's revenue are written the same way.
+# "between $112,000 and $176,000": a range too, but only where the sentence says that it is the
+# pay (_is_said_pay): a budget and what customers spend are written the same way.
+_CODE = r"(?:(?:USD|US|CAD|AUD|NZD|SGD|GBP|EUR)\s?)?"
 _BETWEEN = re.compile(
-    r"(?<=(?i:between) )"
+    r"\b(?i:between)\s(?:(?:about|around|roughly|approximately|approx\.?)\s)?"
+    + _CODE
     + _CUR_PREFIX
     + r"\s?"
     + _NUM.format(n="a")
-    + r"\s?(?:USD|CAD|AUD|GBP|EUR)?(?:\s?/\s?(?:hr|hour|yr|year))?"
-    + r"\s?(?:and|&)\s?(?:CA\$|C\$|AU?\$|NZ\$|S\$|US\$|\$|£|€|₹|(?:USD|CAD|AUD|GBP|EUR|INR)\s?)?\s?"
+    + r"\s?(?:USD|CAD|AUD|GBP|EUR)?"
+    + r"(?P<unit>\s?(?:/|per |an |a )\s?(?:hour|hr|year|yr|annum|month|week|day)\b)?"
+    + r"\s?(?:(?i:and)|&)\s?"
+    + _CODE
+    + r"(?:CA\$|C\$|AU?\$|NZ\$|S\$|US\$|\$|£|€|₹)?\s?"
     + _NUM.format(n="b")
     + r"(?P<cur2>\s?(?:USD|CAD|AUD|NZD|SGD|GBP|EUR|INR)\b)?",
 )
@@ -156,20 +161,55 @@ _BUSINESS = re.compile(
     r"(?: about| around| up to)?\s*$", re.I)  # fmt: skip
 
 
+# The words that lead straight into "between": "the base salary for this role is", "you will earn".
+# "Pay" right before it is a noun only with a word that makes it one: "companies pay between ...".
+_LEADS_IN = re.compile(
+    r"(?:\b(?:salar(?:y|ies)|compensation|wages?|OTE|earnings|(?:hourly|pay|base|starting) rate"
+    r"|(?:base|annual|yearly|hourly|starting|expected|target|gross|total|the|your|our) pay|^pay"
+    r"|\bpay(?=\s(?:range|scale|band|for|is|will|ranges)\b))\b"
+    r"(?:\s(?:range|scale|band|rate|salary|pay))?"
+    r"(?:,?\s(?:for|in|at)\s[\w\s,'-]{1,60}?)?"
+    r"(?:\s(?:is|are|will|be|of|expected|to|ranges?|falls?|lands?|currently|typically|anywhere"
+    r"|somewhere))*\s?[:,]?"
+    r"|\b(?:role|position|job) pays"
+    r"|\b(?:you|we)(?:['’]ll| will)? (?:earn|make|pay|be paid))"
+    r"\s?(?:in\s)?$", re.I)  # fmt: skip
+_NOT_THE_PAY = re.compile(
+    r"\b(?:equity|stock|shares|RSUs?|options?|commissions?|variable|bonus(?:es)?|overtime"
+    r"|relocation|incentives?|stipends?|allowances?|severance|budget|household|incomes?"
+    r"|with (?:wages|salaries|earnings|compensation))\b",
+    re.I,
+)
+# Pay by the month, by the visit: an amount without a unit that we know is then no yearly pay.
+_OTHER_UNIT = re.compile(r"\b(?:month|week|dai|day|night)(?:ly)?\b|\bper\b|\beach\b", re.I)
+_OTHER_UNIT_AFTER = re.compile(
+    r"^\s?(?:per|each|every|for (?:each|every)|an?|off|bi-?weekly|semi-?\w+|/)"
+    r"|\b\d+[- ](?:month|week|day)s?\b",
+    re.I,
+)
+
+
 def _is_said_pay(text: str, m: re.Match[str]) -> bool:
-    """A unit of time follows the amount, or the sentence before it speaks of pay."""
+    """The sentence says that "between A and B" is the pay, and by the year or the hour when it
+    names no unit. In doubt it is not: a missing salary is better than a wrong one."""
+    before = _CLAUSE_END.split(text[max(0, m.start() - 90) : m.start()])[-1].lstrip()
     tail = text[m.end() : m.end() + 40]
-    if any(pat.search(tail) for _, pat in _PERIOD):
-        return True
-    before = _CLAUSE_END.split(text[max(0, m.start() - 90) : m.start()])[-1]
-    return bool(re.search(rf"{_PAY}|\bpays\b", before, re.I))
+    has_unit = any(pat.search(tail) for _, pat in _PERIOD)
+    if _NOT_THE_PAY.search(before) or _ON_TOP_AFTER.search(tail):
+        return False
+    if not has_unit and (
+        m.group("unit") or _OTHER_UNIT.search(before) or _OTHER_UNIT_AFTER.search(tail)
+    ):
+        return False
+    return bool(_LEADS_IN.search(before)) or (not before and has_unit)
 
 
 def _is_other_money(text: str, m: re.Match[str], lo: float) -> bool:
     """Money that is not the pay: of the company, of its customers, or paid on top of the pay."""
     if any(_MILLIONS.match(text, m.end(n)) for n in ("a", "b") if n in m.re.groupindex):
         return True
-    before = _CLAUSE_END.split(text[max(0, m.start() - 90) : m.start()])[-1]
+    start = m.start("cur")
+    before = _CLAUSE_END.split(text[max(0, start - 90) : start])[-1]
     if _BUSINESS.search(before):
         return True
     if lo >= MAX_ON_TOP:
@@ -193,7 +233,7 @@ _CODE_BEFORE = re.compile(r"\b(USD|US|CAD|AUD|NZD|SGD)\s?$")
 
 def _currency(text: str, m: re.Match[str]) -> tuple[str, bool] | None:
     """The currency, and whether it is only a bare "$". None: a money this reader does not know."""
-    before = text[max(0, m.start() - 5) : m.start()]
+    before = text[max(0, m.start("cur") - 5) : m.start("cur")]
     sign, code = m.group("cur").strip().upper(), (m.group("cur2") or "").strip().upper()
     ends = [m.end(n) for n in ("a", "b") if n in m.re.groupindex]
     if any(_UNKNOWN_AFTER.match(text, e) for e in ends):
@@ -218,25 +258,29 @@ def _salary(text: str, m: re.Match[str], lo: float, hi: float) -> Salary | None:
     return None
 
 
-def find_salary(text: str) -> Salary | None:
-    """The first amount in the text that can be the pay."""
-    between = list(_BETWEEN.finditer(text))
-    said = [m for m in between if _is_said_pay(text, m)]
-    for m in sorted([*_RANGE.finditer(text), *said], key=lambda m: m.start()):
-        lo = _num(m.group("a"), m.group("ak"))
+def _ends(m: re.Match[str]) -> tuple[float, float]:
+    lo = hi = _num(m.group("a"), m.group("ak"))
+    if "b" in m.re.groupindex:
         hi = _num(m.group("b"), m.group("bk"))
         if m.group("ak") and not m.group("bk") and hi < 1000:
             hi *= 1000
         if m.group("bk") and not m.group("ak") and lo < 1000:
             lo *= 1000
-        if found := _salary(text, m, min(lo, hi), max(lo, hi)):
-            return found
-    for m in _SINGLE.finditer(text):
-        # One end of a "between A and B" that is no pay is no pay either.
-        if any(b.start() <= m.start() < b.end() for b in between):
-            continue
-        value = _num(m.group("a"), m.group("ak"))
-        if found := _salary(text, m, value, value):
+    return min(lo, hi), max(lo, hi)
+
+
+def find_salary(text: str) -> Salary | None:
+    """The first amount in the text that can be the pay: "A - B" before any other wording."""
+    between = list(_BETWEEN.finditer(text))
+    # One end of a "between A and B" that is not the pay is not the pay either.
+    single = [
+        m
+        for m in _SINGLE.finditer(text)
+        if not any(b.start() <= m.start() < b.end() for b in between)
+    ]
+    said = [m for m in between if _is_said_pay(text, m)]
+    for m in [*_RANGE.finditer(text), *sorted([*said, *single], key=lambda m: m.start())]:
+        if found := _salary(text, m, *_ends(m)):
             return found
     return None
 
