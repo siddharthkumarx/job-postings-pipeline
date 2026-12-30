@@ -41,6 +41,11 @@ dev = [
 requires = ["uv_build>=0.11,<0.12"]
 build-backend = "uv_build"
 
+[tool.uv]
+# A new package version waits a week: a poisoned one is mostly found within days. For an urgent
+# security fix, name the package under exclude-newer-package.
+exclude-newer = "7 days"
+
 [tool.uv.build-backend]
 module-name = "jobpipe"
 
