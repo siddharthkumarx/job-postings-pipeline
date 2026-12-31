@@ -60,6 +60,7 @@ class RunStats:
     us_share: float
     salary_share: float
     reads_off_day: int = 0  # boards whose answer was read on another day
+    companies_hiring: int = 0  # companies with an open role; two boards of one are one company
     # Per provider: ads on the last published run and now, on the boards read both times.
     provider_listed: dict[str, tuple[int, int]] = field(default_factory=dict)
 
@@ -208,7 +209,8 @@ def collect(duckdb_path: Path, run_date: date, last_published: str | None = None
         o = con.execute(
             "select count(*) filter (where is_open), "
             "count(*) filter (where first_seen = ? and not left_censored), "
-            "count(*) filter (where close_confirmed_on = ?) from gold.fct_job_postings",
+            "count(*) filter (where close_confirmed_on = ?), "
+            "count(distinct company_name) filter (where is_open) from gold.fct_job_postings",
             [d, d],
         ).fetchone()
         flow = flow_asof(con, run_date)
@@ -247,6 +249,7 @@ def collect(duckdb_path: Path, run_date: date, last_published: str | None = None
         us_share=float(q[7] or 0),
         salary_share=float(q[8] or 0),
         reads_off_day=int(b[2]),
+        companies_hiring=int(o[3]),
         provider_listed={p: (int(was), int(now)) for p, was, now in listed},
     )
 

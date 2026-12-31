@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from jobpipe import schedule
+from jobpipe import day, schedule
 
 PUBLIC_DIR = Path("public")
 PUBLIC_TABLES = [
@@ -50,17 +50,26 @@ SUMMARY_QUERIES: dict[str, str] = {
         select role_family, seniority, remote_type, count(*) as open_roles,
                count(salary_min_usd_annual) as with_salary,
                round(median((salary_min_usd_annual + salary_max_usd_annual) / 2), 0)
-                   as median_salary_usd
+                   as median_salary_usd,
+               -- the same for the US alone: what the page and the README show
+               count(salary_min_usd_annual) filter (where country_code = 'US')
+                   as with_salary_us,
+               round(median((salary_min_usd_annual + salary_max_usd_annual) / 2)
+                   filter (where country_code = 'US'), 0) as median_salary_us_usd
         from gold.mart_data_roles where is_open group by 1, 2, 3 order by 1, 2, 3""",
     "salary_bands": "select * from gold.mart_salary_bands order by role_family, seniority",
     "days_open_bands": "select * from gold.mart_days_open_bands order by role_family, band_order",
     "top_companies_open_roles": """
-        select company_name, provider, open_postings, open_us_postings
-        from gold.dim_company order by open_postings desc, company_name, provider limit 100""",
+        -- a company with two job boards of one provider is one company
+        select company_name, provider, sum(open_postings) as open_postings,
+               sum(open_us_postings) as open_us_postings
+        from gold.dim_company group by 1, 2
+        order by open_postings desc, company_name, provider limit 100""",
     # Companies are the tracked ones: each has a line in the latest run's board log.
     "providers": """
         select provider, count(*) as companies, sum(open_postings) as open_postings,
-               sum(open_us_postings) as open_us_postings
+               sum(open_us_postings) as open_us_postings,
+               count(distinct company_name) filter (where open_postings > 0) as companies_hiring
         from gold.dim_company where company_id in (
             select company_id from silver.stg_board_runs
             where run_date = (select max(run_date) from history.int_run_calendar))
@@ -156,7 +165,12 @@ def site_files(duckdb_path: Path, public_dir: Path, site_dir: Path) -> dict[str,
         )
         month = (month - timedelta(days=1)).replace(day=1)
     keys = ("first_run", "last_published", "jobs_tracked", "rows_today", "companies_tracked")
-    index = {k: st[k] for k in keys} | {"license": "CC BY-NC 4.0", "files": files}
+    more = ("companies_hiring", "boards_gone", "boards_read")
+    index = (
+        {k: st[k] for k in keys}
+        | {k: st.get(k) for k in more}
+        | {"license": "CC BY-NC 4.0", "files": files}
+    )
     (out_dir / "index.json").write_text(json.dumps(index, indent=2) + "\n")
     return index
 
@@ -263,6 +277,10 @@ def status(
         "jobs_tracked": (last_pub or {}).get("open_postings"),
         "rows_today": (last_pub or {}).get("postings_listed"),
         "companies_tracked": (last_pub or {}).get("companies"),
+        # D-032: the companies with an open role, and the job boards that are left to read.
+        "companies_hiring": (last_pub or {}).get("companies_hiring"),
+        "boards_gone": (last_pub or {}).get("boards_gone"),
+        "boards_read": (last_pub or {}).get("boards_ok"),
         "schedule": on_time,
         "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
@@ -295,7 +313,7 @@ def write_status(
         ),
         # File names stay (public URLs); labels name what the number is (D-020).
         "jobs-tracked": _badge("open roles", f"{jobs:,}" if jobs else "n/a", "0E8A7D"),
-        "rows-today": _badge("listed today", f"{rows:,}" if rows else "n/a", "0E8A7D"),
+        "rows-today": _badge("listed in the last run", f"{rows:,}" if rows else "n/a", "0E8A7D"),
     }
     sched = st.get("schedule") or {}
     if sched.get("on_time_since") and sched.get("slots"):
@@ -316,10 +334,12 @@ def write_status(
 # "Open roles" always means gold.fct_job_postings.is_open on the latest run. It splits into
 # three parts that add up exactly:
 #   listed today       listed in the latest run (history.int_postings_daily)
-#   missing once       not listed, its board was read OK today: the first miss, closed only
-#                      after a second (D-011)
-#   on unread boards   not listed, its board was not read OK today: a failed read is never a
-#                      miss, so the posting keeps its open state
+#   missing once       not listed, its board was read OK in that run: the first miss, closed
+#                      only after a second (D-011)
+#   on unread boards   not listed, its board was not read OK in that run: a failed read is never
+#                      a miss, so the posting keeps its open state
+# Boards that no longer exist are not read either, but none of these roles is on one (D-023):
+# ``boards_gone`` says how many of ``boards_unread`` they are.
 OPEN_ROLES_SQL = """
 with latest as (select max(run_date) as d from history.int_run_calendar),
 listed as (
@@ -334,8 +354,16 @@ read_ok as (
     select distinct b.company_id from silver.stg_board_runs as b, latest
     where b.run_date = latest.d and b.status = 'ok'
 ),
+gone as (
+    select distinct b.company_id from silver.stg_board_runs as b, latest
+    where b.run_date = latest.d and b.status <> 'ok' and exists (
+        select 1 from history.int_board_gone as g
+        where g.company_id = b.company_id and g.gone_on <= latest.d
+            and (g.back_on is null or g.back_on > latest.d))
+),
 f as (
-    select l.posting_key is not null as is_listed, r.company_id is not null as board_read
+    select l.posting_key is not null as is_listed, r.company_id is not null as board_read,
+        p.company_name
     from gold.fct_job_postings as p
     left join listed as l using (posting_key)
     left join read_ok as r using (company_id)
@@ -348,12 +376,14 @@ select
     count(*) filter (where not is_listed and board_read),
     count(*) filter (where not is_listed and not board_read),
     (select count(*) from tracked),
-    (select count(*) from read_ok)
+    (select count(*) from read_ok),
+    (select count(*) from gone),
+    count(distinct company_name)
 from f
 """
 OPEN_ROLES_KEYS = (
     "run_date", "open_roles", "listed_today", "missing_once", "on_unread_boards", "boards",
-    "boards_read",
+    "boards_read", "boards_gone", "companies_hiring",
 )  # fmt: skip
 
 
@@ -378,7 +408,7 @@ with ranked as (
         coalesce(f.city || ', ' || f.state_code, f.state_code, f.location_raw) as location,
         f.remote_type, f.salary_min_usd_annual, f.salary_max_usd_annual, f.first_seen,
         f.job_url, d.open_postings,
-        row_number() over (partition by f.company_id order by f.salary_max_usd_annual desc,
+        row_number() over (partition by f.company_name order by f.salary_max_usd_annual desc,
                            f.posting_key) as rn
     from gold.fct_job_postings f
     join gold.dim_company d using (company_id)
@@ -407,7 +437,8 @@ limit 1
 
 
 def changes_today(con: Any) -> list[dict[str, Any]]:
-    """Top changes between the latest run date and the one before it."""
+    """Top changes between the latest run date and the one before it (whatever the reader's
+    today is: the file keeps its name because others may read it)."""
     dates = [
         r[0]
         for r in con.execute(
@@ -491,6 +522,7 @@ def readme_extracts(duckdb_path: Path, public_dir: Path) -> dict[str, Any]:
         example = dict(zip(cols, row, strict=True)) if row else {}
         changes = changes_today(con)
         open_now = open_roles(con)
+        facts = day.facts(con)
         q = con.execute(
             """with today as (
                  select d.*, f.salary_min_usd_annual as pub_salary
@@ -536,4 +568,5 @@ def readme_extracts(duckdb_path: Path, public_dir: Path) -> dict[str, Any]:
     (summary / "data_roles.json").write_text(json.dumps(data_roles, indent=2) + "\n")
     (summary / "quality.json").write_text(json.dumps(quality, indent=2) + "\n")
     (summary / "open_roles.json").write_text(json.dumps(open_now, indent=2) + "\n")
+    (summary / "day.json").write_text(json.dumps(facts, indent=2) + "\n")
     return {"sample": len(sample), "changes": len(changes), "example": bool(example)}

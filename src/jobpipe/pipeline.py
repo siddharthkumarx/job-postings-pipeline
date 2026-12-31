@@ -298,17 +298,18 @@ def _finish(
     publish.append_run(where.public_dir / "runs.jsonl", entry)
     publish.write_status(where.public_dir, today)
     if where is not paths:
-        # The dashboard was first built before this run was logged; build it again so its
-        # status line and run count include this run. A failure keeps the first build.
-        try:
-            _build_site(where)
-        except Exception as exc:
-            log.warning("dashboard re-render skipped: %s: %s", type(exc).__name__, exc)
         try:
             publish.site_files(paths.duckdb, where.public_dir, where.site_dir)
         except Exception as exc:  # a copy of the dataset: never worth a lost day
             log.warning("files for the dashboard's address: %s: %s", type(exc).__name__, exc)
             shutil.rmtree(where.site_dir / "data", ignore_errors=True)
+        # The dashboard was first built before this run was logged; build it again so its
+        # status line and run count include this run, and it links the files that are there.
+        # A failure keeps the first build.
+        try:
+            _build_site(where)
+        except Exception as exc:
+            log.warning("dashboard re-render skipped: %s: %s", type(exc).__name__, exc)
         _put_in_place(where.site_dir, paths.site_dir)
         _put_in_place(where.public_dir, paths.public_dir)
     return Outcome(status, entry)
@@ -391,6 +392,7 @@ def build_and_gate(
                 "us_share": round(stats.us_share, 4),
                 "salary_share": round(stats.salary_share, 4),
                 "companies": stats.boards_total,
+                "companies_hiring": stats.companies_hiring,
             }
         )
         reasons += guards.evaluate(stats, previous)
