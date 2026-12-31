@@ -3,8 +3,9 @@
 It imports nothing from ``src/`` or ``dbt/``, asks no database, and reads only what is public:
 the page with its data files, the files of the repository, and the stored daily files of the
 Releases page. The rules are those of the documents (docs/decisions.md, docs/data-contracts.md);
-the one table it shares with the pipeline is the published list of role names
-(``dbt/seeds/role_taxonomy.csv``), because that table is the definition of a role.
+the three tables it shares with the pipeline are published lists that are the definition of a
+name: the roles and the levels (``dbt/seeds/role_taxonomy.csv``, ``seniority_rules.csv``) and the
+companies (``seeds/boards.csv``).
 
     python scripts/recount.py                              # the live page and this checkout
     python scripts/recount.py --page site --assets DIR     # a page that was built here
@@ -34,6 +35,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 PAGE = "https://jobs.steadydata.co/"
@@ -132,11 +135,13 @@ class Public:
 # ---- the table, and the history counted from the stored days -------------------------------
 
 
-def role_rules(root: Path) -> list[tuple[str, re.Pattern[str], re.Pattern[str] | None]]:
-    with (root / "dbt/seeds/role_taxonomy.csv").open(encoding="utf-8") as fh:
+def title_rules(
+    root: Path, name: str, field: str
+) -> list[tuple[str, re.Pattern[str], re.Pattern[str] | None]]:
+    with (root / f"dbt/seeds/{name}.csv").open(encoding="utf-8") as fh:
         rows = sorted(csv.DictReader(fh), key=lambda r: int(r["priority"]))
     return [
-        (r["role_family"], re.compile(r["pattern"]),
+        (r[field], re.compile(r["pattern"]),
          re.compile(r["exclude_pattern"]) if r["exclude_pattern"] else None)
         for r in rows
     ]  # fmt: skip
@@ -419,7 +424,7 @@ class History:
 
 # ---- the page as a tree --------------------------------------------------------------------
 
-VOID = {"meta", "link", "br", "img", "input", "hr", "circle", "line", "path", "rect", "stop"}
+VOID = {"meta", "link", "br", "img", "input", "hr", "line", "path", "rect", "stop"}
 
 
 class Node:
@@ -483,6 +488,7 @@ FIXED = re.compile(
     r"1080|©\s*\d+|Python 3\.\d+|WOFF2|D-\d{3}|10K<n<100K|#[0-9A-Fa-f]{6}\b|"
     # rules and promises: no counts
     r"counts 2,080 times|fewer than 20 salaries|07:41 UTC|within 24 hours|"
+    r"at least 40% technical titles|"
     r"[Uu]p to 1,000 (?:real )?rows|within 48 hours|^\d\. "
 )
 
@@ -537,6 +543,7 @@ class Counted:
         self.h, self.st, self.runs, self.manifest = history, st, runs, manifest
         self.taxonomy, self.tracked = rules_id, boards
         self.files: dict[str, int] = {}  # month -> bytes of its file
+        self.rows_in_files = 0
         self.day = history.days[-1]
         k = self.k = len(history.days) - 1
         self.table = table
@@ -642,29 +649,35 @@ class Counted:
         }  # fmt: skip
 
     def delays(self) -> dict[str, Any]:
-        """Hours after 07:41 UTC of each day's first published start, over the last 14 days."""
+        """Hours after 07:41 UTC of each day's first published start, over the last 14 days; a
+        day whose first run was started by hand says nothing about the scheduler."""
         starts: dict[date, list[datetime]] = defaultdict(list)
+        hand: set[datetime] = set()
         for r in self.runs:
             if r.get("kind", "daily") == "daily" and r["status"] == "published":
-                starts[date.fromisoformat(r["run_date"])].append(
-                    datetime.fromisoformat(r["started_at"]).astimezone(UTC)
-                )
+                at = datetime.fromisoformat(r["started_at"]).astimezone(UTC)
+                starts[date.fromisoformat(r["run_date"])].append(at)
+                if r.get("event", "schedule") != "schedule":
+                    hand.add(at)
         end = max(
             date.fromisoformat(r["run_date"])
             for r in self.runs
             if r.get("kind", "daily") == "daily"
         )
-        hours, delivered = [], 0
+        hours, delivered, by_hand = [], 0, 0
         for back in range(14):
             d = end - timedelta(days=back)
             due = datetime(d.year, d.month, d.day, 7, 41, tzinfo=UTC)
             delivered += d in starts
             after = sorted(s for s in starts.get(d, []) if s >= due and s.date() == d)
-            if after:
+            if after and after[0] in hand:
+                by_hand += 1
+            elif after:
                 hours.append((after[0] - due).total_seconds() / 3600)
         first = min(date.fromisoformat(r["run_date"]) for r in self.runs)
         return {
             "days": min(14, (end - first).days + 1), "delivered": delivered,
+            "runs": len(hours), "by_hand": by_hand,
             "min": f"{half_up(min(hours), 1)}" if hours else "",
             "median": f"{half_up(median(hours) or 0, 1)}" if hours else "",
             "max": f"{half_up(max(hours), 1)}" if hours else "",
@@ -704,6 +717,8 @@ class Page:
         for table in self.root.all("table"):
             self.table(table)
         self.folds(self.root, "page, list", "tr")
+        self.whole()
+        self.late()
         self.sentences()
 
     def mark(self, node: Node) -> None:
@@ -722,6 +737,97 @@ class Page:
         for name in counted.keys() - {n for n, _ in shown}:
             if NUMBER.search(counted[name]) and counted[name] not in ("0", "0%"):
                 self.out.add(where, f"{name} is left out", "", counted[name])
+
+    def whole(self) -> None:
+        """A number that is gone: every tile and every chart stands on the page."""
+        tiles = [li.text for li in self.root.all("li", "kpi")]
+        charts = [cap.text for cap in self.root.all("figcaption")]
+        c = self.c
+        enough: dict[str, Any] = {
+            "pay by role": self.pay_by("role_family"),
+            "pay by level": self.pay_by("seniority"),
+            "days open": c.days_open(),
+            "age": c.ages(),
+        }
+        for what, want, have in (("tile", MUST_TILES, tiles), ("chart", MUST_CHARTS, charts)):
+            for name, words in want.items():
+                if not enough.get(name, True):
+                    continue
+                there = any(re.match(words, x.lower()) for x in have)
+                self.out.add(f"page, {what}s", name, "there" if there else "missing", "there")
+
+    def late(self) -> None:
+        """The sentence that a script shows when the next run is not in: its hour and its days."""
+        note = next((p for p in self.root.all("p") if p.attrs.get("data-due")), None)
+        if note is None:
+            return
+        due = datetime.combine(self.c.day + timedelta(days=1), datetime.min.time(), UTC)
+        due += timedelta(hours=9, minutes=41)  # two hours after the time of the schedule
+        self.out.add("page, late note", "from when it shows", note.attrs["data-due"],
+                     f"{due:%Y-%m-%dT%H:%M:%SZ}")  # fmt: skip
+        known = [
+            (rf"The run of {DAY} is not in", the_day(self.c.day + timedelta(days=1))),
+            (rf"the numbers of {DAY}", the_day(self.c.day)),
+        ]
+        for name in ("data-late", "data-old"):
+            self.out.text("page, late note", note.attrs.get(name, ""), known)
+
+    def drawn(self, where: str, title: str, fig: Node) -> None:
+        """Does a bar say what its number says? Lengths against the largest number of the chart,
+        ranges against the scale above them, and the words shown at a touch."""
+        bars = []
+        for li in fig.all("li"):
+            bar = li.one("span", "bar") or li.one("span", "col")
+            value = li.one(cls="bar-value") or li.one(cls="col-value")
+            size = re.search(r"([\d.]+)%", bar.attrs.get("style", "")) if bar else None
+            number = NUMBER.search(value.text) if value else None
+            if bar and value and size and number:
+                bars.append((float(size.group(1)), float(number.group(0).replace(",", "")),
+                             value.text, bar.attrs.get("title", "")))  # fmt: skip
+        top = max((v for _, v, _, _ in bars), default=0) or 1
+        wrong = said = 0
+        for size, v, text, tip in bars:
+            rounded = 100 / top if text.endswith("%") else 0.06  # "29%" was drawn from 28.91%
+            wrong += abs(size - max(0.5, 100 * v / top)) > max(rounded, 0.51 if v == 0 else 0)
+            said += NUMBER.findall(tip.rpartition(": ")[2]) != NUMBER.findall(text)
+        if bars:
+            self.out.add(where, f"{len(bars)} bars, another length than their number", str(wrong),
+                         "0")  # fmt: skip
+            self.out.add(where, f"{len(bars)} bars, another number at a touch", str(said), "0")
+        self.scale(where, title, fig)
+
+    def scale(self, where: str, title: str, fig: Node) -> None:
+        ticks = [
+            (float(s.group(1)), float(k.group(1)))
+            for x in fig.all(cls="range-ticks") for y in x.all("span")
+            if (s := re.search(r"left:([\d.]+)%", y.attrs.get("style", "")))
+            and (k := re.fullmatch(r"\$(\d+)k", y.text))
+        ]  # fmt: skip
+        if len(ticks) < 2:
+            return
+        (x0, k0), (x1, k1) = ticks[0], ticks[-1]
+        per = (x1 - x0) / (k1 - k0)
+        pay = self.pay_by("seniority" if re.search(r"by (seniority|level)", title.lower())
+                          else "role_family")  # fmt: skip
+        wrong = n = 0
+        for li in fig.all("li"):
+            name, box = li.one(cls="bar-label"), li.one(cls="range-track")
+            if name is None or box is None:
+                continue
+            have = pay.get(name.text)
+            q = [usd_k(quantile(have, x)) for x in (0.25, 0.75, 0.5)] if have else []
+            shown = re.findall(r"\$\d+k", box.attrs.get("title", ""))
+            if q:  # the page names the three in one order or the other
+                low_to_high = [q[0], q[2], q[1]]
+                shown.sort(key=lambda x: int(x[1:-1]))
+                self.out.add(where, f"{name.text}, at a touch", " ".join(shown),
+                             " ".join(low_to_high))  # fmt: skip
+            left = [re.findall(r"([\d.]+)%", s.attrs.get("style", "")) for s in box.all("span")]
+            at = [float(left[0][0]), float(left[0][0]) + float(left[0][1]), float(left[1][0])]
+            for x, k in zip(at, q, strict=False):
+                n += 1
+                wrong += abs(x - (x0 + per * (float(k[1:-1]) - k0))) > 0.6 * per + 0.2
+        self.out.add(where, f"{n} marks at another place than their amount", str(wrong), "0")
 
     def tiles(self) -> None:
         for li in self.root.all("li", "kpi"):
@@ -746,6 +852,7 @@ class Page:
             else:
                 self.rows(where, chart_rows(fig), counted)
         self.folds(fig, where, "li")
+        self.drawn(where, title, fig)
         for ticks in fig.all(cls="range-ticks"):
             self.out.add(where, "scale", ticks.text, "", "fixed")
         if cap and NUMBER.search(title):
@@ -827,6 +934,29 @@ class Page:
                 continue
             self.out.add(where, f"{m.group(1)}, {m.group(2)}", m.group(3),
                          n0(series[m.group(1)][days.index(m.group(2))]))  # fmt: skip
+        dots: dict[str, list[tuple[float, float, float]]] = defaultdict(list)
+        for dot in svg.all("circle"):
+            m = re.fullmatch(r"(.+) · (\S+): ([\d,]+)", dot.text)
+            if m:
+                dots[m.group(1)].append((date.fromisoformat(m.group(2)).toordinal(),
+                    float(m.group(3).replace(",", "")), float(dot.attrs["cy"])))  # fmt: skip
+        points = [x for v in dots.values() for x in v]
+        if points:
+            most = max(v for _, v, _ in points) or 1
+            box = re.findall(r"[\d.]+", svg.attrs.get("viewbox", "0 0 640 200"))
+            high = float(box[3])
+            wrong = sum(abs(y - (high - 10 - (high - 20) * v / most)) > 0.06 for _, v, y in points)
+            self.out.add(where, f"{len(points)} points at another height than their number",
+                         str(wrong), "0")  # fmt: skip
+        drawn = series or {}
+        if len({id(v) for v in drawn.values()}) == 1:  # one line under one of two names
+            name = next((x for x in drawn if x in dots), "Listed")
+            drawn = {name: next(iter(drawn.values()))}
+        for name, have in drawn.items():
+            first = 1 if name.startswith("New") else 2 if name.startswith("Closed") else 0
+            old = "vs" in title  # the page before D-032 drew the days nobody could count
+            self.out.add(where, f"{name}, days drawn", str(len(dots[name])),
+                         str(len(have) if old else max(0, len(have) - first)))  # fmt: skip
         values = series or {}
         for end in fig.all(cls="end-label"):
             words, _, on = end.text.partition(" on ")
@@ -964,6 +1094,30 @@ class Page:
                 self.out.text(f"page, {what}", meta.attrs.get("content", ""), known)
 
 
+MUST_TILES = {
+    "open roles": r"open roles \d",
+    "companies": r"companies (?:hiring|with open roles|tracked) \d",
+    "share in the US": r"open roles in the us \d",
+    "US roles with salary": r"us roles with (?:salary|pay) \d",
+    "open data roles": r"open data roles \d",
+    "daily runs": r"daily runs delivered \d",
+}
+MUST_CHARTS = {
+    "listed per run": r"postings listed per run",
+    "new and closed": r"new (?:and|vs) closed",
+    "role families": r"open roles by role family",
+    "job boards": r"open roles by job.board",
+    "data roles": r"open data roles (?!by)",
+    "data roles by level": r"open data roles by (?:level|seniority)",
+    "states": r"open us data roles|.*top states",
+    "pay by role": r"us salaries by role|annual usd salary, us roles",
+    "pay by level": r"(?:us salaries|annual usd salary) by (?:level|seniority)",
+    "days open": r"days (?:open|that closed)",
+    "age": r"age of ",
+    **{NAMES[f]: rf"{NAMES[f].lower()}: " for f in DATA_ROLES},
+}
+
+
 def band(days: int) -> str:
     return next(name for top, name in BANDS if days <= top)
 
@@ -1095,6 +1249,18 @@ def SENTENCES(c: Counted) -> list[tuple[str, Callable[..., Any]]]:  # noqa: N802
          lambda *_: [n0(c.unread_there), long_day(c.day)[:-5]]),
         (r"([\d,]+) roles? left the count", lambda: n0(c.on_gone)),
         (r"no run of (.+?): the new", lost_days(c, only_last=False)),
+        (r"no numbers of (.+?): the new", lost_days(c, only_last=False)),
+        (rf"seen since {DAY}", the_day(first)),
+        (r"the list has ([\d,]+) job boards", lambda: n0(c.boards)),
+        (r"(\d+) public (?:job-board )?APIs", lambda: str(len(c.tracked))),
+        (r"100K<n<(1)M", lambda: "1" if 100_000 < c.rows_in_files < 1_000_000 else "0"),
+        (r"[Oo]ver the last (\d+) days it started ([\d,]+) runs? ([\d.]+) to ([\d.]+) hours late "
+         r"\(median ([\d.]+) hours\), and (\d+) were started by hand",
+         lambda: [str(late["days"]), n0(late["runs"]), late["min"], late["max"], late["median"],
+                  str(late["by_hand"])]),
+        (r"[Oo]ver the last (\d+) days it started ([\d.]+) to ([\d.]+) hours late "
+         r"\(median ([\d.]+) hours\)",
+         lambda: [str(late["days"]), late["min"], late["max"], late["median"]]),
         (r"no run of (.+?), so the new", lost_days(c, only_last=True)),
         (r"those of ([\d,]+) days", lambda: n0((c.day - c.h.days[-2]).days)),
         (rf"There are ([\d,]+)% (more|fewer) open roles than on {DAY}",
@@ -1217,7 +1383,7 @@ def balance(c: Counted) -> str:
 
 
 def minutes(c: Counted) -> float:
-    last = next(r for r in reversed(c.runs) if r["status"] == "published" and r.get("ingest"))
+    last = next(r for r in reversed(c.runs) if r["status"] == "published")
     return float(last["duration_s"]) / 60
 
 
@@ -1261,6 +1427,8 @@ def check_status(st: dict[str, Any], c: Counted, out: Report) -> None:
         "companies_hiring": c.companies_open, "boards_gone": c.boards_gone,
         "boards_read": c.boards_ok,
     }  # fmt: skip
+    for name in sorted((want.keys() | {"schedule", "updated_at"}) - st.keys()):
+        out.add("status.json", name, "no such key", "a key")
     for name, value in st.items():
         if name in want:
             out.add("status.json", name, str(value), str(want[name]))
@@ -1328,6 +1496,19 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
         path = root / "public/summary" / name
         return list(csv.DictReader(io.StringIO(path.read_text()))) if path.exists() else []
 
+    def whole(name: str, fields: tuple[str, ...], want: Iterable[Any]) -> None:
+        """No row is left out and none stands there twice."""
+        have = Counter(tuple(r[f] for f in fields) for r in read(name))
+        keys = {k if isinstance(k, tuple) else (k,) for k in want}
+        for key in sorted(keys - have.keys()):
+            out.add(f"summary/{name}", " ".join(key), "no row", "a row")
+        twice = sum(n > 1 for n in have.values())
+        out.add(f"summary/{name}", "rows that stand there twice", str(twice), "0")
+
+    def keys_of(name: str, have: Iterable[str], want: Iterable[str]) -> None:
+        for key in sorted(set(want) - set(have)):
+            out.add(f"summary/{name}", key, "no such key", "a key")
+
     def compare(name: str, label: str, shown: dict[str, str], want: dict[str, Any]) -> None:
         for field, y in want.items():
             x = shown.get(field, "")
@@ -1346,8 +1527,12 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
                 r["state_code"] if r["country_code"] == "US" else None
             )
     weeks = weekly(c, places)
-    rows = read("weekly_open_roles_by_family.csv")
-    for r in rows:
+    some = {k for k, v in weeks["family"].items() if any(v)}
+    whole("weekly_open_roles_by_family.csv", ("week_start", "role_family"), some)
+    whole("data_roles_weekly.csv", ("week_start", "role_family"),
+          (k for k in some if k[1] in DATA_ROLES))  # fmt: skip
+    whole("weekly_open_roles_by_state.csv", ("week_start", "state_code"), weeks["state"])
+    for r in read("weekly_open_roles_by_family.csv"):
         want = weeks["family"].get((r["week_start"], r["role_family"]), [0, 0, 0])
         compare("weekly_open_roles_by_family.csv", f"{r['week_start']} {r['role_family']}", r,
                 dict(zip(FLOWS, want, strict=True)))  # fmt: skip
@@ -1372,6 +1557,7 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
             for f in (r["role_family"], "all"):
                 for s in (r["seniority"], "all"):
                     groups[(f, s)].append(r)
+    whole("salary_bands.csv", ("role_family", "seniority"), groups)
     for r in read("salary_bands.csv"):
         have = groups.get((r["role_family"], r["seniority"]), [])
         pay = c.pay(have)
@@ -1387,6 +1573,7 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
         if r["closed_on"] is not None and not r["left_censored"]:
             spans["all"].append(r["days_open"])
             spans[r["role_family"]].append(r["days_open"])
+    whole("days_open_bands.csv", ("role_family", "band"), ((f, b) for f in spans for _, b in BANDS))
     for r in read("days_open_bands.csv"):
         have_d = spans.get(r["role_family"], [])
         n = sum(band(int(d)) == r["band"] for d in have_d)
@@ -1394,6 +1581,8 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
             "closed_postings": n, "share": half_up(n / len(have_d), 4) if have_d else 0,
             "median_days_open": median(have_d),
         })  # fmt: skip
+    parts = ("role_family", "seniority", "remote_type")
+    whole("data_roles_current.csv", parts, {tuple(r[f] for f in parts) for r in c.data})
     for r in read("data_roles_current.csv"):
         have = [x for x in c.data
                 if (x["role_family"], x["seniority"], x["remote_type"])
@@ -1408,11 +1597,14 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
         })  # fmt: skip
     live = Counter((r["company_name"], r["provider"]) for r in c.open)
     us = Counter((r["company_name"], r["provider"]) for r in c.us)
+    first = sorted(live, key=lambda x: (-live[x], *x))[:100]
+    whole("top_companies_open_roles.csv", ("company_name", "provider"), first)
     for r in read("top_companies_open_roles.csv"):
         at = (r["company_name"], r["provider"])
         compare("top_companies_open_roles.csv", r["company_name"], r,
                 {"open_postings": live[at], "open_us_postings": us[at]})  # fmt: skip
     by_p, us_p = Counter(r["provider"] for r in c.open), Counter(r["provider"] for r in c.us)
+    whole("providers.csv", ("provider",), c.tracked)
     for r in read("providers.csv"):
         p = r["provider"]
         compare("providers.csv", p, r, {
@@ -1420,6 +1612,7 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
             **({"companies_hiring": c.hiring_on(p)} if "companies_hiring" in r else {}),
         })  # fmt: skip
     mix = c.count(c.open, "remote_type")
+    whole("remote_mix.csv", ("remote_type",), mix)
     for r in read("remote_mix.csv"):
         compare("remote_mix.csv", r["remote_type"], r, {"open_roles": mix[r["remote_type"]]})
     tops = {
@@ -1429,6 +1622,9 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
     pay_edits, title_edits = edits(c)
     totals = {"new_total": len(c.new), "closed_total": len(c.closed),
               "salary_changed": pay_edits, "title_changed": title_edits}  # fmt: skip
+    best = {("most_new", x) for x, _ in company_tops(c.new, c)[:3]}
+    best |= {("most_closed", x) for x, _ in company_tops(c.closed, c)[:2]}
+    whole("changes_today.csv", ("kind", "company"), best | {(x, "") for x in totals})
     for r in read("changes_today.csv"):
         if r["kind"] in totals:
             compare("changes_today.csv", r["kind"], r, {"count": totals[r["kind"]]})
@@ -1441,7 +1637,9 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
                 "missing_once": c.missing_once, "on_unread_boards": c.on_unread,
                 "boards": c.boards, "boards_read": c.boards_ok, "boards_unread": c.unread,
                 "boards_gone": c.boards_gone, "companies_hiring": c.companies_open}  # fmt: skip
-        for name, value in json.loads(path.read_text()).items():
+        shown_o = json.loads(path.read_text())
+        keys_of("open_roles.json", shown_o, want)
+        for name, value in shown_o.items():
             out.add("summary/open_roles.json", name, str(value), str(want.get(name, "")),
                     "" if name in want else "not checked")  # fmt: skip
     path = root / "public/summary/day.json"
@@ -1449,7 +1647,10 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
         check_day(json.loads(path.read_text()), c, out)
     path = root / "public/summary/data_roles.json"
     if path.exists():
-        for r in json.loads(path.read_text()):
+        lines = json.loads(path.read_text())
+        keys_of("data_roles.json", (r["role_family"] for r in lines),
+                {r["role_family"] for r in c.data})  # fmt: skip
+        for r in lines:
             rows_ = [x for x in c.data if x["role_family"] == r["role_family"]]
             mid = median(c.pay(rows_))
             shown = {k: "" if v is None else str(v) for k, v in r.items()}
@@ -1467,7 +1668,9 @@ def check_summaries(root: Path, c: Counted, out: Report) -> None:
                   "country_unknown": sum(r["country_code"] is None for r in on_day),
                   "role_other": sum(r["role_family"] == "other" for r in on_day),
                   "companies_with_postings": len({r["company_id"] for r in on_day})}  # fmt: skip
-        for name, value in json.loads(path.read_text()).items():
+        shown_q = json.loads(path.read_text())
+        keys_of("quality.json", shown_q, want_q)
+        for name, value in shown_q.items():
             out.add("summary/quality.json", name, str(value), str(want_q.get(name, "")),
                     "" if name in want_q else "not checked")  # fmt: skip
 
@@ -1499,11 +1702,55 @@ def check_day(shown: dict[str, Any], c: Counted, out: Report) -> None:
                     "same" if quiet and h.quiet(p) else "not checked")  # fmt: skip
 
 
+WORK_NAMES = {"remote": "Remote", "hybrid": "Hybrid", "onsite": "On-site", "unknown": "Not stated"}
+
+
+def place_of(r: dict[str, Any]) -> str:
+    """ "Austin, TX", or the state alone, or what the ad says."""
+    if r["city"] and r["state_code"]:
+        return f"{r['city']}, {r['state_code']}"
+    return str(r["state_code"] or r["location_raw"] or "")
+
+
+def short(shown: str, whole: str) -> str:
+    """The counted text, cut where the shown one is cut with "…"."""
+    whole = whole.replace("|", "/")
+    cut = shown.rstrip("…").rstrip()
+    return shown if shown.endswith("…") and len(cut) >= 12 and whole.startswith(cut) else whole
+
+
+def real_value(name: str, shown: str, value: Any) -> str:
+    """The value of the table as the README's dictionary writes it."""
+    if value is None:
+        return "empty while the job is open" if name.startswith("clos") else "empty"
+    if name == "job_url":
+        return f"[link]({value})"
+    if name in ("posting_key", "company_id"):
+        return f"`{value[:12]}…`"
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, float):
+        return f"{value:.0f}" if value == int(value) else str(value)
+    if isinstance(value, datetime):
+        value = str(value.astimezone(UTC))
+    return short(shown, str(value))
+
+
 def check_rows(root: Path, c: Counted, text: str, out: Report) -> str:
     """The real rows of the README's table and the real job of its dictionary, field by field;
     returns the text without them."""
     by_url: dict[str, dict[str, Any]] = {r["job_url"]: r for r in c.open}
-    left, shown_rows = [], 0
+    best = sample_rows(c)[:5]
+    path = root / "public/summary/sample_postings.csv"
+    if path.exists():
+        where = "summary/sample_postings.csv"
+        rows = list(csv.DictReader(io.StringIO(path.read_text(encoding="utf-8"))))
+        out.add(where, "rows", str(len(rows)), str(len(best)))
+        for shown, r in zip(rows, best, strict=False):
+            want = r | {"location": place_of(r)}
+            for name, value in shown.items():
+                out.add(where, f"{r['company_name']}, {name}", value, str(want[name]))
+    left, shown_rows, fields = [], 0, 0
     path = root / "public/summary/example_posting.json"
     job = json.loads(path.read_text()) if path.exists() else {}
     real = c.table.get(job.get("posting_key", ""), {})
@@ -1511,24 +1758,35 @@ def check_rows(root: Path, c: Counted, text: str, out: Report) -> str:
         have = real.get(name)
         if isinstance(have, datetime):
             have, value = have.astimezone(UTC), datetime.fromisoformat(value).astimezone(UTC)
-        out.add("README, dictionary", name, str(value), str(have))
+        out.add("summary/example_posting.json", name, str(value), str(have))
     for line in text.splitlines():
         url = re.search(r"\]\((https?://[^)\s]+)\)", line)
         cells = [x.strip() for x in re.split(r"(?<!\\)\|", line)[1:-1]]
         if line.startswith("| `") and len(cells) >= 3:
-            continue  # the dictionary, compared above
+            name = cells[0].strip("`")
+            if name in real:
+                fields += 1
+                want_v = real_value(name, cells[-1], real[name])
+                out.add("README, dictionary", name, cells[-1], want_v)
+            continue
         if line.startswith("|") and url and len(cells) == 6 and url.group(1) in by_url:
             r = by_url[url.group(1)]
             shown_rows += 1
-            out.add("README, real rows", "company", cells[0], r["company_name"])
+            title = cells[1][1:].partition("](")[0]
             lo, hi = r["salary_min_usd_annual"], r["salary_max_usd_annual"]
             pay = f"${n0(lo)}" if lo == hi else f"${n0(lo)} to ${n0(hi)}"
-            out.add("README, real rows", f"{r['company_name']}, pay", cells[4], pay)
-            out.add("README, real rows", f"{r['company_name']}, first seen", cells[5],
-                    r["first_seen"].isoformat())  # fmt: skip
+            for name, x, y in (
+                ("company", cells[0], r["company_name"]),
+                ("title", title, short(title, r["title"])),
+                ("place", cells[2], short(cells[2], place_of(r))),
+                ("work type", cells[3], WORK_NAMES[r["remote_type"]]), ("pay", cells[4], pay),
+                ("first seen", cells[5], r["first_seen"].isoformat()),
+            ):  # fmt: skip
+                out.add("README, real rows", f"{r['company_name']}, {name}", x, y)
             continue
         left.append(line)
-    best = sample_rows(c)
+    if real:
+        out.add("README, dictionary", "fields of the table", str(fields), str(len(real)))
     for r in best[:shown_rows]:
         there = r["job_url"] in text
         out.add("README, real rows", f"{r['company_name']}: the best paid data role of one of the "
@@ -1577,6 +1835,10 @@ def check_text(name: str, text: str, c: Counted, out: Report) -> None:
                 out.text(name, line, known)
 
 
+PICTURES = ("hero.svg", "hero-square.svg", "pipeline.svg", "maintenance-loop.svg",
+            "data-roles.svg", "dbt-lineage.svg", "dashboard.png")  # fmt: skip
+
+
 def check_pictures(root: Path, c: Counted, out: Report) -> None:
     roles = c.count(c.data, "role_family")
     pay_of = {f: usd_k(median(c.pay(r for r in c.data if r["role_family"] == f)))
@@ -1605,6 +1867,11 @@ def check_pictures(root: Path, c: Counted, out: Report) -> None:
         *SENTENCES(c),
     ]  # fmt: skip
     rows = sample_rows(c)
+    past = root / "docs/incidents.md"
+    incidents = " ".join(past.read_text(encoding="utf-8").split()) if past.exists() else ""
+    for name in PICTURES:
+        out.add("assets", name, "there" if (root / "assets" / name).exists() else "missing",
+                "there")  # fmt: skip
     for path in sorted((root / "assets").glob("*.svg")):
         tree = Tree(re.sub(r"<style.*?</style>", "", path.read_text(encoding="utf-8"), flags=re.S))
         texts = [t.text for t in tree.root.all() if t.tag in ("text", "title", "desc") and t.text]
@@ -1634,9 +1901,22 @@ def check_pictures(root: Path, c: Counted, out: Report) -> None:
             elif NUMBER.fullmatch(t) and texts[n + 1 : n + 2] and "open roles" in texts[n + 1]:
                 out.add(path.name, f"{t} {texts[n + 1]}", t, n0(len(c.open)))
             elif NUMBER.search(t):
-                out.text(path.name, t, known)
-    if (root / "assets/dashboard.png").exists():
-        out.add("dashboard.png", "a picture of the page, made on Mondays", "", "", "not checked")
+                for said_ in re.split(r"(?<=[.!?]) ", t):
+                    story = re.sub(r"^Incident (\d{4}-\d\d-\d\d): ", "", said_)
+                    if story in incidents:
+                        what = "text of docs/incidents.md: " + story[:60]
+                        out.add(path.name, what, story, "", "not checked")
+                    else:
+                        out.text(path.name, said_, known)
+    for name, what in (
+        ("dashboard.png", "a picture of the page, made on Mondays"),
+        ("social-preview.png", "the picture of a link to the repository"),
+    ):
+        if (root / "assets" / name).exists():
+            out.add(name, f"{what}: no program reads it here", "", "", "not checked")
+    if (root / "media").is_dir():
+        out.add("media", "the video shows the numbers of the day on which it was made", "", "",
+                "not checked")  # fmt: skip
 
 
 def check_feed(public: Public, index: dict[str, Any], bodies: dict[str, bytes], c: Counted,
@@ -1646,6 +1926,8 @@ def check_feed(public: Public, index: dict[str, Any], bodies: dict[str, bytes], 
             "jobs_tracked": len(c.open), "rows_today": c.listed, "companies_tracked": c.boards,
             "companies_hiring": c.companies_open, "boards_gone": c.boards_gone,
             "boards_read": c.boards_ok}  # fmt: skip
+    for name in sorted((want.keys() | {"license", "files"}) - index.keys()):
+        out.add("data/index.json", name, "no such key", "a key")
     for name, value in index.items():
         if name in want:
             out.add("data/index.json", name, str(value), str(want[name]))
@@ -1744,6 +2026,192 @@ def check_pay(public: Public, c: Counted, out: Report) -> None:
     out.add("table", f"{label}, wrong amount in dollars", str(wrong_sum), "0")
 
 
+STATE_NAMES = """
+    alabama:AL alaska:AK arizona:AZ arkansas:AR california:CA colorado:CO connecticut:CT
+    delaware:DE florida:FL georgia:GA hawaii:HI idaho:ID illinois:IL indiana:IN iowa:IA kansas:KS
+    kentucky:KY louisiana:LA maine:ME maryland:MD massachusetts:MA michigan:MI minnesota:MN
+    mississippi:MS missouri:MO montana:MT nebraska:NE nevada:NV new-hampshire:NH new-jersey:NJ
+    new-mexico:NM new-york:NY north-carolina:NC north-dakota:ND ohio:OH oklahoma:OK oregon:OR
+    pennsylvania:PA rhode-island:RI south-carolina:SC south-dakota:SD tennessee:TN texas:TX
+    utah:UT vermont:VT virginia:VA washington:WA west-virginia:WV wisconsin:WI wyoming:WY
+    district-of-columbia:DC"""
+STATES = dict(re.findall(r"([a-z-]+):([A-Z]{2})", STATE_NAMES))
+# "Amsterdam, NH" is Noord-Holland and "Munich, DE" is Germany: cities of the ads that stand
+# with a code which is a US state as well.
+ABROAD = {"amsterdam", "buenos aires", "montreal", "munich", "ottawa", "stuttgart", "tel-aviv",
+          "toronto"}  # fmt: skip
+HOW = re.compile(r"^(?:hybrid|on-?site|in[- ]office)\s*-\s*", re.I)
+US = {"us", "usa", "u.s.", "united states", "united states of america"}
+CITY_NAMES = {"new york city": "New York", "nyc": "New York", "washington dc": "Washington",
+              "washington d.c.": "Washington"}  # fmt: skip
+WORK = (
+    ("hybrid", r"hybrid"),
+    ("remote", r"remote"),
+    ("onsite", r"on-?site|office|in[- ]person"),
+)
+PLACE_WORK = (("hybrid", r"hybrid"), ("remote", r"remote|anywhere|work from home|wfh"))
+KINDS = (
+    ("intern", r"intern"),
+    ("part_time", r"part"),
+    ("contract", r"contract|freelance|consult"),
+    ("temporary", r"temp|seasonal|fixed"),
+    ("full_time", r"full|perm|regular|salaried"),
+)
+TITLE_REMOTE = re.compile(
+    r"\([^()]*\bremote\b[^()]*\)|(\s[-–—]|,) ?(us |uk )?remote\s*($|\()|\bremote$", re.I
+)
+NOT_REMOTE = re.compile(
+    r"hybrid|on-?site|remote[- ]eligible|remote (pilot|sensing|vehicle|handling)|\bor \w+ remote",
+    re.I,
+)
+
+
+def first_kind(text: str | None, kinds: Iterable[tuple[str, str]], none: str) -> str:
+    return next((k for k, words in kinds if text and re.search(words, text.lower())), none)
+
+
+def us_place(text: str, hint: str | None) -> tuple[str, str] | None:
+    """ "Austin, TX" and "Austin, Texas, United States": the state and the city, where the place
+    says it in this plain way. None for every other way to write a place."""
+    parts = [x.strip() for x in HOW.sub("", text).split(",")]
+    if parts[0].lower() in ABROAD or re.search(r" or |^hybrid$", parts[0], re.I):
+        return None
+    if len(parts) == 3 and parts[2].lower() in US:
+        parts = parts[:2]
+    if len(parts) != 2 or not re.fullmatch(r"[A-Za-z .'-]+", parts[0]):
+        return None
+    if hint and hint.lower() not in US:
+        return None
+    code = STATES.get(parts[1].lower().replace(" ", "-"))
+    if parts[1] in STATES.values():
+        code = parts[1]
+    if code is None or parts[1].lower() in ("new york", "washington") or parts[1] == "LA":
+        return None  # "San Francisco, New York": a state or a second city, nobody can say here
+    return code, CITY_NAMES.get(parts[0].lower(), parts[0])
+
+
+RAW = ("provider", "board", "posting_id", "title", "department", "location_raw", "country_hint",
+       "workplace_type_raw", "employment_type", "job_url", "desc_remote_hint",
+       "desc_seniority_hint", *PAY)  # fmt: skip
+
+
+def check_fields(public: Public, c: Counted, levels: list[Any], company: dict[Any, str],
+                 out: Report) -> None:  # fmt: skip
+    """The fields of every job once more from the ad as it was stored on its last day."""
+    wrong: Counter[str] = Counter()
+    seen: Counter[str] = Counter()
+    last: dict[date, dict[tuple[str, str, str], dict[str, Any]]] = defaultdict(dict)
+    for r in c.table.values():
+        last[r["last_seen"]][(r["provider"], r["board"], r["posting_id"])] = r
+
+    def look(name: str, shown: Any, want: Any) -> None:
+        seen[name] += 1
+        wrong[name] += shown != want
+
+    for d, jobs in sorted(last.items()):
+        file = public.asset(f"postings_{d}.parquet")
+        if file is None:
+            continue
+        ads = pq.read_table(file, columns=list(RAW))
+        ads = ads.filter(pc.is_in(ads["posting_id"], value_set=pa.array([k[2] for k in jobs])))
+        for ad in ads.to_pylist():
+            r = jobs.get((ad["provider"], ad["board"], ad["posting_id"]))
+            if r is None:
+                continue
+            title = " ".join(ad["title"].translate(UNSEEN).split())
+            place = (ad["location_raw"] or "").strip()
+            look("link", r["job_url"], ad["job_url"])
+            look("department", r["department"], (ad["department"] or "").strip() or None)
+            look("place text", r["location_raw"], place or None)
+            look("employment type", r["employment_type"],
+                 first_kind(ad["employment_type"], KINDS, "unknown"))  # fmt: skip
+            if (r["provider"], r["board"]) in company:
+                look("company name", r["company_name"], company[(r["provider"], r["board"])])
+            level = next(
+                (x for x, yes, no in levels if yes.search(title) and not (no and no.search(title))),
+                None,
+            )
+            look("level", r["seniority"], level or ad["desc_seniority_hint"] or "mid")
+            # who says so first: the board, the place, the title, the text, a named city
+            says = first_kind(ad["workplace_type_raw"], WORK, "") or first_kind(
+                place, PLACE_WORK, ""
+            )
+            if not says and TITLE_REMOTE.search(title) and not NOT_REMOTE.search(title):
+                says = "remote"
+            says = says or ad["desc_remote_hint"] or ("onsite" if r["city"] else "unknown")
+            look("remote or not", r["remote_type"], says)
+            where = us_place(place, ad["country_hint"])
+            if where and "remote" not in place.lower():
+                look("US state and city", ("US", r["state_code"], r["city"]), ("US", *where))
+                look("country", r["country_code"], "US")
+            kind = next((x for x in ("api", "desc") if ad[f"{x}_salary_min"] is not None
+                         and ad[f"{x}_salary_period"] is not None), "")  # fmt: skip
+            if r["salary_min"] is not None:
+                lo, hi, money, per = (ad.get(f"{kind}_salary_{x}")
+                                      for x in ("min", "max", "currency", "period"))  # fmt: skip
+                look("pay as in the ad", tuple(r[f"salary_{x}"] for x in ("min", "max", "currency",
+                     "period")), (lo, lo if hi is None else hi, money, per))  # fmt: skip
+            elif kind:
+                f = YEARLY[ad[f"{kind}_salary_period"]]
+                ends = [ad[f"{kind}_salary_{x}"] for x in ("min", "max")]
+                ends = [x * f for x in ends if x is not None]
+                fine = ad[f"{kind}_salary_currency"] == "USD" and all(
+                    10_000 <= x <= 2_000_000 for x in ends
+                )
+                look("pay left empty without a reason", fine, False)
+    for name in sorted(seen):
+        out.add("table, against the ads", f"{name} ({seen[name]:,} jobs), another one in the files",
+                str(wrong[name]), "0")  # fmt: skip
+    texts = [r["location_raw"] or "" for r in c.table.values()]
+    rest = sum(us_place(x, None) is None or "remote" in x.lower() for x in texts)
+    out.add("table, against the ads", "jobs whose place is written in another way than "
+            "'Austin, TX': country, state and city", str(rest), "", "not checked")  # fmt: skip
+
+
+# ---- what must be there --------------------------------------------------------------------
+
+SUMMARIES = {
+    "weekly_open_roles_by_family.csv", "weekly_open_roles_by_state.csv", "data_roles_weekly.csv",
+    "data_roles_current.csv", "salary_bands.csv", "days_open_bands.csv", "providers.csv",
+    "top_companies_open_roles.csv", "remote_mix.csv", "changes_today.csv", "sample_postings.csv",
+    "open_roles.json", "day.json", "data_roles.json", "quality.json", "example_posting.json",
+}  # fmt: skip
+BADGES = {"days-running", "last-run", "missed-runs", "jobs-tracked", "rows-today"}
+
+
+def check_presence(public: Public, root: Path, index: dict[str, Any], c: Counted,
+                   out: Report) -> None:  # fmt: skip
+    """A number that is gone is as wrong as a false one: files, badges and links that lack."""
+
+    def there(where: str, want: Iterable[str], have: Iterable[str]) -> None:
+        have = set(have)
+        for name in sorted(want):
+            out.add(where, name, "there" if name in have else "missing", "there")
+
+    there("public/summary", SUMMARIES, (p.name for p in (root / "public/summary").glob("*")))
+    there("public/badges", BADGES, (p.stem for p in (root / "public/badges").glob("*.json")))
+    # a file for the month of the newest run and for the three before it, from the first run on
+    first, month, want = c.h.days[0], c.day.replace(day=1), []
+    while len(want) < 4 and month >= first.replace(day=1):
+        want.append(f"job_postings_{month:%Y-%m}.parquet")
+        month = (month - timedelta(days=1)).replace(day=1)
+    there("data/index.json, files", want, (f["name"] for f in index["files"]))
+    for name in ("README.md", "docs/dataset-card.md"):
+        file = root / name
+        if not file.exists():
+            continue
+        links = set(re.findall(r"\]\(([^)#:\s]+)(?:#[^)]*)?\)", file.read_text(encoding="utf-8")))
+        there(f"{name}, links to files of the repository", links,
+              (x for x in links if (file.parent / x).exists()))  # fmt: skip
+    if not public.page.startswith("http"):
+        html = public.of_page("index.html").decode()
+        links = set(re.findall(r'(?:href|src)="([^"#:]+)"', html))
+        there("page, links to its own files", links,
+              (x for x in links if (Path(public.page) / x).exists()))  # fmt: skip
+        anchors = set(re.findall(r'href="#([^"]+)"', html))
+        there("page, jumps", anchors, re.findall(r'\bid="([^"]+)"', html))
+
+
 # ---- all of it -----------------------------------------------------------------------------
 
 
@@ -1776,7 +2244,8 @@ def recount(page: str, root: Path, assets: Path) -> tuple[Report, Counted]:
                for r in boards("removed.csv") if r.get("provider")}  # fmt: skip
     tracked = {(r["provider"], r["board"]) for r in boards("boards.csv")}
     days = stored_days(date.fromisoformat(index["first_run"]), last, assets, runs)
-    history = History(public, days, removed, tracked, role_rules(root))
+    families = title_rules(root, "role_taxonomy", "role_family")
+    history = History(public, days, removed, tracked, families)
     manifest_file = public.asset(f"manifest_{last}.json")
     manifest = json.loads(manifest_file.read_text()) if manifest_file else {}
     with (root / "dbt/seeds/role_taxonomy.csv").open(encoding="utf-8") as fh:
@@ -1784,8 +2253,13 @@ def recount(page: str, root: Path, assets: Path) -> tuple[Report, Counted]:
     asked = Counter(p for (p, _), at in history.boards.items() if at in history.status[-1])
     c = Counted(table, history, st, runs, manifest, asked, version)
     c.files = {name[-15:-8]: len(body) for name, body in bodies.items()}
+    c.rows_in_files = sum(pq.read_metadata(io.BytesIO(b)).num_rows for b in bodies.values())
     check_table(c, out)
     check_pay(public, c, out)
+    company = {(r["provider"], r["board"]): r["company"] for r in boards("boards.csv")
+               if r.get("company")}  # fmt: skip
+    check_fields(public, c, title_rules(root, "seniority_rules", "seniority"), company, out)
+    check_presence(public, root, index, c, out)
     Page(public.of_page("index.html").decode(), c, out)
     check_status(st, c, out)
     check_feed(public, index, bodies, c, out)
