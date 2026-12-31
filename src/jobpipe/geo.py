@@ -391,7 +391,7 @@ _STATE_SUFFIX = re.compile(
 # What boards write after the state: "Red Oak, TX.", "Dublin, CA (HQ)", "Meridian, ID 83642",
 # "Arvada, CO - US", "Hayward, CA -  Onsite", "Washington, DC - Secret clearance required".
 _AFTER_STATE = re.compile(
-    r"\s*(?:\.|\([^)]*\)|\s\d{5}(?:-\d{4})?|,?\s+(?:USA?|United States)|\s+HQ"
+    r"\s*(?:\.|\([^)]*\)|\s\d{5}(?:-\d{4})?|,?\s+(?:USA?|United States(?: of America)?)|\s+HQ"
     r"|\s*[-–]\s*(?:USA?|hybrid|on-?site|[^,;]*clearance required))\s*$",
     re.IGNORECASE,
 )

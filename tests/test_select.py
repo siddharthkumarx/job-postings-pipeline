@@ -1,3 +1,4 @@
+import csv
 from pathlib import Path
 
 from jobpipe.recon.select import (
@@ -144,3 +145,17 @@ def test_the_names_in_the_list_are_what_the_rules_make() -> None:
     assert not [n for n in shown if _BOARD_LABEL.search(n)]
     # Two boards of one company, both read on purpose: the company counts once.
     assert sorted({n for n in shown if shown.count(n) > 1}) == ["Rithum", "Tenstorrent"]
+
+
+def test_two_companies_never_share_one_name() -> None:
+    """The page counts companies by name: two boards with one name are one company. Tempo of
+    San Diego (tempoenergy.com) and the board tempo-xyz are two."""
+    boards: dict[str, set[str]] = {}
+    with Path("seeds/boards.csv").open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            boards.setdefault(r["company"].lower(), set()).add(r["board"])
+    shared = {name: tokens for name, tokens in boards.items() if len(tokens) > 1}
+    assert shared == {
+        "rithum": {"rithum", "rithumliboard"},
+        "tenstorrent": {"tenstorrent", "tenstorrentuniversity"},
+    }

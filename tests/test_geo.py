@@ -97,6 +97,7 @@ def test_a_code_is_read_with_its_city(country: str, places: list[str]) -> None:
         ("Bellevue, NE - Top Secret clearance required", "NE", "Bellevue"),
         ("US | Illinois | Chicago", "IL", "Chicago"),
         ("Colorado, USA", "CO", None),
+        ("Allentown, Pennsylvania, United States of America", "PA", "Allentown"),
         # New York alone is the city, as before.
         ("New York - Hybrid", "NY", "New York"),
         ("New York HQ", "NY", "New York"),

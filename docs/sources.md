@@ -1465,7 +1465,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `tavus` | Tavus | 19 | 100% | Common Crawl + YC directory; tech 58%; name from yc |
 | ashby | `teamworks` | Teamworks | 15 | 80% | Common Crawl; tech 40%; name from board name |
 | ashby | `goteleport` | Teleport | 20 | 95% | Common Crawl; tech 60%; name from reviewed |
-| ashby | `tempo-xyz` | Tempo | 12 | 100% | Common Crawl; tech 58%; name from reviewed |
+| ashby | `tempo-xyz` | Tempo.xyz | 12 | 100% | Common Crawl; tech 58%; name from reviewed |
 | ashby | `tenex` | Tenex | 41 | 93% | Common Crawl; tech 71%; name from board name; also on ashby `tenexlabs` (22 jobs); kept the larger board |
 | ashby | `tennr` | Tennr | 25 | 100% | Common Crawl + YC directory; tech 48%; name from yc |
 | ashby | `tensorwave` | TensorWave | 42 | 100% | Common Crawl; tech 71%; name from reviewed |

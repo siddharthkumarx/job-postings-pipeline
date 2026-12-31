@@ -1414,7 +1414,7 @@ ashby,tapcart,Tapcart,board name,10,10,1.0,0.6,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tavus,Tavus,yc,19,19,1.0,0.579,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,teamworks,Teamworks,board name,15,12,0.8,0.4,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,goteleport,Teleport,reviewed,20,19,0.95,0.6,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,tempo-xyz,Tempo,reviewed,12,11,1.0,0.583,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,tempo-xyz,Tempo.xyz,reviewed,12,11,1.0,0.583,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tenex,Tenex,board name,41,38,0.927,0.707,cc:CC-MAIN-2026-21,also on ashby `tenexlabs` (22 jobs); kept the larger board,2026-11-04
 ashby,tennr,Tennr,yc,25,25,1.0,0.48,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,tensorwave,TensorWave,reviewed,42,42,1.0,0.714,cc:CC-MAIN-2026-21,,2026-11-04
