@@ -15,7 +15,8 @@ def test_readme_renders_without_placeholders(tmp_path: Path) -> None:
     text = readme.render(out=out)
     assert readme.check_rendered(text) == []
     order = [
-        "# US tech hiring data, checked every day", "## What you get", "### What changed today",
+        "# US tech hiring data, checked every day", "## What you get",
+        "### What changed since the run before",
         "## Why you can trust this data", "## How it works", "## What broke and how I fixed it",
         "## Who uses data like this", "## Want this for your own sites?", "## FAQ",
         "## Data dictionary", "<summary><b>For engineers</b></summary>",
@@ -111,7 +112,7 @@ def test_visuals_size_text_and_motion(name: str) -> None:
 def test_second_source_shows_real_result_and_flat_badges(tmp_path: Path) -> None:
     text = readme.render(out=tmp_path / "README.md")
     assert "shown here after each run" not in text
-    assert re.search(r"Latest run \(\d{4}-\d{2}-\d{2}\): \d+ of \d+ matched", text)
+    assert re.search(r"On \d{4}-\d{2}-\d{2}, \d+ of \d+ matched", text)
     assert "flat-square" not in text
     assert "img.shields.io/endpoint?url=" in text
 

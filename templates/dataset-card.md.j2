@@ -22,13 +22,13 @@ configs:
 
 # US tech job postings (daily)
 
-Open jobs at {{ companies | num }} US tech companies, collected every day from their public Greenhouse, Lever and Ashby job boards by the source-available pipeline [{{ cfg.public_repo }}](https://github.com/{{ cfg.public_repo }}). The latest run, on {{ run_date }}, counts {{ open_jobs | num }} open roles{% if open_line %}: {{ open_line }}{% endif %}.
+Open jobs {{ at_companies }}, collected every day from the public Greenhouse, Lever and Ashby job boards by the source-available pipeline [{{ cfg.public_repo }}](https://github.com/{{ cfg.public_repo }}). The run of {{ run_date }} counts {{ open_jobs | num }} open roles{% if open_line %}: {{ open_line }}{% endif %}.
 
 ## Dataset summary
 
-- **One row per job posting ever seen.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
+- **One row per job posting.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
 - **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. It is refreshed every day of the month. A job stands as of the run that wrote the file last (`as_of` in the metadata of the file), so an older file can say that a job closed after its month.
-- **Coverage:** {{ by_provider.greenhouse | num }} companies on Greenhouse, {{ by_provider.ashby | num }} on Ashby and {{ by_provider.lever | num }} on Lever. How they were chosen is in [docs/sources.md](https://github.com/{{ cfg.public_repo }}/blob/{{ cfg.branch }}/docs/sources.md).
+- **Coverage:** a list of {{ boards | num }} company job boards, {{ by_provider.greenhouse | num }} on Greenhouse, {{ by_provider.ashby | num }} on Ashby and {{ by_provider.lever | num }} on Lever{% if boards_gone %}; {{ boards_gone | num }} of them no longer exist{% endif %}. How they were chosen is in [docs/sources.md](https://github.com/{{ cfg.public_repo }}/blob/{{ cfg.branch }}/docs/sources.md).
 
 ## Fields
 
@@ -48,8 +48,9 @@ The full contract (types, keys, guarantees, versioning policy) is in [docs/data-
 
 ## Known limitations
 
-- Only companies that use Greenhouse, Lever or Ashby are covered, and the 1,500 were chosen by a documented rule (mostly US roles, mostly tech titles).
-- Salary is present only when the company publishes it (in the posting data or the description).
+- Only companies that use Greenhouse, Lever or Ashby are covered, and the {{ boards | num }} were chosen by a documented rule (mostly US roles, mostly tech titles).
+- Salary is present only when the company publishes it (in the posting data or the description). It is shown as a full year's amount: an hour counts 2,080 times, for part-time jobs too.
+- Each ad counts as one role. The same job advertised twice, or on two job boards of one company, counts twice, and so does an ad that only collects applications for later.
 - Days open are known exactly only for postings first seen after the pipeline started; earlier postings are flagged `left_censored`.
 - Role family and seniority come from title rules and can be wrong for unusual titles.
 

@@ -24,8 +24,8 @@ from jobpipe.site import build as site_build
 from jobpipe.visuals import build as visuals
 
 LINE = re.compile(
-    r"([\d,]+) open = ([\d,]+) listed today \+ ([\d,]+) missing once \(closed after a 2nd miss\)"
-    r" \+ ([\d,]+) on ([\d,]+) boards? not read today"
+    r"([\d,]+) open = ([\d,]+) listed \+ ([\d,]+) missing once \(closed after a 2nd miss\)"
+    r" \+ ([\d,]+) on ([\d,]+) boards? not read"
 )
 # A number labelled "open roles" either way round; shares ("open roles: 13%") are not counts.
 FIGURES = (
@@ -61,11 +61,11 @@ def plain(html: str) -> str:
 
 
 def chart_values(html: str, caption: str) -> list[int]:
+    """Every value of a bar chart, the rows that fold out included."""
     head = f"<figcaption>{re.escape(caption)}</figcaption>"
-    fig = re.search(head + r'<ul class="hbars" role="list">(.*?)</ul>', html)
+    fig = re.search(head + r"(.*?)</figure>", html)
     assert fig, caption
-    values = re.findall(r'<span class="bar-value">([^<]+)</span>', fig[1])
-    return [_n(v.split(" ")[0]) for v in values]
+    return [_n(v) for v in re.findall(r'<span class="bar-value">([\d,]+)', fig[1])]
 
 
 @pytest.fixture(scope="module")
@@ -143,14 +143,15 @@ def test_dashboard_open_roles_are_one_number(built: dict[str, Any]) -> None:
     assert kpi and _n(kpi[1]) == truth["open"]
     text = plain(html)
     assert figures(text) and set(figures(text)) == {truth["open"]}, where(text)
-    # the reconciliation line sits right under the headline figures and adds up
+    # the reconciliation line folds out right under the headline figures and adds up
     overview = plain(html.split('id="overview"')[1].split("</section>")[0])
     (parts,) = line_parts(overview)
     o, listed, missed, unread, boards = parts
     assert o == listed + missed + unread == truth["open"]
     assert listed == truth["listed"] == built["stats"].postings_listed
     assert boards == built["stats"].boards_total - built["stats"].boards_ok
-    assert f"{built['stats'].boards_ok:,} boards read in the latest run" in text
+    read, asked = built["stats"].boards_ok, built["stats"].boards_total
+    assert f"{read:,} of {asked:,} job boards read" in text
     # charts that split open roles add up to it
     assert sum(chart_values(html, "Open roles by job-board provider")) == truth["open"]
     assert sum(chart_values(html, "Open roles by role family")) == truth["open"]
@@ -167,7 +168,10 @@ def test_badges_and_status_name_each_number(built: dict[str, Any]) -> None:
     open_b = json.loads((badges / "jobs-tracked.json").read_text())
     listed_b = json.loads((badges / "rows-today.json").read_text())
     assert (open_b["label"], _n(open_b["message"])) == ("open roles", truth["open"])
-    assert (listed_b["label"], _n(listed_b["message"])) == ("listed today", truth["listed"])
+    assert (listed_b["label"], _n(listed_b["message"])) == (
+        "listed in the last run",
+        truth["listed"],
+    )
 
 
 @pytest.mark.parametrize("doc", ["readme", "card", "hero"])
@@ -181,8 +185,8 @@ def test_readme_card_and_hero_use_the_same_number(built: dict[str, Any], doc: st
         assert parts[0] == parts[1] + parts[2] + parts[3] == truth["open"]
         assert parts[1] == truth["listed"]
     if doc == "readme":
-        today = text.split("### What changed today")[1].split("\n## ")[0]
-        assert line_parts(today), "reconciliation line belongs in the today section"
+        changes = text.split("### What changed since the run before")[1].split("\n## ")[0]
+        assert line_parts(changes), "reconciliation line belongs with the changes"
         assert "badge('rows-today')" not in text and "rows-today.json" not in text
         assert "[![Open roles](" in text and "jobs-tracked.json" in text
 

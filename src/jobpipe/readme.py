@@ -22,6 +22,7 @@ from urllib.parse import quote
 import jinja2
 import yaml
 
+from jobpipe.plain import whole
 from jobpipe.readme_data import ReadmeData, load
 
 ROOT_TEMPLATES = Path("templates")
@@ -40,7 +41,7 @@ WORKTYPE = {"remote": "Remote", "hybrid": "Hybrid", "onsite": "On-site", "unknow
 
 def _num(v: Any) -> str:
     try:
-        return f"{int(float(v)):,}"
+        return whole(float(v))
     except (TypeError, ValueError):
         return "0"
 
@@ -55,7 +56,7 @@ def _salary(row: dict[str, str]) -> str:
     if not lo:
         return "Not published"
     lo_f, hi_f = float(lo), float(hi or lo)
-    return f"${lo_f:,.0f} to ${hi_f:,.0f}" if hi_f != lo_f else f"${lo_f:,.0f}"
+    return f"${whole(lo_f)} to ${whole(hi_f)}" if hi_f != lo_f else f"${whole(lo_f)}"
 
 
 def _example(name: str, value: Any) -> str:
@@ -95,28 +96,29 @@ PLAIN_MEANINGS = {
     "location_raw": "Main location as the company wrote it",
     "country_code": "Country code (US, GB …); empty if unknown",
     "state_code": "US state code, for US jobs",
-    "city": "City, when it can be read from the location",
+    "city": "City, when it can be read from the location; the first one when it names several",
     "remote_type": "Remote, hybrid, on-site, or not stated",
     "employment_type": "Full-time, part-time, contract, internship, temporary, or not stated",
     "salary_min": "Lowest salary as published, in its own currency and period",
     "salary_max": "Highest salary as published",
     "salary_currency": "Currency of the published salary",
     "salary_period": "Whether the published salary is per year, month, week, day or hour",
-    "salary_min_annual": "Lowest salary converted to a yearly amount",
-    "salary_max_annual": "Highest salary converted to a yearly amount",
+    "salary_min_annual": "Lowest salary as a full year's amount (an hour counts 2,080 times, "
+    "for part-time jobs too)",
+    "salary_max_annual": "Highest salary as a full year's amount, worked out in the same way",
     "salary_min_usd_annual": "Lowest yearly salary in US dollars",
     "salary_max_usd_annual": "Highest yearly salary in US dollars",
     "salary_source": "Where the salary came from: the job board's salary field or the ad text",
     "fx_rate_date": "Date of the official exchange rate used for the dollar conversion",
     "job_url": "Link to the original posting",
-    "published_at": "When the company published or last updated the posting",
+    "published_at": "When the job board says the posting was published or created",
     "first_seen": "First day the job was seen",
     "last_seen": "Last day the job was seen",
     "closed_on": "First day the job was missing (counted as closed once it is missing two "
     "days in a row)",
     "close_confirmed_on": "Day the job was counted as closed: the second day in a row it was "
     "missing",
-    "is_open": "Whether the job was open in the latest run",
+    "is_open": "Whether the job was open in the run that wrote the file",
     "days_open": "Days the job has been open so far, or was open in total",
     "left_censored": "Yes if the job was already open on the first day it was tracked",
     "version_count": "How many times the title, location or salary changed, plus one",
@@ -162,7 +164,9 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
     return {
         "cfg": cfg,
         "badge": badge,
-        "companies": d.companies,
+        "at_companies": d.at_companies,
+        "not_published": d.not_published,
+        "notes": d.notes,
         "open_jobs": d.open_jobs,
         "open_line": d.open_line,
         "run_date": d.run_date,
@@ -172,6 +176,8 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
         "prev_date": ch.get("new_total", {}).get("detail", ""),
         "new_total": ch.get("new_total", {}).get("count", 0),
         "closed_total": ch.get("closed_total", {}).get("count", 0),
+        "closed_known": not d.day or d.day.get("closed") is not None,
+        "read_date": d.last_read.get("run_date") or d.run_date,
         "salary_changed": ch.get("salary_changed", {}).get("count", 0),
         "title_changed": ch.get("title_changed", {}).get("count", 0),
         "most_new": [
@@ -184,9 +190,10 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
         "spot_date": spot_date,
         "q": d.quality,
         "invalid": ing.get("invalid_postings", 0),
-        # As the history counts them: an answer can come and still not be believed (D-025).
-        "boards_ok": run.get("boards_ok", ing.get("boards_ok", 0)),
-        "boards": run.get("boards", ing.get("boards", d.companies)),
+        "boards_ok": d.boards_read,
+        "boards": d.boards,
+        "boards_there": d.boards_there,
+        "boards_gone": d.boards_gone,
         "requests": ing.get("requests") or ing.get("boards", 0),
         "tests": dbt.get("pass", 0),
         "dbt_tests": dbt.get("pass", 0),
@@ -200,27 +207,27 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
         "incidents": d.incidents,
         "dictionary": dictionary(d.example),
         "hero_alt": (
-            f"Animation: open tech jobs are spread across {d.companies:,} company job boards; "
+            f"Animation: open tech jobs are spread across {d.boards_there:,} company job boards; "
             f"one daily run collects them into one table (real rows: {sample_names}); result: "
-            f"{d.open_jobs:,} open roles at {d.companies:,} US tech companies, checked every day"
+            f"{d.open_jobs:,} open roles {d.at_companies} on {d.run_date}"
         ),
         "pipeline_alt": (
             "Animation of the pipeline: source (3 job boards), collect (Python), check (dbt "
             "and pytest), store (DuckDB), deliver ("
             + ("GitHub, Hugging Face" if d.hf_uploaded else "GitHub")
-            + f"); {d.companies:,} job boards in about {d.minutes:.0f} minutes, once a day"
+            + f"); {d.boards_read:,} job boards in about {whole(d.minutes)} minutes, once a day"
         ),
-        "data_roles_alt": "Bar chart of open data roles today: "
+        "data_roles_alt": f"Bar chart of open data roles on {d.run_date}: "
         + ", ".join(
             f"{r['role_family'].replace('_', ' ')} {int(r['open_roles']):,}" for r in d.data_roles
         ),
         "dashboard_alt": (
-            "The live dashboard: companies tracked, open roles, daily runs delivered, hiring "
-            "trends, role families, data roles, salary bands and days open"
+            "The top of the live dashboard on a Monday: open roles, companies, US and data "
+            "roles, salaries and daily runs delivered"
         ),
         "maintenance_alt": (
-            "Animation: one square per daily run, amber for a held or failed run; a real "
-            "incident and its fix the same day; then the job boards read in the latest run"
+            "Animation: one square per run, amber for a held or failed run; a real incident "
+            f"and what was changed; then the job boards read on {d.run_date}"
         ),
         "lineage_alt": (
             "dbt lineage graph: raw inputs feed cleaned staging models, then history models, "

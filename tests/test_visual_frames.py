@@ -81,7 +81,7 @@ def _expected_number(name: str) -> str:
     if name == "data-roles":
         top = max(d.data_roles, key=lambda r: int(r["open_roles"]))
         return f"{int(top['open_roles']):,}"
-    return f"{d.companies:,} boards"
+    return f"{d.boards_read:,} boards"
 
 
 def _assert_final(name: str, state: dict[str, Any]) -> None:

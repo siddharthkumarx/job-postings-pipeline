@@ -16,7 +16,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from jobpipe import schedule
+from jobpipe import day, schedule
+from jobpipe.plain import count, half_up
 
 ROLE_LABELS = {
     "data_engineer": "Data engineer", "analytics_engineer": "Analytics engineer",
@@ -50,10 +51,42 @@ class ReadmeData:
     incidents: list[Incident]
     boards_by_provider: dict[str, int]
     open_breakdown: dict[str, Any] = field(default_factory=dict)
+    day: dict[str, Any] = field(default_factory=dict)
 
     @property
-    def companies(self) -> int:
-        return int(self.status.get("companies_tracked") or sum(self.boards_by_provider.values()))
+    def boards(self) -> int:
+        """The job boards on the list, the ones that no longer exist included."""
+        return int(self.last_run.get("boards") or sum(self.boards_by_provider.values()))
+
+    @property
+    def boards_gone(self) -> int:
+        return int(self.last_run.get("boards_gone") or 0)
+
+    @property
+    def boards_there(self) -> int:
+        """The job boards a run can read: the list without the ones that no longer exist."""
+        return self.boards - self.boards_gone
+
+    @property
+    def boards_read(self) -> int:
+        ing = self.last_read.get("ingest") or {}
+        # As the history counts them: an answer can come and still not be believed (D-025).
+        return int(self.last_run.get("boards_ok", ing.get("boards_ok", 0)) or 0)
+
+    @property
+    def at_companies(self) -> str:
+        return at_companies(self.status, self.boards_there)
+
+    @property
+    def notes(self) -> list[str]:
+        """What the numbers' run could not see, only when the file belongs to that run."""
+        if self.day.get("run_date") != self.run_date:
+            return []
+        return [n.text for n in day.notes(self.day, self.last_run)]
+
+    @property
+    def not_published(self) -> str:
+        return day.not_published(self.status)
 
     @property
     def open_jobs(self) -> int:
@@ -65,7 +98,7 @@ class ReadmeData:
         b = self.open_breakdown
         if not b or int(b.get("open_roles", -1)) != self.open_jobs:
             return ""
-        return open_roles_line(b)
+        return open_roles_line({"boards_gone": self.boards_gone, **b})
 
     @property
     def run_date(self) -> str:
@@ -73,7 +106,7 @@ class ReadmeData:
 
     @property
     def minutes(self) -> float:
-        return round(float(self.last_read.get("duration_s") or 0) / 60, 1)
+        return float(half_up(float(self.last_read.get("duration_s") or 0) / 60, 1))
 
     @property
     def runs_delivered(self) -> tuple[int, int]:
@@ -145,21 +178,21 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
     hh, mm = (int(x) for x in schedule.CRONS[0].split()[1::-1])
     delivered = 0
     hours: list[float] = []
-    for day in days:
+    for ran in days:
         pub = sorted(
-            (r for r in daily if r["run_date"] == day and r.get("status") == "published"),
+            (r for r in daily if r["run_date"] == ran and r.get("status") == "published"),
             key=lambda r: str(r["started_at"]),
         )
         if not pub:
             continue
         delivered += 1
-        due = datetime.fromisoformat(day).replace(hour=hh, minute=mm, tzinfo=UTC)
+        due = datetime.fromisoformat(ran).replace(hour=hh, minute=mm, tzinfo=UTC)
         after = [
             datetime.fromisoformat(r["started_at"]).astimezone(UTC)
             for r in pub
             if datetime.fromisoformat(r["started_at"]).astimezone(UTC) >= due
         ]
-        if after and after[0].date().isoformat() == day:
+        if after and after[0].date().isoformat() == ran:
             hours.append((after[0] - due).total_seconds() / 3600)
     if not hours:
         return {}
@@ -215,19 +248,28 @@ def schedule_text(runs: list[dict[str, Any]], status: dict[str, Any]) -> str:
     return " ".join(parts)
 
 
+def at_companies(status: dict[str, Any], boards_there: int) -> str:
+    """Where the open roles are: at so many companies that have one (D-032). A run log from
+    before 1 January 2027 does not say how many; then the job boards that can be read."""
+    n = status.get("companies_hiring")
+    return f"at {n:,} US tech companies" if n else f"on {boards_there:,} US tech job boards"
+
+
 def open_roles_line(b: dict[str, Any]) -> str:
-    """The reconciliation line shown next to every "open roles" headline (D-020).
+    """The reconciliation line shown next to every "open roles" headline (D-020). It names no
+    day of its own: the page and the README stay as they are until the next good run.
 
     ``b`` is ``publish.open_roles()`` (or ``public/summary/open_roles.json``); an empty dict
     gives an empty string, so a missing file leaves the line out.
     """
     if not b or "open_roles" not in b:
         return ""
-    n = int(b["boards_unread"])
+    # the roles of a board that no longer exists have left the count (D-023)
+    n = int(b["boards_unread"]) - int(b.get("boards_gone") or 0)
     return (
-        f"{int(b['open_roles']):,} open = {int(b['listed_today']):,} listed today"
+        f"{int(b['open_roles']):,} open = {int(b['listed_today']):,} listed"
         f" + {int(b['missing_once']):,} missing once (closed after a 2nd miss)"
-        f" + {int(b['on_unread_boards']):,} on {n:,} board{'' if n == 1 else 's'} not read today"
+        f" + {int(b['on_unread_boards']):,} on {count(n, 'board')} not read"
     )
 
 
@@ -292,6 +334,7 @@ def load(root: Path = Path(".")) -> ReadmeData:
         incidents=parse_incidents(root / "docs" / "incidents.md"),
         boards_by_provider=by_provider,
         open_breakdown=_json(public / "summary" / "open_roles.json", {}),
+        day=_json(public / "summary" / "day.json", {}),
     )
 
 

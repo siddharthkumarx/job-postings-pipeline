@@ -1,14 +1,14 @@
 # US tech hiring data, checked every day
 
-**Every open job at {{ companies | num }} US tech companies, collected every day from their public job boards and delivered as one clean table you can download, filter and chart.**
+**Every open job {{ at_companies }}, collected every day from public job boards and delivered as one clean table you can download, filter and chart.**
 
-Latest run, {{ run_date }}: **{{ open_jobs | num }} open roles**, {{ boards_ok | num }} of {{ boards | num }} company job boards read.
+Numbers of {{ run_date }}: **{{ open_jobs | num }} open roles**, {{ boards_ok | num }} of {{ boards_there | num }} company job boards read.{% if not_published %} **{{ not_published }}**{% endif %}
 
 **[Open the live dashboard]({{ cfg.dashboard_url }})** · **[Want this for your competitors? Free sample]({{ cfg.free_sample_url }})**
 
 ![{{ hero_alt }}](assets/hero.svg)
 
-Built and run by {{ cfg.owner }}, Founder of [{{ cfg.brand }}]({{ cfg.brand_url }}). SteadyData is a founder-led e-commerce price and stock monitoring service for DTC brands, Shopify stores and online retailers. This pipeline is the public proof of scale: the same daily reading and checking, on {{ boards | num }} sources in one run.
+Built and run by {{ cfg.owner }}, Founder of [{{ cfg.brand }}]({{ cfg.brand_url }}). SteadyData is a founder-led e-commerce price and stock monitoring service for DTC brands, Shopify stores and online retailers. This pipeline is the public proof of scale: the same daily reading and checking, on {{ boards_ok | num }} sources in one run.
 
 [![Last run]({{ badge('last-run') }})](public/runs.jsonl) [![Missed runs]({{ badge('missed-runs') }})](public/status.json) {% if on_time %}[![On time]({{ badge('on-time') }})](public/status.json) {% endif %}[![Open roles]({{ badge('jobs-tracked') }})](public/status.json) [![Tests](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ cfg.public_repo }}/actions/workflows/ci.yml) [![Code license: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code%20license-PolyForm%20Noncommercial%201.0.0-0B7468)](LICENSE) [![Data license: CC BY-NC 4.0](https://img.shields.io/badge/data%20license-CC%20BY--NC%204.0-0B7468)](LICENSE-DATA.md)
 
@@ -21,33 +21,38 @@ One row per job: company, job title, location, remote or on-site, salary range w
 {% for r in real_rows -%}
 | {{ r.company_name | cell }} | [{{ r.title | short(48) | cell }}]({{ r.job_url }}) | {{ r.location | cell }} | {{ r.remote_type | worktype }} | {{ r | salary }} | {{ r.first_seen }} |
 {% endfor %}
-The latest run counts {{ open_jobs | num }} open roles. The download keeps closed jobs too, one row per job ever seen, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
+The run of {{ run_date }} counts {{ open_jobs | num }} open roles. The download has one file per month: every job seen in that month, the closed ones too, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
 
-### What changed today
+### What changed since the run before
 
 {% if open_line -%}
 Open roles on {{ run_date }}: {{ open_line }}.
 
 {% endif -%}
 {% if first_day -%}
-The latest run ({{ run_date }}) is the first day of data, so there is nothing to compare yet. From the next run on, this list shows the roles that opened, the roles that closed and the salaries that changed since the day before.
+The run of {{ run_date }} is the first one, so there is nothing to compare yet. From the next run on, this list shows the roles that opened, the roles that closed and the salaries that changed since the run before.
 {%- else -%}
-Compared with the run of {{ prev_date }}:
+The run of {{ run_date }} compared with the run of {{ prev_date }}:
 
 - **{{ new_total | num }} new roles** opened{% if most_new %}, most at {{ most_new | join(', ') }}{% endif %}.
+{% if closed_known -%}
 - **{{ closed_total | num }} roles closed**{% if most_closed %}, most at {{ most_closed | join(', ') }}{% endif %}.
+{% endif -%}
 - **{{ salary_changed | num }} salary ranges** and **{{ title_changed | num }} job titles** were edited by the companies.
+{%- for n in notes %}
+- {{ n }}
+{%- endfor %}
 {%- endif %}
 
 ## Why you can trust this data
 
 {% if spot.get('checked') -%}
-- **Spot-checked against a second source.** Every run re-reads {{ spot.sample }} random jobs from a second official address at the job board. Latest run ({{ spot_date }}): {{ spot.matched }} of {{ spot.checked }} matched{% if spot.get('gone') %}, and {{ spot.gone }} had closed in the minutes between the two reads{% endif %}.
+- **Spot-checked against a second source.** Every run re-reads {{ spot.sample }} random jobs from a second official address at the job board. On {{ spot_date }}, {{ spot.matched }} of {{ spot.checked }} matched{% if spot.get('gone') %}, and {{ spot.gone }} had closed in the minutes between the two reads{% endif %}.
 {% endif -%}
-- **Doubtful values are held back, not guessed.** In the latest run, {{ q.salaries_held_back | num }} salary figures that looked wrong were left empty and {{ invalid | num }} malformed job ads were set aside. A run that looks wrong as a whole is not published; yesterday's data stays up.
-- **Nothing silently missing.** {{ boards_ok | num }} of {{ boards | num }} company job boards were read in the latest run. A job counts as closed only after it is missing on two days in a row.
-- **Polite collection.** One request per company per day plus the spot checks ({{ requests | num }} requests in the latest run), no logins, official public job-board feeds only.
-- **Daily runs delivered: {{ delivered | num }} of {{ due | num }}.** The latest run passed all {{ tests | num }} automatic data checks. Missed or held days are counted in public: see the [run log](public/runs.jsonl).
+- **Doubtful values are held back, not guessed.** On {{ run_date }}, the pay of {{ q.salaries_held_back | num }} listed jobs was left empty in US dollars, because the amount looked wrong or its currency has no official rate, and {{ invalid | num }} malformed job ads were set aside. A run that looks wrong as a whole is not published; the last good data stays up.
+- **Nothing silently missing.** {{ boards_ok | num }} of {{ boards_there | num }} company job boards were read on {{ run_date }}{% if boards_gone %}; {{ boards_gone | num }} more of the {{ boards | num }} on the list no longer exist{% endif %}. A job counts as closed only after two runs in a row have read its board without finding it.
+- **Polite collection.** One request per job board per day, plus the spot checks and a few second tries ({{ requests | num }} requests on {{ read_date }}), no logins, official public job-board feeds only.
+- **Daily runs delivered: {{ delivered | num }} of {{ due | num }}.** The run of {{ run_date }} passed all {{ tests | num }} automatic data checks. Days that were missed or held back are counted in public: see the [run log](public/runs.jsonl).
 
 Every rule behind these lines: [docs/method.md](docs/method.md).
 
@@ -55,11 +60,13 @@ Every rule behind these lines: [docs/method.md](docs/method.md).
 
 ![{{ pipeline_alt }}](assets/pipeline.svg)
 
-Once a day the pipeline reads the public job board of every tracked company ({{ by_provider.greenhouse | num }} on Greenhouse, {{ by_provider.ashby | num }} on Ashby, {{ by_provider.lever | num }} on Lever), cleans and tests every job, keeps the history, and refreshes the table, the [dashboard]({{ cfg.dashboard_url }}) and a monthly download. A full run takes about {{ minutes | round | int }} minutes.
+Once a day the pipeline asks the public job board of every company on its list ({{ by_provider.greenhouse | num }} on Greenhouse, {{ by_provider.ashby | num }} on Ashby, {{ by_provider.lever | num }} on Lever), cleans and tests every job, keeps the history, and refreshes the table, the [dashboard]({{ cfg.dashboard_url }}) and a monthly download. A full run takes about {{ minutes | num }} minutes.
 
 ![{{ data_roles_alt }}](assets/data-roles.svg)
 
 ![{{ dashboard_alt }}](assets/dashboard.png)
+
+The picture is taken on Mondays. The [live dashboard]({{ cfg.dashboard_url }}) has the newest numbers.
 
 ## What broke and how I fixed it
 
@@ -74,7 +81,7 @@ Every incident, with its cause and fix: [docs/incidents.md](docs/incidents.md).
 
 - **Recruiters and staffing teams** see which companies are hiring for which roles, and where, before they make a call.
 - **HR-tech and people-analytics teams** plug the daily table into their own products and track open roles, time-to-fill and salary ranges over time.
-- **Analysts and data hiring managers** compare pay and demand for data engineers, analytics engineers, data analysts and ML engineers across {{ companies | num }} companies.
+- **Analysts and data hiring managers** compare pay and demand for data engineers, analytics engineers, data analysts and ML engineers {{ at_companies }}.
 
 ## Want this for your own sites?
 
@@ -90,10 +97,10 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The latest run was on {{ run_date }}, and daily runs delivered so far: {{ delivered | num }} of {{ due | num }}.{% if sched_text %} {{ sched_text }}{% endif %}
+Every company's job board is read once a day. The newest numbers are those of {{ run_date }}, and daily runs delivered so far: {{ delivered | num }} of {{ due | num }}.{% if sched_text %} {{ sched_text }}{% endif %}
 
 **What happens when a site changes?**
-The daily checks notice it: that day's data is held back instead of published, yesterday's data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
+The daily checks notice it: that day's data is held back instead of published, the last good data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
 
 **Can you track my competitors' sites?**
 Yes, if the information is publicly visible without logging in. Email the list of sites to [{{ cfg.contact_email }}](mailto:{{ cfg.contact_email }}). {{ cfg.brand }} checks what can be collected and how often, then sends a free sample.

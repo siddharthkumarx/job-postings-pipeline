@@ -3,7 +3,7 @@
 hero.svg            problem → the run with real rows → the result (one big number)
 pipeline.svg        source → collect → check → store → deliver, with tool logos
 maintenance-loop.svg  daily runs → a real incident → fixed → data keeps arriving
-data-roles.svg      open data roles today (real counts and median salaries)
+data-roles.svg      open data roles of the run (real counts, median pay of the US ones)
 dbt-lineage.svg     the dbt model graph, read from dbt's manifest.json
 hero-square.svg     1080x1080 hero for the LinkedIn video (text ≥ 40 px)
 
@@ -24,6 +24,7 @@ import textwrap
 from pathlib import Path
 from typing import Any
 
+from jobpipe.plain import usd_k, whole
 from jobpipe.readme_data import ROLE_LABELS, Incident, ReadmeData, load, short_title
 from jobpipe.visuals.base import (
     ACCENT,
@@ -54,8 +55,8 @@ def _salary(row: dict[str, str]) -> str:
     lo, hi = row.get("salary_min_usd_annual"), row.get("salary_max_usd_annual")
     if not lo:
         return ""
-    lo_k, hi_k = float(lo) / 1000, float(hi or lo) / 1000
-    return f"${lo_k:,.0f}k–{hi_k:,.0f}k" if hi_k != lo_k else f"${lo_k:,.0f}k"
+    low, high = usd_k(float(lo)), usd_k(float(hi or lo))
+    return low if low == high else f"{low}–{high[1:]}"
 
 
 def _wrap(s: str, width: int, lines: int = 2) -> list[str]:
@@ -96,18 +97,18 @@ def hero(d: ReadmeData, square: bool = False) -> str:
     c = Canvas(
         w,
         h,
-        f"{d.open_jobs:,} open roles at {d.companies:,} US tech companies, checked every day",
-        f"Animated: open tech jobs are spread across {d.companies:,} company job boards; one "
-        f"daily run collects them into a single table; result: {d.open_jobs:,} open roles at "
-        f"{d.companies:,} US tech companies (latest run {d.run_date}).",
+        f"{d.open_jobs:,} open roles {d.at_companies} on {d.run_date}",
+        f"Animated: open tech jobs are spread across {d.boards_there:,} company job boards; one "
+        f"daily run collects them into a single table; result: {d.open_jobs:,} open roles "
+        f"{d.at_companies} on {d.run_date}.",
     )
     cx = w / 2
     rows = d.sample[:3]
     if not square:
-        mark_w = len(f"{d.companies:,} separate company job boards.") * 22.6
+        mark_w = len(f"{d.boards_there:,} separate company job boards.") * 22.6
         b1 = [
             c.text(cx, 170, "Open tech jobs are spread across", size=44, font="sansb", anchor="middle"),
-            c.text(cx, 236, f"{d.companies:,} separate company job boards.", size=44, font="sansb",
+            c.text(cx, 236, f"{d.boards_there:,} separate company job boards.", size=44, font="sansb",
                    anchor="middle"),
             f'<rect x="{cx - mark_w / 2}" y="252" width="{mark_w}" height="8" rx="4" fill="{LOOK}"/>',
             c.text(cx, 322, "Checking them by hand takes days.", size=ROW + 2, fill=BODY, anchor="middle"),
@@ -125,16 +126,16 @@ def hero(d: ReadmeData, square: bool = False) -> str:
         b3 = [
             card(60, 60, 880, 340),
             c.text(cx, 230, f"{d.open_jobs:,}", size=132, font="sansb", fill=ACCENT, anchor="middle"),
-            c.text(cx, 300, f"open roles at {d.companies:,} US tech companies", size=42, anchor="middle"),
-            c.text(cx, 356, f"checked every day · latest run {d.run_date}", size=ROW, fill=MUTED,
+            c.text(cx, 300, f"open roles {d.at_companies}", size=42, anchor="middle"),
+            c.text(cx, 356, f"checked every day · numbers of {d.run_date}", size=ROW, fill=MUTED,
                    anchor="middle"),
         ]  # fmt: skip
     else:
-        sq_w = len(f"{d.companies:,} job boards.") * 37
+        sq_w = len(f"{d.boards_there:,} job boards.") * 37
         b1 = [
             c.text(cx, 420, "Open tech jobs are", size=64, font="sansb", anchor="middle"),
             c.text(cx, 500, "spread across", size=64, font="sansb", anchor="middle"),
-            c.text(cx, 600, f"{d.companies:,} job boards.", size=72, font="sansb", anchor="middle"),
+            c.text(cx, 600, f"{d.boards_there:,} job boards.", size=72, font="sansb", anchor="middle"),
             f'<rect x="{cx - sq_w / 2}" y="626" width="{sq_w}" height="10" rx="5" fill="{LOOK}"/>',
         ]  # fmt: skip
         b2 = [
@@ -152,11 +153,12 @@ def hero(d: ReadmeData, square: bool = False) -> str:
         b2.append(
             c.text(cx, 900, f"real rows · {d.run_date}", size=40, fill=MUTED, anchor="middle")
         )
+        at, companies = d.at_companies.split(" ", 1)
         b3 = [
             card(90, 300, 900, 520),
             c.text(cx, 540, f"{d.open_jobs:,}", size=190, font="sansb", fill=ACCENT, anchor="middle"),
-            c.text(cx, 630, "open roles at", size=56, anchor="middle"),
-            c.text(cx, 700, f"{d.companies:,} US tech companies", size=56, anchor="middle"),
+            c.text(cx, 630, f"open roles {at}", size=56, anchor="middle"),
+            c.text(cx, 700, companies, size=56, anchor="middle"),
             c.text(cx, 780, f"checked every day · {d.run_date}", size=40, fill=MUTED, anchor="middle"),
         ]  # fmt: skip
     c.css.append(_rows_css())
@@ -196,7 +198,7 @@ def pipeline(d: ReadmeData) -> str:
         "How it works: source, collect, check, store, deliver",
         "Animated pipeline: public job boards (Greenhouse, Lever, Ashby) are collected with "
         "Python, checked with dbt tests and pytest, stored in DuckDB and Parquet, and delivered "
-        f"through {deliver_to}. {d.companies:,} job boards, about {d.minutes:.0f} minutes, "
+        f"through {deliver_to}. {d.boards_read:,} job boards, about {whole(d.minutes)} minutes, "
         "once a day.",
     )
     xs = [100, 300, 500, 700, 900]
@@ -237,7 +239,7 @@ def pipeline(d: ReadmeData) -> str:
                 f'<line x1="{x + 80}" y1="108" x2="{x + 120}" y2="108" stroke="{LINE}" stroke-width="3"/>'
             )
             c.add(f'<circle class="dot" cx="{x + 85}" cy="108" r="6" fill="{GOOD}"/>')
-    c.add(c.text(500, 350, f"{d.companies:,} boards · about {d.minutes:.0f} min · once a day",
+    c.add(c.text(500, 350, f"{d.boards_read:,} boards · about {whole(d.minutes)} min · once a day",
                  size=ROW + 2, fill=BODY, anchor="middle"))  # fmt: skip
     return c.render()
 
@@ -261,17 +263,17 @@ def _pick_incident(d: ReadmeData) -> tuple[Incident | None, str | None]:
 def maintenance_loop(d: ReadmeData) -> str:
     inc, run_id = _pick_incident(d)
     attempts = d.runs[-14:]
-    run = d.last_run
-    ok, total = int(run.get("boards_ok") or 0), int(run.get("boards") or d.companies)
+    ok, total = d.boards_read, d.boards_there
     bad_total = sum(r.get("status") != "published" for r in d.runs)
+    delivered, days = d.runs_delivered
     c = Canvas(
         1000,
         400,
-        "Maintenance loop: daily runs, a real incident, fixed, data keeps arriving",
+        "Maintenance loop: runs, a real incident, its fix, data keeps arriving",
         f"Animated: one square per pipeline run, the latest {len(attempts)} of {len(d.runs)}; "
-        f"{bad_total} held or failed so far. "
+        f"{bad_total} held or failed so far, and {delivered} of {days} days have data. "
         + (f"Incident {inc.date}: {inc.plain} Fix: {inc.fix_plain} " if inc else "")
-        + f"Latest run ({d.run_date}): {ok:,} of {total:,} job boards read.",
+        + f"On {d.run_date}: {ok:,} of {total:,} job boards read.",
     )
     _timing(c, 4)
     size, gap = 44, 14
@@ -289,7 +291,8 @@ def maintenance_loop(d: ReadmeData) -> str:
             c.add(c.text(x, 120, "held or failed", size=ROW, fill=BODY))
         prev_bad = bad
     b1 = [
-        c.text(500, 206, "A fresh run every day.", size=H1, font="sansb", anchor="middle"),
+        c.text(500, 206, f"Data for {delivered} of {days} days.", size=H1, font="sansb",
+               anchor="middle"),
         c.text(500, 262, f"{len(d.runs)} runs so far, {bad_total} held or failed", size=ROW,
                fill=MUTED, anchor="middle"),
     ]  # fmt: skip
@@ -301,13 +304,13 @@ def maintenance_loop(d: ReadmeData) -> str:
         b2.append(c.text(500, 206, title, size=H2, font="sansb", anchor="middle"))
         for j, line in enumerate(_wrap(_first_sentence(inc.plain), 54)):
             b2.append(c.text(500, 260 + j * 44, line, size=ROW, fill=BODY, anchor="middle"))
-        b3.append(c.text(500, 206, "Fixed the same day.", size=H2, font="sansb", fill=ACCENT,
+        b3.append(c.text(500, 206, "What I changed", size=H2, font="sansb", fill=ACCENT,
                          anchor="middle"))  # fmt: skip
         for j, line in enumerate(_wrap(_first_sentence(inc.fix_plain), 54)):
             b3.append(c.text(500, 260 + j * 44, line, size=ROW, fill=BODY, anchor="middle"))
     b4 = [
         c.text(500, 250, f"{ok:,} of {total:,}", size=92, font="sansb", fill=ACCENT, anchor="middle"),
-        c.text(500, 316, f"job boards read in the latest run · {d.run_date}", size=ROW + 2,
+        c.text(500, 316, f"job boards read on {d.run_date}", size=ROW + 2,
                anchor="middle"),
     ]  # fmt: skip
     c.add(f'<g class="beat b1">{"".join(b1)}</g>')
@@ -330,8 +333,8 @@ def data_roles(d: ReadmeData) -> str:
     c = Canvas(
         1000,
         480,
-        "Open data roles today",
-        "Bar chart, open roles on "
+        f"Open data roles on {d.run_date}",
+        "Bar chart, open roles in all countries on "
         + d.run_date
         + ": "
         + "; ".join(
@@ -340,8 +343,8 @@ def data_roles(d: ReadmeData) -> str:
             for r in rows
         ),
     )
-    c.add(c.text(40, 70, "Open data roles today", size=H1, font="sansb"))
-    c.add(c.text(960, 70, "median pay", size=ROW, fill=MUTED, anchor="end"))
+    c.add(c.text(40, 70, f"Open data roles on {d.run_date}", size=H1, font="sansb"))
+    c.add(c.text(960, 70, "median US pay", size=ROW, fill=MUTED, anchor="end"))
     for i, r in enumerate(rows):
         y = 108 + i * 78
         width = max(6.0, 300 * int(r["open_roles"]) / top)
@@ -351,7 +354,7 @@ def data_roles(d: ReadmeData) -> str:
         c.add(c.text(340 + width + 14, y + 42, f"{int(r['open_roles']):,}", size=ROW, font="sansb"))
         c.add(c.text(960, y + 42, fmt_usd_k(r["median_salary_usd"]), size=ROW, font="sansm",
                      fill=INK, anchor="end"))  # fmt: skip
-    c.add(c.text(40, 450, f"US roles, middle of the published yearly range · {d.run_date}",
+    c.add(c.text(40, 450, "Roles in all countries. Pay: US roles, middle of the yearly range",
                  size=ROW, fill=MUTED))  # fmt: skip
     c.css.append(
         ".bar{transform-box:fill-box;transform-origin:left center}"

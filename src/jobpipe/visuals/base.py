@@ -18,6 +18,8 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
+from jobpipe.plain import usd_k
+
 FONT_DIR = Path(__file__).resolve().parents[1] / "site" / "assets" / "fonts"
 FONTS = {
     "sans": ("Plus Jakarta Sans", "plus-jakarta-sans-latin-400-normal.woff2", 400),
@@ -196,4 +198,4 @@ def final_state_css(n_beats: int = 0, extra: str = "") -> str:
 
 
 def fmt_usd_k(v: float | None) -> str:
-    return "–" if v is None else f"${v / 1000:,.0f}k"
+    return usd_k(v)
