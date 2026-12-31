@@ -141,7 +141,7 @@ models:
     description: US state/territory postal code (US only)
   - name: city
     data_type: varchar
-    description: city when identifiable
+    description: city when identifiable; the first one named when there are several (D-030)
   - name: remote_type
     data_type: varchar
     description: '`remote`, `hybrid`, `onsite`, `unknown`'
@@ -225,7 +225,8 @@ models:
     - not_null
   - name: published_at
     data_type: timestamp with time zone
-    description: provider's publish/update timestamp when given; null when it cannot be true (before 2000 or in the future)
+    description: when the provider says the posting was published (Greenhouse, Ashby) or created (Lever), when given; some
+      boards renew it, so it can be later than `first_seen`; null when it cannot be true (before 2000 or in the future)
   - name: first_seen
     data_type: date
     description: first run date listed
@@ -566,7 +567,7 @@ models:
     description: US state/territory postal code (US only)
   - name: city
     data_type: varchar
-    description: city when identifiable
+    description: city when identifiable; the first one named when there are several (D-030)
   - name: remote_type
     data_type: varchar
     description: '`remote`, `hybrid`, `onsite`, `unknown`'
@@ -609,7 +610,8 @@ models:
     description: public posting URL at the provider
   - name: published_at
     data_type: timestamp with time zone
-    description: provider's publish/update timestamp when given; null when it cannot be true (before 2000 or in the future)
+    description: when the provider says the posting was published (Greenhouse, Ashby) or created (Lever), when given; some
+      boards renew it, so it can be later than `first_seen`; null when it cannot be true (before 2000 or in the future)
   - name: first_seen
     data_type: date
     description: first run date listed

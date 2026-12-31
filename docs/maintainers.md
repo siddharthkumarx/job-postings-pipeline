@@ -85,8 +85,22 @@ uv run jobpipe site --out site            # build the dashboard from the warehou
 uv run jobpipe readme                     # re-render README.md, docs/dataset-card.md, assets/*.svg
 node scripts/render_media.js              # assets/social-preview.png + media/linkedin-hero.mp4 (playwright + ffmpeg)
 python3 scripts/check_links.py            # internal Markdown links
+uv run python scripts/recount.py          # count every number of the live page, README and public/ again (D-032)
 cd dbt && uv run dbt build --profiles-dir . # needs JOBPIPE_DATA / JOBPIPE_DUCKDB env vars
 ```
+
+## Count the public numbers again
+`scripts/recount.py` reads the stored daily files from the releases (about 330 MB, kept in
+`data/recount/`), the page, `public/`, the README, the card and the pictures, and counts
+every number again. It imports nothing of this project, so a mistake in our code does not
+hide itself. It prints each number that differs or that it could not check, and ends with 1
+when one differs. Run it from a checkout of the newest `main`, after the daily run and before
+the next one; `--page site --root .` checks a page that was built here. When you add a number
+or change a sentence on the page, add it there too: a number that no rule knows is reported
+as not checked. `tests/test_recount.py` runs it on the test days.
+
+What the page says about a bad day (a missed or held run, boards that did not answer, a first
+run, a large change) comes from `public/summary/day.json` and `jobpipe.day` (D-033).
 
 ## Remove a company's postings (opt-out)
 The promise in `SECURITY.md`: out of the published data within 24 hours.

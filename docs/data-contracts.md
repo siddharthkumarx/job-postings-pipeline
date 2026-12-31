@@ -9,7 +9,7 @@ it if a column's name, order or type drifts from the YAML in
 ## Guarantees (all public tables)
 
 - **Content**: metadata and derived fields only. No description text, no names, emails or phone numbers of people.
-- **Freshness**: rebuilt by every published daily run (07:41 UTC schedule). `status.json` → `last_run` says when.
+- **Freshness**: rebuilt by every published daily run (07:41 UTC schedule). `status.json` → `last_published` says of which day the data is; `last_run` can be a later run that was held or failed.
 - **Holds**: if a run fails a quality gate, the previous published version stays in place (`runs.jsonl` records `held`).
 - **Keys**: the primary key listed for each table is unique and not null (dbt tests).
 - **Types**: DuckDB types as listed (TIMESTAMPTZ = timestamp with time zone, UTC). Dates are UTC calendar dates; money is in the stated currency, annualised as described.
@@ -36,7 +36,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | location_raw | VARCHAR | primary location string as published |
 | country_code | VARCHAR | ISO 3166-1 alpha-2, `XX` multi-country region, null unknown; the first country named when there are several |
 | state_code | VARCHAR | US state/territory postal code (US only) |
-| city | VARCHAR | city when identifiable |
+| city | VARCHAR | city when identifiable; the first one named when there are several (D-030) |
 | remote_type | VARCHAR | `remote`, `hybrid`, `onsite`, `unknown` |
 | employment_type | VARCHAR | `full_time`, `part_time`, `contract`, `intern`, `temporary`, `unknown` |
 | salary_min | DOUBLE | as published, in `salary_currency` per `salary_period`; null when the ad does not say which money (a "$" alone outside the US, in a country with its own dollar or peso; D-025) |
@@ -50,7 +50,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | salary_source | VARCHAR | `api`, `description`, null |
 | fx_rate_date | DATE | ECB business day used for USD conversion |
 | job_url | VARCHAR | public posting URL at the provider |
-| published_at | TIMESTAMPTZ | provider's publish/update timestamp when given; null when it cannot be true (before 2000 or in the future) |
+| published_at | TIMESTAMPTZ | when the provider says the posting was published (Greenhouse, Ashby) or created (Lever), when given; some boards renew it, so it can be later than `first_seen`; null when it cannot be true (before 2000 or in the future) |
 | first_seen | DATE | first run date listed |
 | last_seen | DATE | last run date listed |
 | closed_on | DATE | first missing run date once closed (2 consecutive successful-fetch absences), else null |
