@@ -88,8 +88,9 @@ def test_daily_runs_restore_state_and_publish(tmp_path: Path, env: tuple[FakeGit
     assert st["missed_runs"] == 10 - 5  # calendar days without a published run
     assert (tmp_path / "public" / "summary" / "salary_bands.csv").exists()
     page = (tmp_path / "run5" / "site" / "index.html").read_text()
-    # The dashboard's status line names this run, not the one before it.
-    assert f"Latest run {fixtures.RUN_DATES[-1].isoformat()}: published" in page
+    # The page names the day of this run, not of the one before it, and links the files of it.
+    assert "Numbers of 4 November 2026." in page and "The next run is due on 5 November" in page
+    assert 'href="data/job_postings_2026-11.parquet"' in page
     assert (tmp_path / "run5" / "site" / "assets" / "site.css").exists()
 
     # state: warehouse snapshot and bronze for every run date (held day included)
@@ -165,7 +166,7 @@ def test_closings_counted_once_in_the_run_that_confirms_them(
             [(r["company"], int(r["count"])) for r in ch if r["kind"] == "most_closed"]
         )
         flows = {str(r[0]): r for r in site_build.gather(paths.duckdb)["flows"]}
-        dashboard_closed.append(int(flows[d.isoformat()][2]))  # the newest bar
+        dashboard_closed.append(flows[d.isoformat()][2])  # the newest bar
 
     assert [e["status"] for e in entries] == EXPECTED_STATUS
     # runs.jsonl: each closing is counted once, in the run that confirms it
@@ -174,9 +175,13 @@ def test_closings_counted_once_in_the_run_that_confirms_them(
     assert [r["closed_postings"] for r in ledger] == EXPECTED_CLOSED
     assert sum(EXPECTED_CLOSED) == 3  # a2, 1002 (held run), a3: once each
     published = [i for i, s in enumerate(EXPECTED_STATUS) if s == "published"]
-    # README "What changed today" and the dashboard's newest bar agree with runs.jsonl
+    # README "What changed" and the dashboard's newest bar agree with runs.jsonl; before the
+    # third run no role can have been missing twice, so the page claims no number there (D-033)
     assert [readme_closed[i] for i in published] == [EXPECTED_CLOSED[i] for i in published]
-    assert [dashboard_closed[i] for i in published] == [EXPECTED_CLOSED[i] for i in published]
+    assert dashboard_closed[:2] == [None, None] and EXPECTED_CLOSED[:2] == [0, 0]
+    assert [dashboard_closed[i] for i in published[2:]] == [
+        EXPECTED_CLOSED[i] for i in published[2:]
+    ]
     assert readme_most_closed[-1] == [("Beta Robotics", 1)]
     # a failed board fetch never confirms a closing: on 11-03 only 1002 (Greenhouse) closes
     assert entries[4]["closed_postings"] == 1

@@ -71,12 +71,14 @@ def _data() -> dict[str, object]:
 
 def test_render_has_no_external_scripts_and_escapes() -> None:
     html = build.render(_data(), {"days_running": 3, "missed_runs": 0, "first_run": "2026-11-02"})
-    assert "<script" not in html.replace("&lt;script", "")
+    # one small script of our own reads the reader's clock (D-033); nothing is loaded for it
+    assert re.findall(r"<script[^>]*>", html.replace("&lt;script", "")) == ["<script>"]
     external = re.findall(r'(?:src|href)="(https?://[^"]+)"', html)
     assert set(external) == {
         "https://github.com/siddharthkumarx/job-postings-pipeline",
         "https://github.com/siddharthkumarx/job-postings-pipeline/releases",
-        "https://github.com/siddharthkumarx/job-postings-pipeline/tree/main/public",
+        "https://github.com/siddharthkumarx/job-postings-pipeline/tree/main/public/summary",
+        "https://github.com/siddharthkumarx/job-postings-pipeline#data-dictionary",
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/public/runs.jsonl",
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/LICENSE",
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/LICENSE-DATA.md",
@@ -103,7 +105,7 @@ def test_words_and_numbers_stand_apart_without_the_layout() -> None:
     text = re.sub(r"[ ]+", " ", re.sub(r"<[^>]+>", "", re.sub(block, "\n", body)))
     glued = re.findall(r"[a-z]{2}\)?[$\d][\d,.]+\S*|\d[A-Z][a-z]+", text)
     assert glued == []
-    assert "Software engineer 20,000" in text and "Data engineer $180k n=700" in text
+    assert "Software engineer 20,000" in text and "Data engineer $180k 700 roles" in text
 
 
 def test_head_has_icon_set_and_link_preview() -> None:
@@ -159,10 +161,91 @@ def test_pages_artifact_works_under_the_project_path(
     assert not [p for p in site.rglob("*") if p.is_symlink()]  # upload-pages-artifact refuses
 
 
-def test_headlines_use_tracked_count_not_boards_read() -> None:
-    html = build.render(_data(), {"companies_tracked": 1500, "days_running": 3})
-    assert "Every open job at 1,500 US tech companies" in html
-    assert "1,493 boards read in the latest run" in html
-    assert "at 1,493" not in html
-    # without status.json the warehouse's tracked count is used
-    assert "Every open job at 1,500 US tech" in build.render(_data(), {})
+def words(html: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", html[html.index("<body>") :]).split())
+
+
+def test_headline_counts_the_companies_that_have_an_open_role() -> None:
+    """1,500 job boards were on the list, 35 of them gone, two companies with two boards each:
+    "every open job at 1,500 US tech companies" was none of these (D-032)."""
+    opened = {"open_roles": 60000, "listed_today": 59900, "missing_once": 60,
+              "on_unread_boards": 40, "boards": 1500, "boards_read": 1461, "boards_unread": 39,
+              "boards_gone": 35, "companies_hiring": 1446}  # fmt: skip
+    kpi = (1461, 60000, 0.82, 4000, 0.55, 0.2)
+    html = build.render(_data() | {"open": opened, "kpi": kpi}, {"companies_tracked": 1500})
+    text = words(html)
+    assert "Every open job at 1,446 US tech companies" in text
+    assert html.count("Every open job at 1,446 US tech companies") == 4  # and in the head
+    assert "Companies hiring 1,446 1,461 of 1,465 job boards read" in text
+    assert "35 of the 1,500 job boards on the list no longer exist" in text
+    # the roles of a board that is gone have left the count: 40 roles on 4 boards, not on 39
+    assert "+ 40 on 4 boards not read." in text
+    assert "1,500 US tech companies" not in html
+
+
+def test_a_half_is_rounded_up_everywhere() -> None:
+    """$182,500 stood on the page as $182k and $183,500 as $184k: Python rounds to even."""
+    from jobpipe.site import charts
+    from jobpipe.visuals import base
+
+    for usd in (charts.fmt_usd, base.fmt_usd_k):
+        assert [usd(v) for v in (182500.0, 183500.0, 182499.0)] == ["$183k", "$184k", "$182k"]
+    assert [charts.fmt_int(v) for v in (20.5, 21.5, 0.5)] == ["21", "22", "1"]
+    assert [charts.fmt_pct(v) for v in (0.125, 0.145, 0.285)] == ["13%", "15%", "29%"]
+
+
+def test_a_page_that_stays_does_not_say_today() -> None:
+    text = words(build.render(_data(), {"days_running": 3, "last_status": "published"}))
+    assert not re.findall(r"(?i)\b(?:today|yesterday|tomorrow|latest run)\b", text)
+    assert "Open data roles on 4 November 2026" in text
+
+
+def test_no_column_is_hidden_and_every_bar_has_the_same_scale() -> None:
+    css = (build.ASSETS / "site.css").read_text()
+    assert "display: none" not in css
+    html = build.render(_data(), {})
+    (room,) = set(re.findall(r"--value:(\d+)ch", html.split("Open roles by job-board provider")[0]
+                             .rsplit("<figure", 1)[1]))  # fmt: skip
+    assert int(room) >= len("40,000 · 900 companies"), "the longest value of the chart fits"
+
+
+def test_long_lists_are_folded_and_say_how_much_they_hold() -> None:
+    families = [(f"family_{n:02d}", 100 - n) for n in range(24)]
+    pay = [(f"family_{n:02d}", 1.0, 2.0, 3.0, 20) for n in range(24)]
+    companies = [(f"Company {n:02d}", "ashby", 100 - n, 1) for n in range(25)]
+    html = build.render(_data() | {"families": families, "salary": pay, "companies": companies}, {})
+    assert "Show 14 more role families" in html and "Show 14 more roles" in html
+    assert "Show 15 more companies" in html
+    in_sight = re.sub(r"<details.*?</details>", "", html, flags=re.S)
+    for items in re.findall(r'<ul class="hbars.*?</ul>|<tbody>.*?</tbody>', in_sight, flags=re.S):
+        assert len(re.findall(r"<li>|<tr>", items)) <= 12
+    # folded, not dropped
+    assert all(f"Company {n:02d}" in html and f"family_{n:02d}" in html for n in range(24))
+
+
+def test_short_forms_are_written_out() -> None:
+    text = words(build.render(_data(), {}))
+    for short in ("DE ·", "MLE", " cos", "p25", "p75", "n="):
+        assert short not in text, short
+    assert "data, analytics and ML engineers, data analysts" in text
+
+
+def test_only_files_that_are_there_are_linked(tmp_path: Path) -> None:
+    def links(files: dict[str, object]) -> list[str]:
+        html = build.render(_data(), {}, None, files)
+        found = re.findall(r'href="([^"]+)"', html)
+        return [x for x in found if not re.match(r"https?:|#|mailto:|assets/", x)]
+
+    assert links(build._files(tmp_path)) == []
+    (tmp_path / "data").mkdir()
+    (tmp_path / "dbt-docs").mkdir()
+    (tmp_path / "dbt-docs" / "index.html").write_text("x")
+    index = {
+        "files": [{"name": f"job_postings_2026-{m}.parquet", "size": 5_778_267} for m in (12, 11)]
+    }
+    (tmp_path / "data" / "index.json").write_text(json.dumps(index))
+    (tmp_path / "data" / "job_postings_2026-12.parquet").write_bytes(b"x")  # November is missing
+    assert links(build._files(tmp_path)) == [
+        "data/job_postings_2026-12.parquet", "dbt-docs/index.html",
+    ]  # fmt: skip
+    assert "(Parquet, 5.8 MB)" in build.render(_data(), {}, None, build._files(tmp_path))

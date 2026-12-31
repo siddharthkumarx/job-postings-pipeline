@@ -1,20 +1,24 @@
 """Build the static dashboard (site/index.html + assets) from the warehouse.
 
 Every number on the page is queried from the DuckDB warehouse or read from
-public/status.json, both produced by real runs.
+public/status.json, both produced by real runs. The page is made once by each published run and
+stays as it is until the next one: it names the day of its numbers and never says "today"
+(D-032). What the run could not see, and what an old page means, it says itself (D-033).
 """
 
 from __future__ import annotations
 
 import json
 import shutil
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 from typing import Any
 
+from jobpipe import day, schedule
+from jobpipe.plain import count, day_month, days_listed, long_day
 from jobpipe.publish import open_roles
-from jobpipe.readme_data import open_roles_line, schedule_text
+from jobpipe.readme_data import at_companies, open_roles_line, schedule_text
 from jobpipe.site import charts as c
 
 ASSETS = Path(__file__).parent / "assets"
@@ -99,6 +103,7 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
         # "Open roles" is fct_job_postings.is_open everywhere on the page (D-020); this is the
         # same count split into its parts, shown under the headline figures.
         d["open"] = open_roles(con)
+        d["day"] = day.facts(con)
         d["kpi"] = (d["open"]["boards_read"],) + q(
             con,
             """select
@@ -119,15 +124,26 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
             """select run_date, count(*) from history.int_postings_daily
                group by 1 order by 1""",
         )
+        # Nothing can be new on the first run, and nothing closed before the third (a role closes
+        # after two runs without it): those are unknown, not 0.
         d["flows"] = q(
             con,
-            """select c.run_date,
-                 (select count(*) from gold.fct_job_postings f
-                   where f.first_seen = c.run_date and not f.left_censored),
-                 (select count(*) from history.int_posting_spans s
-                   where s.close_confirmed_on = c.run_date)
-               from history.int_run_calendar c order by 1""",
+            """with c as (
+                 select run_date, row_number() over (order by run_date) as n
+                 from history.int_run_calendar)
+               select c.run_date,
+                 case when c.n > 1 then (select count(*) from gold.fct_job_postings f
+                   where f.first_seen = c.run_date and not f.left_censored) end,
+                 case when c.n > 2 then (select count(*) from history.int_posting_spans s
+                   where s.close_confirmed_on = c.run_date) end
+               from c order by 1""",
         )
+        d["repeated"] = q(
+            con,
+            """select coalesce(sum(n - 1), 0) from (
+                 select count(*) as n from gold.fct_job_postings where is_open
+                 group by company_name, title, location_raw)""",
+        )[0][0]
         d["families"] = q(
             con,
             # largest first, the two collecting groups last: they are not a kind of role
@@ -139,7 +155,8 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
         d["providers"] = q(
             con,
             # every tracked board, so the bars add up to the open-roles figure
-            """select provider, count(*), sum(open_postings) from gold.dim_company
+            """select provider, count(distinct company_name) filter (where open_postings > 0),
+                 sum(open_postings) from gold.dim_company
                where company_id in (
                    select company_id from silver.stg_board_runs where run_date = ?)
                group by 1 order by 1""",
@@ -189,30 +206,32 @@ def gather(duckdb_path: Path) -> dict[str, Any]:
             """select band, closed_postings, share, median_days_open
                from gold.mart_days_open_bands where role_family = 'all' order by band_order""",
         )
+        # A board can give an old job a new date: a role is at least as old as the first run that
+        # saw it.
         d["age_bands"] = q(
             con,
             """with o as (
-                 select datediff('day', cast(published_at as date), ?) as age
+                 select datediff('day', least(cast(published_at as date), first_seen), ?) as age
                  from gold.fct_job_postings where is_open and published_at is not null)
                select band, n from (
                  select case when age <= 7 then '0-7' when age <= 14 then '8-14'
                    when age <= 30 then '15-30' when age <= 60 then '31-60'
                    when age <= 90 then '61-90' else '91+' end as band, count(*) as n,
                    min(age) as k
-                 from o where age >= 0 group by 1) order by k""",
+                 from o group by 1) order by k""",
             [latest],
         )
         d["age_median"] = q(
             con,
-            """select median(datediff('day', cast(published_at as date), ?))
-               from gold.fct_job_postings where is_open and published_at is not null
-               and cast(published_at as date) <= ?""",
-            [latest, latest],
+            """select median(datediff('day', least(cast(published_at as date), first_seen), ?))
+               from gold.fct_job_postings where is_open and published_at is not null""",
+            [latest],
         )[0][0]
         d["companies"] = q(
             con,
-            """select company_name, provider, open_postings, open_us_postings
-               from gold.dim_company order by open_postings desc, company_name, provider limit 25""",
+            # two job boards of one company are one line
+            """select company_name, provider, sum(open_postings), sum(open_us_postings)
+               from gold.dim_company group by 1, 2 order by 3 desc, 1, 2 limit 25""",
         )
     finally:
         con.close()
@@ -227,41 +246,143 @@ def _kpi(label_: str, value: str, sub: str = "") -> str:
     )
 
 
-def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | None = None) -> str:
-    latest: date | None = d["latest"]
+def _files(out_dir: Path) -> dict[str, Any]:
+    """What is really there to link to: the monthly files (D-026) and the model documentation."""
+    index = out_dir / "data" / "index.json"
+    files = json.loads(index.read_text())["files"] if index.exists() else []
+    return {
+        "months": [f for f in files if (out_dir / "data" / f["name"]).exists()],
+        "docs": (out_dir / "dbt-docs" / "index.html").exists(),
+    }
+
+
+def _downloads(months: list[dict[str, Any]]) -> str:
+    items = [
+        f'<li><a href="data/{escape(f["name"])}" download>Jobs seen in '
+        f"{date.fromisoformat(f['name'][-15:-8] + '-01'):%B %Y}</a> "
+        f"(Parquet, {f['size'] / 1_000_000:.1f} MB)</li>"
+        for f in months
+    ]
+    items += [
+        f'<li><a href="{REPO_URL}/releases">All months and past files</a> (Parquet, GitHub)</li>',
+        f'<li><a href="{REPO_URL}/tree/main/public/summary">Summary tables</a> (CSV, GitHub): open '
+        "roles by week, state, role and company, pay by role and level</li>",
+    ]
+    return f"<ul>{''.join(items)}</ul>"
+
+
+def next_run(d: date) -> date:
+    return d + timedelta(days=1)
+
+
+def slot() -> str:
+    minute, hour = schedule.CRONS[0].split()[:2]
+    return f"{int(hour):02d}:{int(minute):02d}"
+
+
+# The page cannot be made again on a day whose run was held, late or lost: what is on the site is
+# the last good page (D-033). So the reader's own clock says it, with the two sentences written
+# here; without scripts the sentence about the next run says what an old date means.
+LATE_JS = """(function () {
+  var p = document.getElementById("late"), day = Date.parse(p.dataset.day + "T00:00:00Z");
+  var now = Date.now(), old = Math.floor((now - day) / 864e5);
+  if (!(now >= Date.parse(p.dataset.due))) return;
+  p.textContent = old < 2 ? p.dataset.late : p.dataset.old.replace("{n}", old);
+  p.hidden = false;
+})();"""
+
+
+def late_note(d: date) -> str:
+    """The hidden line that the script shows from two hours after the next run was due."""
+    after = next_run(d)
+    hours, minutes = (int(x) for x in slot().split(":"))
+    due = f"{after}T{hours + int(schedule.ON_TIME.total_seconds() // 3600):02d}:{minutes:02d}:00Z"
+    late = (
+        f"The run of {day_month(after)} is late or was held back. "
+        f"These are still the numbers of {day_month(d)}."
+    )
+    old = (
+        f"These numbers are {{n}} days old. The runs since {day_month(d)} are late, failed or "
+        "were held back."
+    )
+    return (
+        f'<p class="note look" id="late" role="status" hidden data-day="{d}" data-due="{due}" '
+        f'data-late="{escape(late)}" data-old="{escape(old)}"></p>\n<script>{LATE_JS}</script>'
+    )
+
+
+def render(
+    d: dict[str, Any],
+    st: dict[str, Any],
+    runs: list[dict[str, Any]] | None = None,
+    files: dict[str, Any] | None = None,
+) -> str:
+    latest: date = d["latest"]
+    on_long = long_day(latest)
     boards_read, open_now, us_share, data_open, salary_share, remote_share = d["kpi"]
     breakdown = d.get("open") or {}
     recon = open_roles_line(breakdown) if breakdown.get("open_roles") == open_now else ""
-    recon_html = (
-        f'<p class="section-note recon" style="margin-top:14px">Open roles: {escape(recon)}.</p>'
-        if recon
-        else ""
-    )
-    # Headlines use the tracked count; boards read in the latest run is a quality figure.
-    companies = st.get("companies_tracked") or d.get("tracked") or boards_read
+    facts = d.get("day") or {}
+    gone = int(breakdown.get("boards_gone") or st.get("boards_gone") or 0)
+    boards = int(d.get("tracked") or st.get("companies_tracked") or boards_read)
+    boards_there = boards - gone
+    hiring = int(breakdown.get("companies_hiring") or 0)
+    where = at_companies({"companies_hiring": hiring}, boards_there)
+    logged = [r for r in runs or [] if r.get("status") == "published"]
+    notes = day.notes(facts, logged[-1] if logged else None)
+    big = "".join(f'<p class="note look">{escape(n.text)}</p>' for n in notes if n.big)
+    small = "".join(f"<li>{escape(n.text)}</li>" for n in notes if not n.big)
+    files = files or {}
+
     days = [(str(r[0]), float(r[1])) for r in d["daily"]]
-    flows_new = [(str(r[0]), float(r[1])) for r in d["flows"]]
-    flows_closed = [(str(r[0]), float(r[2])) for r in d["flows"]]
+    flows_new = [(str(r[0]), float(r[1])) for r in d["flows"] if r[1] is not None]
+    flows_closed = [(str(r[0]), float(r[2])) for r in d["flows"] if r[2] is not None]
+    first = min([r[0] for r in d["flows"]], default=latest)
+    without = [date.fromisoformat(x) for x in facts.get("days_without_a_run", [])]
+    lost = int(st.get("missed_runs") or 0)
 
     kpis = "".join(
         [
+            _kpi("Open roles", c.fmt_int(open_now), f"on {on_long}"),
             _kpi(
-                "Companies tracked",
-                c.fmt_int(companies),
-                f"{c.fmt_int(boards_read)} boards read in the latest run",
+                "Companies hiring" if hiring else "Job boards",
+                c.fmt_int(hiring or boards_there),
+                f"{c.fmt_int(boards_read)} of {c.fmt_int(boards_there)} job boards read",
             ),
-            _kpi("Open roles", c.fmt_int(open_now), f"latest run {latest}"),
-            _kpi("Open roles in the US", c.fmt_pct(us_share), "share of open roles"),
-            _kpi("Open data roles", c.fmt_int(data_open), "DE · AE · DA · MLE"),
-            _kpi("US roles with salary", c.fmt_pct(salary_share), "pay published"),
+            _kpi("Open roles in the US", c.fmt_pct(us_share), "of all open roles"),
+            _kpi("US roles with salary", c.fmt_pct(salary_share), "of the open US roles"),
+            _kpi(
+                "Open data roles",
+                c.fmt_int(data_open),
+                "data, analytics and ML engineers, data analysts",
+            ),
             _kpi(
                 "Daily runs delivered",
                 f"{c.fmt_int(st.get('runs_published'))} of {c.fmt_int(st.get('days_running'))}",
-                f"missed runs: {st.get('missed_runs', '–')}",
+                f"{count(lost, 'day')} without new data" if st else "",
             ),
         ]
     )
 
+    balance = day.balance(facts)
+    lines = [
+        f"The {c.fmt_int(open_now)} open roles: {recon}." if recon else "",
+        f"Since the run before: {balance}." if balance else "",
+        f"{c.fmt_pct(remote_share)} of the open roles are remote.",
+        f"Each ad counts as one role. {c.fmt_int(d['repeated'])} open ads repeat the company, title "
+        "and place of another one, and an ad that only collects applications for later counts too."
+        if d.get("repeated") is not None
+        else "",
+        f"{gone} of the {boards:,} job boards on the list no longer exist." if gone else "",
+    ]
+    how = "".join(f"<li>{escape(x)}</li>" for x in lines if x) + small
+
+    gap_note = (
+        f" There is no run of {days_listed(without)}: the new and closed roles of the run after "
+        "it cover the days in between too."
+        if without
+        else ""
+    )
     trends = (
         '<div class="grid">'
         '<div class="panel">'
@@ -274,9 +395,14 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
         )
         + "</div>"
         '<div class="panel">'
-        + c.line(
-            [("New roles", flows_new, "good"), ("Closed roles", flows_closed, "look")],
-            caption="New vs closed roles per run",
+        + (
+            c.line(
+                [("New roles", flows_new, "good"), ("Closed roles", flows_closed, "look")],
+                caption="New and closed roles per run",
+            )
+            if flows_new
+            else '<p class="empty">New roles are counted from the second run on, closed roles '
+            "from the third.</p>"
         )
         + c.table(
             ["Run date", "New", "Closed"],
@@ -284,9 +410,10 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
             caption="Table: new and closed roles per run",
             numeric={1, 2},
         )
-        + '<p class="section-note">A role counts as closed after it is missing from two runs in a'
-        " row in which its board was fetched successfully, and it is counted on the day of the"
-        " second run. Roles already open on a board's first run are not counted as new.</p>"
+        + '<p class="section-note">New: seen for the first time in this run. Closed: missing from'
+        " two runs in a row that read its board, counted on the day of the second. Roles already"
+        " open on a board's first run do not count as new."
+        f"{escape(gap_note)}</p>"
         "</div></div>"
     )
 
@@ -298,13 +425,23 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
             caption="Open roles by role family",
             highlight={label(f) for f in DATA_ROLES},
             highlight_label="data role",
+            first=10,
+            what="role families",
         )
         + "</div>"
         '<div class="panel">'
         + c.hbars(
-            [(label(p), float(o or 0), f"{c.fmt_int(o)} · {n} cos") for p, n, o in d["providers"]],
+            [
+                (
+                    label(p),
+                    float(o or 0),
+                    f"{c.fmt_int(o)} · {count(int(n), 'company', 'companies')}",
+                )
+                for p, n, o in d["providers"]
+            ],
             caption="Open roles by job-board provider",
         )
+        + '<p class="section-note">Companies: those with an open role there.</p>'
         + "</div></div>"
     )
 
@@ -317,19 +454,13 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
         )
         for f in DATA_ROLES
     ]
-    series_tones = {
-        "data_engineer": "good",
-        "analytics_engineer": "good",
-        "data_analyst": "good",
-        "ml_engineer": "good",
-    }
-    data_daily: dict[str, list[tuple[str, float]]] = {}
+    data_daily: dict[str, dict[str, float]] = {}
     for run_date, fam, n in d["data_daily"]:
-        data_daily.setdefault(fam, []).append((str(run_date), float(n)))
+        data_daily.setdefault(fam, {})[str(run_date)] = float(n)
     multiples = "".join(
         '<div class="panel">'
         + c.line(
-            [(label(f), data_daily.get(f, []), series_tones[f])],
+            [("Listed", [(x, data_daily.get(f, {}).get(x, 0.0)) for x, _ in days], "good")],
             caption=f"{label(f)}: postings listed per run",
             height=140,
         )
@@ -337,10 +468,10 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
         for f in DATA_ROLES
     )
     data_section = (
-        '<div class="grid"><div class="panel">'
-        + c.hbars(data_rows, caption="Open data roles today")
+        '<div class="grid three"><div class="panel">'
+        + c.hbars(data_rows, caption=f"Open data roles on {on_long}, all countries")
         + c.table(
-            ["Role", "Open", "Median US salary", "Remote share"],
+            ["Role", "Open", "Median US salary", "Remote"],
             [
                 (
                     label(f),
@@ -351,23 +482,36 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
                 for f in DATA_ROLES
                 if f in by_fam
             ],
-            caption="Table: data roles",
+            caption="Table: open data roles, pay and remote share",
             numeric={1, 2, 3},
         )
-        + "</div>"
+        + '<p class="section-note">Median US salary: the open US roles that state a salary, middle'
+        " of the yearly range.</p></div>"
         '<div class="panel">'
         + c.hbars(
             [(label(s), float(n), c.fmt_int(n)) for s, n in d["data_seniority"]],
-            caption="Open data roles by seniority",
+            caption="Open data roles by level",
         )
-        + "</div>"
+        + '<p class="section-note">The level comes from the title. A title that names none counts as'
+        " Mid.</p></div>"
         '<div class="panel">'
         + c.hbars(
             [(s, float(n), c.fmt_int(n)) for s, n in d["data_states"]],
-            caption="Open US data roles: top states",
+            caption="Open US data roles: the ten states with the most"
+            if len(d["data_states"]) == 10
+            else "Open US data roles by state",
         )
         + "</div></div>"
         f'<div class="grid">{multiples}</div>'
+        + c.table(
+            ["Run date", *(label(f) for f in DATA_ROLES)],
+            [
+                (x, *(c.fmt_int(data_daily.get(f, {}).get(x, 0)) for f in DATA_ROLES))
+                for x, _ in days
+            ],
+            caption="Table: data postings listed per run",
+            numeric={1, 2, 3, 4},
+        )
     )
 
     sal = d["salary"]
@@ -375,74 +519,110 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
     allv = [v for r in sal + sal_sen for v in (r[1], r[3]) if v is not None]
     lo = (min(allv) // 20000) * 20000 if allv else 0
     hi = (max(allv) // 20000 + 1) * 20000 if allv else 1
+    headers = ["Lower quarter", "Median", "Upper quarter", "Roles"]
+
+    def pay_rows(rows: list[tuple[Any, ...]]) -> list[tuple[str, ...]]:
+        return [
+            (label(r[0]), c.fmt_usd(r[1]), c.fmt_usd(r[2]), c.fmt_usd(r[3]), c.fmt_int(r[4]))
+            for r in rows
+        ]
+
     salary_section = (
+        '<p class="section-note">US roles that state a salary, in US dollars per year: the open'
+        f" ones and the ones closed since {long_day(first)}. The bar is the middle half of the"
+        " salaries, the dark mark is the median.</p>"
         '<div class="grid"><div class="panel">'
         + c.ranges(
             [(label(r[0]), r[1], r[2], r[3], int(r[4])) for r in sal],
-            caption="Annual USD salary, US roles: 25th-75th percentile, median marked",
+            caption="US salaries by role, open and closed roles",
             lo=lo,
             hi=hi,
+            first=10,
+            what="roles",
         )
         + c.table(
-            ["Role", "p25", "Median", "p75", "Roles with salary"],
-            [
-                (label(r[0]), c.fmt_usd(r[1]), c.fmt_usd(r[2]), c.fmt_usd(r[3]), c.fmt_int(r[4]))
-                for r in sal
-            ],
-            caption="Table: salary bands by role",
+            ["Role", *headers],
+            pay_rows(sal),
+            caption="Table: US salaries by role",
             numeric={1, 2, 3, 4},
         )
         + '</div><div class="panel">'
         + c.ranges(
             [(label(r[0]), r[1], r[2], r[3], int(r[4])) for r in sal_sen],
-            caption="Annual USD salary by seniority (all roles)",
+            caption="US salaries by level, open and closed roles",
             lo=lo,
             hi=hi,
         )
-        + '<p class="section-note">Midpoint of each published range, annualised (hourly × 2,080)'
-        " and converted at the ECB reference rate on the day the role was first seen. Closed"
-        " roles count too, so a median here can differ from the open roles under Data roles."
-        " Groups with fewer than 20 salaries are hidden.</p></div></div>"
+        + c.table(
+            ["Level", *headers],
+            pay_rows(sal_sen),
+            caption="Table: US salaries by level",
+            numeric={1, 2, 3, 4},
+        )
+        + '<p class="section-note">Each salary is the middle of the range in the ad. An hourly rate'
+        " counts 2,080 times, for part-time jobs too, so their pay is that of a full year. Other"
+        " currencies are converted at the ECB rate of the day the role was first seen. A quarter"
+        " of the salaries is below the lower quarter, a quarter above the upper one. Closed roles"
+        " count here, so a median can differ from the one under Data roles. Groups with fewer than"
+        " 20 salaries are left out.</p></div></div>"
     )
 
     bands = d["days_bands"]
     closed_total = sum(int(b[1]) for b in bands)
+    history = (latest - first).days
     if closed_total:
-        med = bands[0][3]
-        days_open = c.columns(
-            [(b[0], float(b[1]), c.fmt_pct(b[2])) for b in bands],
-            caption=f"Days open for closed roles (median {c.fmt_int(med)} days, n={closed_total:,})",
+        while len(bands) > 1 and not bands[-1][1]:  # longer than the history can show yet
+            bands = bands[:-1]
+        days_open = (
+            c.columns(
+                [(b[0], float(b[1]), c.fmt_pct(b[2])) for b in bands],
+                caption=f"Days that closed roles were open (median {c.fmt_int(bands[0][3])} days, "
+                f"{closed_total:,} roles)",
+            )
+            + '<p class="section-note">Only roles that opened after the first run'
+            f" ({long_day(first)}) and have closed since. The history is {history} days long, so"
+            " roles that stay open for longer are missing here and the median is too low.</p>"
         )
     else:
         days_open = (
             '<p class="empty">No closed roles with a known opening date yet: roles already'
-            " open on the first run are excluded, so this fills in as runs accumulate.</p>"
+            " open on the first run are left out, so this fills in with time.</p>"
         )
     aged = sum(int(n) for _, n in d["age_bands"])
     age = c.columns(
         [(b, float(n), c.fmt_int(n)) for b, n in d["age_bands"]],
-        caption=f"Age of open roles by provider publish date (median {c.fmt_int(d['age_median'])}"
-        f" days, n={aged:,} with a publish date)",
+        caption=f"Age of the open roles in days (median {c.fmt_int(d['age_median'])}, "
+        f"{aged:,} roles with a date)",
     )
     days_section = (
         f'<div class="grid"><div class="panel">{days_open}</div>'
-        f'<div class="panel">{age}<p class="section-note">Days since the provider\'s'
-        " published/created timestamp (Greenhouse first published, Lever created, Ashby"
-        " published).</p></div></div>"
+        f'<div class="panel">{age}<p class="section-note">Days since the job board says the role'
+        " was published or created, or since the first run that saw it when that is"
+        " earlier.</p></div></div>"
     )
 
-    company_table = (
-        '<div class="data-table"><div class="table-wrap"><table><caption class="quiet"'
-        ' style="text-align:left;padding:6px 8px">Top 25 companies by open roles</caption>'
-        '<thead><tr><th scope="col">Company</th><th scope="col">Board</th>'
-        '<th scope="col" class="num">Open roles</th><th scope="col" class="num">US roles</th>'
-        "</tr></thead><tbody>"
-        + "".join(
-            f"<tr><td>{escape(n)}</td><td>{escape(label(p))}</td>"
-            f'<td class="num">{c.fmt_int(o)}</td><td class="num">{c.fmt_int(u)}</td></tr>'
-            for n, p, o, u in d["companies"]
+    def company_rows(rows: list[tuple[Any, ...]]) -> str:
+        return (
+            '<div class="table-wrap"><table>'
+            '<thead><tr><th scope="col">Company</th><th scope="col">Job board</th>'
+            '<th scope="col" class="num">Open roles</th><th scope="col" class="num">In the US</th>'
+            "</tr></thead><tbody>"
+            + "".join(
+                f"<tr><td>{escape(n)}</td><td>{escape(label(p))}</td>"
+                f'<td class="num">{c.fmt_int(o)}</td><td class="num">{c.fmt_int(u)}</td></tr>'
+                for n, p, o, u in rows
+            )
+            + "</tbody></table></div>"
         )
-        + "</tbody></table></div></div>"
+
+    top = d["companies"]
+    company_table = f'<div class="data-table">{company_rows(top[:10])}' + (
+        f'<details class="more"><summary>Show {len(top) - 10} more companies</summary>'
+        f"{company_rows(top[10:])}</details></div>"
+        if len(top) > 12
+        else f"{company_rows(top[10:])}</div>"
+        if len(top) > 10
+        else "</div>"
     )
 
     nav = "".join(
@@ -452,24 +632,25 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
             ("trends", "Hiring trends"),
             ("families", "Role families"),
             ("data-roles", "Data roles"),
-            ("salary", "Salary bands"),
+            ("salary", "Salaries"),
             ("days-open", "Days open"),
             ("companies", "Companies"),
+            ("download", "Download"),
             ("about", "About the data"),
         ]
     )
     sched_text = schedule_text(runs or [], st)
-    late_note = f"<p>{escape(sched_text)}</p>" if sched_text else ""
-    ok = st.get("last_status") == "published"
-    pill = (
-        f'<span class="dot {"good" if ok else "look"}" aria-hidden="true"></span>'
-        f"Latest run {escape(str(st.get('last_run', latest)))}: "
-        f"{escape(str(st.get('last_status', '–')))} · daily runs delivered "
-        f"{c.fmt_int(st.get('runs_published'))} of {c.fmt_int(st.get('days_running'))}"
+    late_note_text = f"<p>{escape(sched_text)}</p>" if sched_text else ""
+    docs = (
+        ' How the tables are built: <a href="dbt-docs/index.html">dbt docs</a>.'
+        if files.get("docs")
+        else ""
     )
     description = (
-        f"Daily open roles at {c.fmt_int(companies)} US tech companies from their public "
-        "Greenhouse, Lever and Ashby job boards: hiring trends, data roles, salary bands and "
+        f"Every open job {where}, read once a day from their public Greenhouse, Lever and Ashby "
+        "job boards: hiring trends, data roles, salaries and days open."
+        if hiring
+        else f"Every open job {where}, read once a day: hiring trends, data roles, salaries and "
         "days open."
     )
     return f"""<!doctype html>
@@ -507,29 +688,35 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
 <div class="wrap">
 <div class="topbar">
 <a class="brand" href="https://steadydata.co">{MARK}<span>US tech hiring data</span></a>
-<span class="by">Built by SteadyData · <a href="{STEADYDATA_CONTACT}">Get a free sample</a></span>
+<span class="by">Built by SteadyData</span>
 </div>
 <header class="hero">
 <h1>US tech hiring data, checked every day</h1>
-<p class="lede">Every open job at {c.fmt_int(companies)} US tech companies, read once a day from their public Greenhouse, Lever and Ashby job boards, checked, and delivered as one clean table.</p>
-<p class="status" role="status">{pill}</p>
+<p class="lede">Every open job {where} in one table: title, place, pay and dates. Read once a day from public job boards and free to download for non-commercial use.</p>
+<p class="actions"><a class="button" href="#download">Download the data</a> <a class="button second" href="{STEADYDATA_CONTACT}">Free sample for your own sites</a></p>
+<p class="status"><span class="dot {"look" if big else "good"}" aria-hidden="true"></span><span>Numbers of {on_long}. The next run is due on {day_month(next_run(latest))} at {slot()} UTC; if it is late or held back, these numbers stay.</span></p>
+{big}{late_note(latest)}
 </header>
 </div>
 <nav class="sections" aria-label="Sections"><div class="wrap"><ul>{nav}</ul></div></nav>
 <main id="main">
 <section id="overview" class="wrap" aria-labelledby="h-overview"><h2 id="h-overview" class="skip">Overview</h2><ul class="kpis" role="list">{kpis}</ul>
-{recon_html}<p class="section-note" style="margin-top:14px">Remote share of open roles: {c.fmt_pct(remote_share)}.</p></section>
-<div class="band"><section id="trends" class="wrap" aria-labelledby="h-trends"><h2 id="h-trends">Hiring trends</h2><p class="section-note">Every point is one daily run. Postings listed are the ones a run saw on the boards it read; open roles also keep postings missing once and postings on boards not read that day.</p>{trends}</section></div>
-<section id="families" class="wrap" aria-labelledby="h-families"><h2 id="h-families">Role families</h2><p class="section-note">Titles are mapped to role families by a versioned rule table (taxonomy {escape(str(d["taxonomy"]))}). Other engineering holds the engineering jobs of another kind (civil, process, structures) or of no stated kind.</p>{families}</section>
+<details class="how"><summary>How these numbers are counted</summary><ul>{how}</ul></details></section>
+<div class="band"><section id="trends" class="wrap" aria-labelledby="h-trends"><h2 id="h-trends">Hiring trends</h2><p class="section-note">Every point is one daily run. Postings listed are the ones a run saw on the boards it read; open roles also keep postings missing once and postings on boards not read in that run.</p>{trends}</section></div>
+<section id="families" class="wrap" aria-labelledby="h-families"><h2 id="h-families">Role families</h2><p class="section-note">Open roles on {on_long}, sorted into families by the words of the title (rules of {escape(str(d["taxonomy"]))}). Other engineering holds the engineering jobs of another kind (civil, process, structures) or of no stated kind. Other holds the titles that fit no family.</p>{families}</section>
 <div class="band"><section id="data-roles" class="wrap" aria-labelledby="h-data"><h2 id="h-data">Data roles</h2><p class="section-note">Data engineers, analytics engineers, data analysts and ML engineers.</p>{data_section}</section></div>
-<section id="salary" class="wrap" aria-labelledby="h-salary"><h2 id="h-salary">Salary bands</h2>{salary_section}</section>
+<section id="salary" class="wrap" aria-labelledby="h-salary"><h2 id="h-salary">Salaries</h2>{salary_section}</section>
 <div class="band"><section id="days-open" class="wrap" aria-labelledby="h-days"><h2 id="h-days">Days open</h2>{days_section}</section></div>
-<section id="companies" class="wrap" aria-labelledby="h-companies"><h2 id="h-companies">Companies</h2>{company_table}</section>
-<div class="band"><section id="about" class="wrap" aria-labelledby="h-about"><h2 id="h-about">About the data</h2>
-<div class="panel"><p>Source: the official public job-board APIs of Greenhouse, Lever and Ashby, one request per board per day with per-host rate limits. Only metadata and derived fields are kept: title, company, department, location, remote type, salary range, dates and the job URL. Job-description text and personal data are never stored. Descriptions are read in memory only, to extract salary and remote hints.</p>
-<p>Checks: every run re-reads a random sample of jobs from a second official address and compares title and location; a run that looks wrong is held and the last good data stays up.</p>
-{late_note}
-<p>Downloads: the monthly Parquet dataset is attached to the repository's <a href="{REPO_URL}/releases">releases</a>; summary CSVs and the run log live in <a href="{REPO_URL}/tree/main/public"><code>public/</code></a>. Model documentation: <a href="dbt-docs/index.html">dbt docs</a>. Opt-out: email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> and a company's postings are removed within 24 hours.</p></div></section></div>
+<section id="companies" class="wrap" aria-labelledby="h-companies"><h2 id="h-companies">Companies</h2><p class="section-note">The {len(top)} companies with the most open roles on {on_long}.</p>{company_table}</section>
+<div class="band"><section id="download" class="wrap" aria-labelledby="h-download"><h2 id="h-download">Download</h2>
+<div class="panel"><p>One row per job, the closed ones too: company, title, role family, level, place, remote or not, pay, first and last day seen, and a link to the ad.</p>
+{_downloads(files.get("months", []))}
+<p>Free for non-commercial use under <a href="{REPO_URL}/blob/main/LICENSE-DATA.md">CC BY-NC 4.0</a>, with attribution to SteadyData. Every column is explained in the <a href="{REPO_URL}#data-dictionary">data dictionary</a>.{docs}</p></div></section></div>
+<section id="about" class="wrap" aria-labelledby="h-about"><h2 id="h-about">About the data</h2>
+<div class="panel"><p>Source: the official public job-board APIs of Greenhouse, Lever and Ashby, one request per board per day plus a spot check and a few second tries. Kept are title, company, department, place, remote or not, pay, dates and the link to the ad. The text of an ad is read in memory only, to find pay and remote hints, and is never stored. Personal data is never stored.</p>
+<p>Checks: every run reads some jobs, drawn by lot, a second time from another official address and compares title and place. A run that looks wrong is held back, and the last good data stays up.</p>
+{late_note_text}
+<p>Opt-out: email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> and a company's postings are removed within 24 hours.</p></div></section>
 <section class="wrap" aria-labelledby="cta-h">
 <div class="card cta">
 <div><h2 id="cta-h">Want this for your own sites?</h2>
@@ -539,7 +726,7 @@ def render(d: dict[str, Any], st: dict[str, Any], runs: list[dict[str, Any]] | N
 </section>
 </main>
 <footer><div class="wrap">
-<p>Numbers come from daily pipeline runs; held or missed days are counted in the <a href="{REPO_URL}/blob/main/public/runs.jsonl">run log</a>. Code and method: <a href="{REPO_URL}">GitHub</a>.</p>
+<p>Numbers come from daily runs; days that were missed or held back are counted in the <a href="{REPO_URL}/blob/main/public/runs.jsonl">run log</a>. Code and method: <a href="{REPO_URL}">GitHub</a>.</p>
 <p>License: code under the <a href="{REPO_URL}/blob/main/LICENSE">PolyForm Noncommercial License 1.0.0</a>; data under <a href="{REPO_URL}/blob/main/LICENSE-DATA.md">CC BY-NC 4.0</a>, with attribution to SteadyData. For commercial use, email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
 <p class="author">Built and maintained by Siddharth Kumar, Founder of SteadyData · <a href="{STEADYDATA}">steadydata.co</a></p>
 </div></footer>
@@ -564,6 +751,6 @@ def build(duckdb_path: Path, public_dir: Path, out_dir: Path) -> Path:
         shutil.rmtree(assets)
     shutil.copytree(ASSETS, assets)
     index = out_dir / "index.html"
-    index.write_text(render(data, st, runs), encoding="utf-8")
+    index.write_text(render(data, st, runs, _files(out_dir)), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("")
     return index
