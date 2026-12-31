@@ -74,6 +74,15 @@ def mark(sentence: str) -> str:
         ("We are only able to accept applications from those based in Portugal.", "!=PT"),
         ("Our pay is broad because we hire across Spain and Italy.", "?=ES|IT"),
         ("We look for one person to be in the Denver area for visits.", "?=T:US-CO:denver"),
+        # the names look right, and a word turns the sentence
+        ("Our people can be based anywhere, also outside of the U.S.", "!=US"),
+        ("Based in the US, near a big airport", "!=US"),
+        ("The role is based in the US, ET or CT", "!=US"),
+        ("Remote role for people based in the Upper Mid West United States", "!=Z:Midwest|US"),
+        ("The role is open to people based in North American or European time zones.",
+         "!=R:North America|R:Europe"),
+        ("The role is based in Smallville or remote in the US", "!=US"),
+        ("The role is based in the US and reports to our Sales Director.", "?=US"),
         # a form that nobody filled in
         ("Based in: [OPEN - Europe", "?=R:Europe"),
     ],
