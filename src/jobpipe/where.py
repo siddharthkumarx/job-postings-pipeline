@@ -12,7 +12,7 @@ is a list of short marks, one for each sentence that can speak of where one live
 * ``-0123456789ab=US``  a line that holds nothing but names of places;
 * ``+0123456789ab=US``  a wish ("Austin preferred"), not a condition;
 * ``?0123456789ab=US``  not understood: a person has to read it. ``!`` instead of ``?``: with a
-  word such as "only", "except" or "hybrid" in it.
+  word such as "only", "except", "hybrid" or "time zone" in it, or a name that no list knows.
 
 The twelve characters are a fingerprint of the board and the sentence, so that a reader can note
 once what a sentence means and find it again the next day. The names behind "=" are codes out of
@@ -79,19 +79,23 @@ _REGIONS = {
     "R:Western Europe": "western europe", "R:Eastern Europe": "eastern europe",
     "R:DACH": "dach", "R:Nordics": "nordics|nordic", "R:Benelux": "benelux",
     "R:Baltics": "baltics", "R:Middle East": "middle east", "R:MENA": "mena",
-    "R:Africa": "africa", "R:Americas": "americas|the americas|amer",
-    "R:North America": "north america|northern america|namer",
+    "R:Africa": "africa|african", "R:Americas": "americas|the americas|amer",
+    "R:North America": "north america|north american|northern america|namer",
     "R:LATAM": "latam|latin america|latam region|latin american",
-    "R:South America": "south america", "R:Central America": "central america",
-    "R:APAC": "apac|asia pacific|asia-pacific", "R:Asia": "asia",
+    "R:South America": "south america|south american", "R:Central America": "central america",
+    "R:APAC": "apac|asia pacific|asia-pacific", "R:Asia": "asia|asian",
     "R:Southeast Asia": "southeast asia|south east asia|south-east asia",
     "R:Oceania": "oceania", "R:ANZ": "australia and new zealand",
     "W": "worldwide|globally|anywhere in the world",
     "Z:Lower 48": "lower 48|continental us|continental u.s.|continental united states"
     "|contiguous us|contiguous u.s.|contiguous united states",
-    "Z:East Coast": "east coast", "Z:West Coast": "west coast", "Z:Midwest": "midwest",
+    "Z:East Coast": "east coast", "Z:West Coast": "west coast",
+    "Z:Midwest": "midwest|mid-west|mid west",
     "Z:Northeast": "northeast", "Z:Southeast": "southeast", "Z:Southwest": "southwest",
     "Z:Northwest": "northwest", "Z:Pacific Northwest": "pacific northwest",
+    "Z:Scandinavia": "scandinavia|scandinavian", "Z:Iberia": "iberia|iberian",
+    "Z:Caribbean": "caribbean", "Z:Balkans": "balkans",
+    "Z:Gulf": "gcc countries|gcc region|gulf states",
     "Z:New England": "new england", "Z:Mid-Atlantic": "mid-atlantic", "Z:Tri-state": "tri-state",
 }  # fmt: skip
 _CITY_WORDS = {
@@ -623,6 +627,23 @@ _HARD_WISH = re.compile(
     r"(?:east|west)|;",
     re.IGNORECASE,
 )
+# Words that can turn a sentence whose names look right: "anywhere, also outside the US", "in
+# the US, near an airport", "Upper Midwest United States", "the Eastern time zone (US)".
+_TWIST = re.compile(
+    r"\btime\s?-?zones?\b|\bairports?\b|\bnear(?:by|\s?-?shore)?\b|\bclose\s+to\b|\boutside\b"
+    r"|\bbeyond\b|\bmainland\b|\band/or\b|\bconsidered\b|\belsewhere\b|\bhubs?\b|\bmetro\w*\b"
+    r"|\bsurrounding\b|\b(?:specific|certain|approved|select|various)\b"
+    r"|\b(?:upper|lower|northern|southern|eastern|western|north|south|east|west|mid)\b"
+    r"|(?-i:\b(?:[ECMP][SD]?T|GMT|UTC|CES?T|BST|IST|AES?T)\b)",
+    re.IGNORECASE,
+)
+# "Based in Smallville or remote in the US": a place that stands in no list of ours.
+_STRANGER = re.compile(
+    r"\b(?:based|located|live|living|reside|residing|remote(?:ly)?|offices?|position|role|hybrid"
+    r"|on-?site|work(?:ing)?)\s+(?:\w+\s+){0,2}?(?:in|near|from|around|of|within)\s+"
+    r"(?:(?:the|our|downtown|greater)\s+)?(?-i:[A-Z][a-z]+)",
+    re.IGNORECASE,
+)
 _YOU_THERE = re.compile(r"\b(?:you|expected|role|position)\b", re.IGNORECASE)
 
 
@@ -846,7 +867,9 @@ def mark(board: str, sentence: str) -> str | None:
         return whole[0] + "|".join(whole[1])
     hard = _HARD.search(s) or len(sentence) > MAX_SENTENCE  # nobody here has seen its end
     wish = bool(named) and len(named) <= 4 and _WISH.search(s) and not _HARD_WISH.search(s)
-    kind = "!" if hard else "+" if wish else "?"
+    rest = _without_names(s, " ")  # the "west" of "West Coast" is part of a name
+    turn = _TWIST.search(rest) or _STRANGER.search(rest)
+    kind = "!" if hard else "+" if wish else "!" if turn else "?"
     return f"{kind}{fingerprint(board, s)}={areas}"
 
 
