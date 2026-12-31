@@ -24,7 +24,7 @@ One row per job: company, job title, location, remote or on-site, salary range w
 | Anthropic | [ML/Research Engineer, Safeguards](https://job-boards.greenhouse.io/anthropic/jobs/4949336008) | San Francisco, CA | Hybrid | $350,000 to $500,000 | 2026-11-04 |
 | Databricks | [AI Engineer – Forward Deployed Engineering (AI…](https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002) | United States | Not stated | $182,000 to $250,208 | 2026-12-15 |
 
-The run of 2026-12-31 counts 61,416 open roles. The download has one file per month: every job seen in that month, the closed ones too, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/siddharthkumarx/job-postings-pipeline/releases/latest)**
+The run of 2026-12-31 counts 61,416 open roles. The download has one file per month: every job seen in that month, the closed ones too, with every field listed in the [data dictionary](#data-dictionary). A job seen in two months is in both files: to put files together, keep the newer row of each `posting_key`. **[Download the data](https://github.com/siddharthkumarx/job-postings-pipeline/releases/latest)**
 
 ### What changed since the run before
 
@@ -42,19 +42,19 @@ The run of 2026-12-31 compared with the run of 2026-12-30:
 - **Doubtful values are held back, not guessed.** On 2026-12-31, the pay of 69 listed jobs was left empty in US dollars, because the amount looked wrong or its currency has no official rate, and 0 malformed job ads were set aside. A run that looks wrong as a whole is not published; the last good data stays up.
 - **Nothing silently missing.** 1,461 of 1,465 company job boards were read on 2026-12-31; 35 more of the 1,500 on the list no longer exist. A job counts as closed only after two runs in a row have read its board without finding it.
 - **Polite collection.** One request per job board per day, plus the spot checks and a few second tries (1,531 requests on 2026-12-31), no logins, official public job-board feeds only.
-- **Daily runs delivered: 55 of 58.** The run of 2026-12-31 passed all 106 automatic data checks. Days that were missed or held back are counted in public: see the [run log](public/runs.jsonl).
+- **Daily runs delivered: 55 of 58.** The run of 2026-12-31 passed all 106 automatic data checks. Every run that was started, a held or failed one too, is in the [run log](public/runs.jsonl); the [status file](public/status.json) counts the days without new data.
 
 Every rule behind these lines: [docs/method.md](docs/method.md).
 
 ## How it works
 
-![Animation of the pipeline: source (3 job boards), collect (Python), check (dbt and pytest), store (DuckDB), deliver (GitHub); 1,461 job boards in about 10 minutes, once a day](assets/pipeline.svg)
+![Animation of the pipeline: source (3 public job-board APIs), collect (Python), check (dbt and pytest), store (DuckDB), deliver (GitHub); 1,461 job boards in about 10 minutes, once a day](assets/pipeline.svg)
 
 Once a day the pipeline asks the public job board of every company on its list (779 on Greenhouse, 669 on Ashby, 52 on Lever), cleans and tests every job, keeps the history, and refreshes the table, the [dashboard](https://jobs.steadydata.co/) and a monthly download. A full run takes about 10 minutes.
 
 ![Bar chart of open data roles on 2026-12-31: ml engineer 1,354, data engineer 383, data analyst 224, analytics engineer 94](assets/data-roles.svg)
 
-![The top of the live dashboard on a Monday: open roles, companies, US and data roles, salaries and daily runs delivered](assets/dashboard.png)
+![The top of the live dashboard when the picture was taken: open roles, companies, US and data roles, salaries and daily runs delivered](assets/dashboard.png)
 
 The picture is taken on Mondays. The [live dashboard](https://jobs.steadydata.co/) has the newest numbers.
 
@@ -63,7 +63,7 @@ The picture is taken on Mondays. The [live dashboard](https://jobs.steadydata.co
 ![Animation: one square per run, amber for a held or failed run; a real incident and what was changed; then the job boards read on 2026-12-31](assets/maintenance-loop.svg)
 
 - **2026-12-31: The page said 1,500 companies and meant job boards.** The first line of the page spoke of open roles at 1,500 US tech companies. That is the number of job boards on our list. On 31 December, 1,446 companies had an open role. The number of open roles was right. The page now counts the companies that have an open role. Every other number was counted again as well, and labels that said more than was counted were corrected.
-- **2026-12-31: About one job in twenty stood in the wrong group.** Security guards were counted with information security, and some lawyers, IT engineers and chip engineers stood in the wrong group. On 31 December that was 2,808 of 61,416 open roles. The total of open roles was right. The rules that read a job title were repaired, and every day since the start was read again. Every role that left its old group was read by eye.
+- **2026-12-31: About one job in twenty stood in the wrong group.** Security guards were counted with information security, and some lawyers, IT engineers and chip engineers stood in the wrong group. On 31 December that was 3,226 of 61,416 open roles. The total of open roles was right. The rules that read a job title were repaired, and every day since the start was read again. Every job that moved is listed with its old and its new group.
 - **2026-12-29: Half of the "software engineers" had no word of software in their title.** Every engineer whose title fitted no other group was counted as a software engineer: chemical, civil and structures engineers too. On 28 December that was 6,906 of 13,617. The total of open roles was right. A job counts as software only when its title says so. Engineers of another or of no stated kind now have a group of their own, for every day since the start.
 
 Every incident, with its cause and fix: [docs/incidents.md](docs/incidents.md).
@@ -88,7 +88,7 @@ No sales calls needed. Everything by email.
 ## FAQ
 
 **How fresh is the data?**
-Every company's job board is read once a day. The newest numbers are those of 2026-12-31, and daily runs delivered so far: 55 of 58. The run is scheduled for 07:41 UTC, but GitHub's scheduler has started it late: over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours), so new data usually arrives in the afternoon UTC. Every one of those days was still delivered.
+Every company's job board is read once a day. The newest numbers are those of 2026-12-31, and daily runs delivered so far: 55 of 58. The run is scheduled for 07:41 UTC, but GitHub's scheduler starts it late. Over the last 14 days it started 10 runs 5.9 to 9.5 hours late (median 7.2 hours), and 4 were started by hand. Every one of those days was still delivered. New data usually arrives in the afternoon UTC.
 
 **What happens when a site changes?**
 The daily checks notice it: that day's data is held back instead of published, the last good data stays up, and I get an alert. I fix the collector, usually the same day, and the incident goes in the public log above.
@@ -149,7 +149,7 @@ One row per job posting ever seen. Real values are from the run of 2026-12-31.
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked | false |
 | `version_count` | whole number | How many times the title, location or salary changed, plus one | 2 |
 | `taxonomy_version` | text | Version of the rules used for role type and level | 2026-12-29 |
-| `board_gone_on` | date | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise | empty |
+| `board_gone_on` | date | Day from which the company's job board no longer exists; the job then counts neither as open nor as closed | empty |
 
 </details>
 
@@ -171,7 +171,7 @@ Data model, repository layout, local runs, tests and key decisions: [docs/engine
 ## Data use and compliance
 
 - Only public job-board pages and the official public job-board APIs of Greenhouse, Lever and Ashby are used. No logins, no paywalls.
-- `robots.txt` and rate limits are respected: at most one request per company per day, a pause between requests, and Lever at no more than one request per second as its `robots.txt` asks.
+- `robots.txt` and rate limits are respected: one request per job board per day plus the spot checks and a few second tries, a pause between requests, and Lever at no more than one request per second as its `robots.txt` asks.
 - No personal data: recruiter or hiring-manager names, emails and phone numbers are never collected or stored.
 - No job descriptions or images are republished. Descriptions are read once, in memory, only to find the salary, remote work and years of experience, and are then discarded. Every row links back to the original posting.
 - **Opt-out:** email [hello@steadydata.co](mailto:hello@steadydata.co) and your company's postings are removed within 24 hours.
