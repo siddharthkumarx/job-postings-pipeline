@@ -268,6 +268,8 @@ class Book:
             "open_roles": len(now), "listed_today": len(listed), "missing_once": len(once),
             "on_unread_boards": len(rest) - len(once), "boards": self.followed(),
             "boards_read": len(ok), "boards_unread": self.followed() - len(ok),
+            "boards_gone": sum(self.tracked(k, self.asof) for k in self.gone),
+            "companies_hiring": len({r.board["company"] for r in now}),
         }  # fmt: skip
 
     def new(self, day: int | None = None) -> list[Role]:
@@ -320,14 +322,14 @@ class Book:
         return out
 
     def ages(self) -> tuple[Counter[str], float | None]:
-        """Days since the publish date of the open roles that have one that can be true."""
+        """Days since the publish date of the open roles that have one, or since the day they
+        were first seen when that is earlier: a board may date an old role anew (D-032)."""
         out = []
         for r in self.open():
             p = r.now()["published"]
             if p:
-                n = (self.date(self.asof) - date.fromisoformat(p[:10])).days
-                if n >= 0:
-                    out.append(n)
+                since = min(date.fromisoformat(p[:10]), self.date(r.first))
+                out.append((self.date(self.asof) - since).days)
         return Counter(band(n) for n in out), statistics.median(out) if out else None
 
 

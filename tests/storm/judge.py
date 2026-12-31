@@ -14,6 +14,7 @@ import csv
 import json
 import random
 import re
+import statistics
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -253,6 +254,9 @@ class Judge:
             self.check(day, f, "jobs_tracked", st.get("jobs_tracked"), len(b.open()))
             self.check(day, f, "rows_today", st.get("rows_today"), len(b.listed()))
             self.check(day, f, "companies_tracked", st.get("companies_tracked"), b.followed())
+            parts = b.open_parts()
+            for k in ("companies_hiring", "boards_gone", "boards_read"):
+                self.check(day, f, k, st.get(k), parts[k])
         # As of the last run that could write the file, like every count above.
         self.slots(st.get("schedule") or {}, day, datetime.fromisoformat(runs[-1]["ended"]))
         badge = {k: json.loads((p / "public" / "badges" / f"{k}.json").read_text())["message"]
@@ -336,8 +340,10 @@ class Judge:
         self.table(day, "data_roles_current.csv",
                    rows(s / "data_roles_current.csv", 3),
                    {k: {"open_roles": len(v), "with_salary": sum(b.mid(r) is not None for r in v),
-                        "median_salary_usd": b.median_pay(v)} for k, v in cur.items()},
-                   {"median_salary_usd": 1.0})  # fmt: skip
+                        "median_salary_usd": b.median_pay(v),
+                        "with_salary_us": sum(b.mid(r) is not None for r in b.us(v)),
+                        "median_salary_us_usd": b.median_pay(b.us(v))} for k, v in cur.items()},
+                   {"median_salary_usd": 1.0, "median_salary_us_usd": 1.0})  # fmt: skip
         money = {"p25_usd": 1.0, "median_usd": 1.0, "p75_usd": 1.0, "share_with_salary": 6e-5}
         self.table(
             day, "salary_bands.csv", rows(s / "salary_bands.csv", 2), b.salary_groups(), money
@@ -350,8 +356,11 @@ class Judge:
             lambda: {"open_postings": 0, "open_us_postings": 0}
         )
         prov: dict[Any, dict[str, int]] = defaultdict(
-            lambda: {"companies": 0, "open_postings": 0, "open_us_postings": 0}
-        )
+            lambda: {"companies": 0, "open_postings": 0, "open_us_postings": 0,
+                     "companies_hiring": 0}
+        )  # fmt: skip
+        for _, p in {(r.board["company"], r.board["provider"]) for r in now}:
+            prov[p]["companies_hiring"] += 1
         for key in b.boards:
             if b.tracked(key, b.asof):
                 prov[key.split("|")[0]]["companies"] += 1
@@ -476,40 +485,43 @@ class Judge:
         f = "README.md"
         parts = b.open_parts()
         m = re.search(
-            r"(?:Latest|Newest) run, (\S+): \*\*([\d,]+) open roles\*\*, ([\d,]+) of ([\d,]+) company",
+            r"Numbers of (\S+): \*\*([\d,]+) open roles\*\*, ([\d,]+) of ([\d,]+) company job boards",
             text,
         )
         if m is None:
             self.check(day, f, "first line", "missing", "present")
             return
+        there = parts["boards"] - parts["boards_gone"]
         for name, got, want in zip(("run date", "open roles", "boards read", "boards"), m.groups(),
-                                   (str(b.date(b.asof)), parts["open_roles"], parts["boards_read"], parts["boards"]),
+                                   (str(b.date(b.asof)), parts["open_roles"], parts["boards_read"], there),
                                    strict=True):  # fmt: skip
             self.check(day, f, name, got, want)
+        m = re.search(r"[Ee]very open job at ([\d,]+) US tech companies", text)
+        self.check(day, f, "companies", m.group(1) if m else None, parts["companies_hiring"])
+        # a day that was not published is told, and only then
+        late = st.get("last_run", "") > str(b.date(b.asof))
+        told = f"The numbers here are those of {b.date(b.asof)}." in text
+        self.check(day, f, "tells that the newest run is not in it", told, late)
         pub = sum(s == "published" for s in self.delivered(at).values())
-        if m := re.search(r"Daily runs delivered: ([\d,]+) of ([\d,]+)", text):
-            self.check(day, f, "runs delivered", m.group(1), pub)
-            self.check(day, f, "runs due", m.group(2), st.get("days_running"))
-        if len(b.days) >= 2:
-            for name, pattern, want in (
-                ("new roles", r"\*\*([\d,]+) new roles\*\*", len(b.new())),
-                ("closed roles", r"\*\*([\d,]+) roles closed\*\*", len(b.closed())),
-            ):
-                m = re.search(pattern, text)
-                self.check(day, f, name, m.group(1) if m else None, want)
+        m = re.search(r"Daily runs delivered: ([\d,]+) of ([\d,]+)", text)
+        self.check(day, f, "runs delivered", m.group(1) if m else None, pub)
+        self.check(day, f, "runs due", m.group(2) if m else None, st.get("days_running"))
+        # nobody can know a new role on the first run or a closed one before the third
+        for name, pattern, want in (
+            ("new roles", r"\*\*([\d,]+) new roles\*\*", len(b.new()) if len(b.days) > 1 else None),
+            ("closed roles", r"\*\*([\d,]+) roles closed\*\*",
+             len(b.closed()) if len(b.days) > 2 else None),
+        ):  # fmt: skip
+            m = re.search(pattern, text)
+            self.check(day, f, name, m.group(1) if m else None, want)
         card = (p / "docs" / "dataset-card.md").read_text()
         for name, t in ((f, text), ("dataset-card.md", card)):
-            m = re.search(
-                r"([\d,]+) open = ([\d,]+) listed today \+ ([\d,]+) missing once[^+]*\+ ([\d,]+) on ([\d,]+) board",
-                t,
-            )
-            if m:
-                for k, got in zip(("open_roles", "listed_today", "missing_once", "on_unread_boards", "boards_unread"),
-                                  m.groups(), strict=True):  # fmt: skip
-                    self.check(day, name, f"line: {k}", got, parts[k])
-        m = re.search(r"latest run, on (\S+), counts ([\d,]+) open", card)
-        if m:
-            self.check(day, "dataset-card.md", "open roles", m.group(2), parts["open_roles"])
+            self.sum_line(day, name, t, parts)
+        m = re.search(r"The run of (\S+) counts ([\d,]+) open", card)
+        self.check(day, "dataset-card.md", "run", m.group(1) if m else None, str(b.date(b.asof)))
+        self.check(
+            day, "dataset-card.md", "open roles", m.group(2) if m else None, parts["open_roles"]
+        )
         if (m := re.search(r"([\d,]+) of ([\d,]+) runs started on time", text)) and st.get(
             "schedule"
         ):
@@ -525,18 +537,28 @@ class Judge:
             if not st["schedule"].get("on_time_since"):
                 self.check(day, f, "every day of the last 14 delivered", gaps, [])
 
+    def sum_line(self, day: int, name: str, text: str, parts: dict[str, int]) -> None:
+        m = re.search(
+            r"([\d,]+) open = ([\d,]+) listed \+ ([\d,]+) missing once[^+]*\+ ([\d,]+) on ([\d,]+) board",
+            text,
+        )
+        want = parts | {"boards_not_read": parts["boards_unread"] - parts["boards_gone"]}
+        keys = ("open_roles", "listed_today", "missing_once", "on_unread_boards", "boards_not_read")
+        for k, got in zip(keys, m.groups() if m else [None] * 5, strict=True):
+            self.check(day, name, f"line: {k}", got, want[k])
+
     # ---- the dashboard ------------------------------------------------------------------------------------
 
     def page(self, page: str, day: int, at: datetime) -> None:
         f = "dashboard"
         m = re.search(
-            r'Open roles</span> <span class="value">([\d,]+)</span> <span class="sub">latest run (\S+)<',
+            r'Open roles</span> <span class="value">([\d,]+)</span> <span class="sub">on ([^<]+)<',
             page,
         )
         if m is None:
             self.check(day, f, "open roles", None, "present")
             return
-        asof = self.n(m.group(2))
+        asof = self.n(datetime.strptime(m.group(2), "%d %B %Y").replace(tzinfo=UTC).date())
         when = self.end_of(asof, at)
         listed_rows = html_table(page, "Table: postings listed per run")
         known = self.stored(when) & {self.n(r[0]) for r in listed_rows}
@@ -546,40 +568,64 @@ class Judge:
         kpi = dict(re.findall(r'class="label">([^<]+)</span> <span class="value">([^<]+)<', page))
         data = [r for r in now if r.now()["family"] in DATA_ROLES]
         us = b.us(now)
-        self.check(day, f, "companies", kpi.get("Companies tracked"), b.followed())
+        parts = b.open_parts()
+        self.check(day, f, "companies", kpi.get("Companies hiring"), parts["companies_hiring"])
         self.check(day, f, "US share", kpi.get("Open roles in the US"), pct(len(us), len(now)))
         self.check(day, f, "data roles", kpi.get("Open data roles"), len(data))
         self.check(day, f, "US pay share", kpi.get("US roles with salary"),
                    pct(sum(b.usd(r) is not None for r in us), len(us)))  # fmt: skip
-        m = re.search(r"([\d,]+) boards read in the latest run", page)
+        m = re.search(r"([\d,]+) of ([\d,]+) job boards read", page)
         self.check(day, f, "boards read", m.group(1) if m else None, len(b.read_ok()))
-        m = re.search(r"Remote share of open roles: ([\d.]+%)", page)
+        self.check(day, f, "boards that exist", m.group(2) if m else None,
+                   parts["boards"] - parts["boards_gone"])  # fmt: skip
+        self.sum_line(day, f, page, parts)
+        self.balance(page, day, b, at)
+        m = re.search(r"([\d.]+%) of the open roles are remote", page)
         self.check(day, f, "remote share", m.group(1) if m else None,
                    pct(sum(b.remote(r) == "remote" for r in now), len(now)))  # fmt: skip
         for run_date, shown in listed_rows:
             self.check(day, f, f"listed on {run_date}", shown, len(b.listed(self.n(run_date))))
-        for run_date, new, closed in html_table(page, "Table: new and closed roles per run"):
-            self.check(day, f, f"new on {run_date}", new, len(b.new(self.n(run_date))))
-            self.check(day, f, f"closed on {run_date}", closed, len(b.closed(self.n(run_date))))
+        flows = html_table(page, "Table: new and closed roles per run")
+        self.check(day, f, "days with new and closed roles", len(flows), len(listed_rows))
+        for k, (run_date, new, closed) in enumerate(sorted(flows)):
+            # "–" where nobody can know it: new roles on the first run, closed before the third
+            self.check(day, f, f"new on {run_date}", None if new == "–" else new,
+                       len(b.new(self.n(run_date))) if k > 0 else None)  # fmt: skip
+            self.check(day, f, f"closed on {run_date}", None if closed == "–" else closed,
+                       len(b.closed(self.n(run_date))) if k > 1 else None)  # fmt: skip
         bars = html_bars(page, "Open roles by role family")
         self.check(day, f, "families add up", sum(int(v) for v in bars.values()), len(now))
-        m = re.search(r"publish date \(median ([\d,]+) days, n=([\d,]+)", page)
+        bars = html_bars(page, "Open roles by job-board provider")
+        for prov, n in Counter(r.board["provider"] for r in now).items():
+            self.check(day, f, f"open on {prov}", bars.get(prov.title()), n)
+        m = re.search(r"Age of the open roles in days \(median ([\d,]+), ([\d,]+) roles", page)
         ages, median = b.ages()
         self.check(day, f, "age: roles with a date", m.group(2) if m else None, sum(ages.values()))
         self.check(day, f, "age: median days", m.group(1) if m else None, median, tol=0.5)
-        shown_ages = html_columns(page, "Age of open roles")
+        shown_ages = html_columns(page, "Age of the open roles")
         for x in BANDS:
             self.check(day, f, f"age {x}", shown_ages.get(x, 0), ages[x])
-        m = re.search(r"Days open for closed roles \(median ([\d,]+) days, n=([\d,]+)", page)
-        if m:
-            self.check(day, f, "closed roles with a known start", m.group(2), len(b.closed_known()))
+        m = re.search(r"roles were open \(median ([\d,]+) days, ([\d,]+) roles", page)
+        ended = [r.last - r.first + 1 for r in b.closed_known()]
+        self.check(day, f, "closed roles with a known start", m.group(2) if m else 0, len(ended))
+        self.check(day, f, "median days open", m.group(1) if m else None,
+                   statistics.median(ended) if ended else None, tol=0.5)  # fmt: skip
         by: Counter[Any] = Counter(r.board["company"] + "|" + r.board["provider"] for r in now)
-        for name, prov, o, _ in html_table(page, "Top 25 companies"):
+        top = _cells(page[page.find('id="companies"') : page.find('id="download"')])
+        self.check(day, f, "companies in the table", len(top), min(25, len(by)))
+        for name, prov, o, _ in top:
             self.check(day, f, f"open at {name}", o, by[f"{name}|{prov.lower()}"])
-        for name, o, _, share in html_table(page, "Table: data roles"):
+        table = html_table(page, "Table: open data roles")
+        self.check(
+            day, f, "kinds of data roles", len(table), len({r.now()["family"] for r in data})
+        )
+        for name, o, pay, share in table:
             fam = name.lower().replace("ml engineer", "ml_engineer").replace(" ", "_")
             here = [r for r in data if r.now()["family"] == fam]
             self.check(day, f, f"open {fam}", o, len(here))
+            middle = b.median_pay(b.us(here))
+            self.check(day, f, f"US pay {fam}", None if pay == "–" else pay.rstrip("k"),
+                       None if middle is None else middle / 1000, tol=0.5001)  # fmt: skip
             self.check(
                 day,
                 f,
@@ -587,6 +633,25 @@ class Judge:
                 share,
                 pct(sum(b.remote(r) == "remote" for r in here), len(here)),
             )
+
+    def balance(self, page: str, day: int, b: Book, at: datetime) -> None:
+        """How the open roles got from the run before to this one: every part of the sentence."""
+        f = "dashboard"
+        before = [d for d in b.days if d < b.asof]
+        m = re.search(r"Since the run before: ([^<]*?)\.<", page)
+        self.check(day, f, "since the run before", m is not None, len(b.days) > 2)
+        if not m:
+            return
+        prev = self.book(max(before), set(b.days), at)
+        shown = {
+            what: int(n.replace(",", ""))
+            for n, what in re.findall(r"([\d,]+) (open on|new|closed|listed again)", m.group(1))[
+                :-1
+            ]
+        }
+        self.check(day, f, "open on the run before", shown.get("open on"), len(prev.open()))
+        self.check(day, f, "new since", shown.get("new"), len(b.new()))
+        self.check(day, f, "closed since", shown.get("closed"), len(b.closed()))
 
     # ---- the run log, line by line -------------------------------------------------------------------------
 
@@ -847,7 +912,7 @@ def rows(p: Path, keys: int) -> dict[Any, dict[str, Any]]:
 
 def pct(a: int, b: int) -> float | None:
     """A share as the page prints it, in whole percent."""
-    return float(f"{100 * a / b:.0f}") if b else None
+    return float((200 * a + b) // (2 * b)) if b else None  # a half is rounded up
 
 
 def _cells(html: str) -> list[list[str]]:
@@ -868,7 +933,7 @@ def html_table(page: str, title: str) -> list[list[str]]:
 
 def html_bars(page: str, title: str) -> dict[str, float]:
     i = page.find(f"<figcaption>{title}")
-    part = page[i : page.find("</ul>", i)]
+    part = page[i : page.find("</figure>", i)]  # with the rows that fold out
     found = re.findall(r'title="([^"]+): ([\d,]+)[^"]*"', part)
     return {unescape(k): float(v.replace(",", "")) for k, v in found}
 
