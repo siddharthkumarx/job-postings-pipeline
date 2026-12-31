@@ -204,5 +204,6 @@ footer p { margin: 0 0 10px; max-width: 90ch; }
   *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   nav.sections, .actions, .skip { display: none; }
   .panel, .kpi, .hbars li, tr { break-inside: avoid; }
+  h2, .section-note { break-after: avoid; }
   .card, .panel, .kpi { box-shadow: none; }
 }
