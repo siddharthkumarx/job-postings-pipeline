@@ -1,8 +1,13 @@
+from pathlib import Path
+
 from jobpipe.recon.select import (
+    _BOARD_LABEL,
     Thresholds,
     company_kind,
+    company_name,
     norm_company,
     pretty_token,
+    read_csv,
     select,
 )
 
@@ -96,3 +101,46 @@ def test_sanitise_job_removes_free_text() -> None:
     assert gh == {"id": 1, "title": "X", "content": SYNTHETIC_DESCRIPTION, "metadata": None}
     lv = sanitise_job("lever", {"id": "a", "descriptionPlain": "secret body", "additional": "x"})
     assert "secret body" not in repr(lv) and "additional" not in lv
+
+
+def test_the_shown_name_drops_the_label_of_the_board() -> None:
+    """The board adds "Job Board" or "Careers Page" to the company's name (D-031)."""
+    for listed, shown in {
+        "Rubrik Job Board": "Rubrik",
+        "ATOMS Careers page": "ATOMS",
+        "Perpay - Career's Page": "Perpay",
+        "Five Rings LLC - Careers": "Five Rings LLC",
+        "Toshiba Global Commerce Solutions - External": "Toshiba Global Commerce Solutions",
+        "Bluestaq US External": "Bluestaq",
+        "Precisely US Jobs": "Precisely",
+        "PLACE Corporate Careers": "PLACE",
+        "Integra FEC - Internships": "Integra FEC",
+        "Cleo (US)": "Cleo",
+        # names that only look like it
+        "LTK USA": "LTK USA",
+        "FSAStore.com": "FSAStore.com",
+        "Learning Commons": "Learning Commons",
+        "Justworks": "Justworks",
+        "SMA America": "SMA America",
+        "Jobs": "Jobs",
+    }.items():
+        assert company_name(_row(company_name=listed))[0] == shown
+
+
+def test_a_better_name_never_changes_which_boards_are_tracked() -> None:
+    rows = [
+        _row(token="acme", company_name="Acme"),
+        _row(token="acmejobs", company_name="Acme Job Board Site - External"),
+    ]
+    kept, _dropped, _funnel = select(rows, Thresholds(), {}, "2026-11-04")
+    assert {b["board"] for b in kept} == {"acme", "acmejobs"}
+    assert {b["recon_date"] for b in kept} == {"2026-11-04"}
+
+
+def test_the_names_in_the_list_are_what_the_rules_make() -> None:
+    """seeds/boards.csv is written by `jobpipe recon-select`, never by hand."""
+    boards = read_csv(Path("seeds/boards.csv"))
+    shown = [b["company"] for b in boards]
+    assert not [n for n in shown if _BOARD_LABEL.search(n)]
+    # Two boards of one company, both read on purpose: the company counts once.
+    assert sorted({n for n in shown if shown.count(n) > 1}) == ["Rithum", "Tenstorrent"]

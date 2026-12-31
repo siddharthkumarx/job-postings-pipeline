@@ -117,15 +117,34 @@ def load_names(path: Path) -> dict[str, str]:
 NAMES: dict[str, str] = {}
 
 
-def company_name(row: dict[str, str]) -> tuple[str, str]:
-    reviewed = NAMES.get(row["token"].lower())
-    if reviewed:
-        return reviewed, "reviewed"
+# What a Greenhouse board adds to the company's own name: "Rubrik Job Board", "TPG Careers Page",
+# "Five Rings LLC - Careers", "Bluestaq US External", "Cleo (US)" (D-031).
+_BOARD_LABEL = re.compile(
+    r"(?:\s*[-–|:]\s*|\s+)(?:(?:US|Corporate|Company|LinkedIn|External)\s+)*"
+    r"(?:careers?(?:['’]s)?(?: page| site)?|jobs?(?: board| page)?|board|website|external"
+    r"|internships)$"
+    r"|\s+[-–]\s+(?:US|Corporate)$|\s+\(US\)$",
+    re.IGNORECASE,
+)
+
+
+def listed_name(row: dict[str, str]) -> tuple[str, str]:
+    """The name as the source gives it. Boards are picked and compared by this one, so a better
+    name to show never changes which companies are tracked."""
     if row.get("company_name"):
         return row["company_name"], "api"
     if row.get("yc_name") and "yc" in row.get("sources", "").split("|"):
         return row["yc_name"], "yc"
     return pretty_token(row["token"]), "board name"
+
+
+def company_name(row: dict[str, str]) -> tuple[str, str]:
+    """The name to show: reviewed, or the listed one without the board's label."""
+    reviewed = NAMES.get(row["token"].lower())
+    if reviewed:
+        return reviewed, "reviewed"
+    name, source = listed_name(row)
+    return (_BOARD_LABEL.sub("", name).strip() or name, source)
 
 
 def _f(row: dict[str, str], key: str) -> int:
@@ -164,7 +183,7 @@ def company_kind(row: dict[str, str], exclusions: dict[tuple[str, str], str]) ->
     manual = exclusions.get((row["provider"], row["token"].lower()))
     if manual:
         return manual
-    name = company_name(row)[0]
+    name = listed_name(row)[0]
     token = row["token"]
     if TEST_DEMO.search(token) or TEST_DEMO.search(name):
         return "test or demo board"
@@ -197,7 +216,10 @@ def reason_for(row: dict[str, str], th: Thresholds) -> str | None:
 
 
 def select(
-    rows: list[dict[str, str]], th: Thresholds, exclusions: dict[tuple[str, str], str]
+    rows: list[dict[str, str]],
+    th: Thresholds,
+    exclusions: dict[tuple[str, str], str],
+    recon_date: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Counter[str]]]:
     stages = ["verified", "http_200", "has_jobs", "has_us_roles", "mostly_us", "tech",
               "companies_only", "deduped", "kept"]  # fmt: skip
@@ -244,7 +266,7 @@ def select(
 
     groups: dict[str, list[tuple[dict[str, str], dict[str, float]]]] = {}
     for row, m in passing:
-        key = norm_company(company_name(row)[0]) or row["token"].lower()
+        key = norm_company(listed_name(row)[0]) or row["token"].lower()
         groups.setdefault(key, []).append((row, m))
     deduped: list[tuple[dict[str, str], dict[str, float], str]] = []
     for members in groups.values():
@@ -273,7 +295,7 @@ def select(
         )
 
     out: list[dict[str, Any]] = []
-    today = date.today().isoformat()
+    read_on = recon_date or date.today().isoformat()
     for row, m, note in kept:
         name, src = company_name(row)
         funnel["kept"][row["provider"]] += 1
@@ -289,7 +311,7 @@ def select(
                 "tech_share": round(m["tech_share"], 3),
                 "sources": row["sources"],
                 "notes": note,
-                "recon_date": today,
+                "recon_date": read_on,
             }
         )
     out.sort(key=lambda r: (PROVIDERS.index(r["provider"]), str(r["company"]).lower()))
@@ -456,11 +478,12 @@ def run(
     exclusions_csv: Path = Path("seeds/exclusions.csv"),
     dropped_csv: Path | None = None,
     names_csv: Path = Path("seeds/company_names.csv"),
+    recon_date: str | None = None,
 ) -> dict[str, Any]:
     rows = read_csv(verify_csv)
     NAMES.clear()
     NAMES.update(load_names(names_csv))
-    boards, dropped, funnel = select(rows, th, load_exclusions(exclusions_csv))
+    boards, dropped, funnel = select(rows, th, load_exclusions(exclusions_csv), recon_date)
     write_csv(out_csv, boards, BOARD_FIELDS)
     if dropped_csv is not None:
         write_csv(dropped_csv, dropped, DROPPED_FIELDS)

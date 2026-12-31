@@ -134,7 +134,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `atariinc` | Atari | 17 | 53% | Common Crawl; tech 82% |
 | greenhouse | `atomicindustriesinc` | Atomic Industries, Inc. | 18 | 100% | Common Crawl; tech 50% |
 | greenhouse | `atomicmachines` | Atomic Machines | 32 | 100% | Common Crawl; tech 62% |
-| greenhouse | `cssmerge` | ATOMS Careers page | 337 | 82% | Common Crawl; tech 48% |
+| greenhouse | `cssmerge` | ATOMS | 337 | 82% | Common Crawl; tech 48% |
 | greenhouse | `attain` | Attain | 13 | 100% | Common Crawl; tech 54% |
 | greenhouse | `attainpartners` | Attain Partners | 21 | 100% | Common Crawl; tech 57% |
 | greenhouse | `attentive` | Attentive | 25 | 92% | Common Crawl; tech 64% |
@@ -151,7 +151,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `axs` | AXS | 31 | 87% | Common Crawl; tech 64% |
 | greenhouse | `babelstreet` | Babel Street | 13 | 85% | Common Crawl; tech 46% |
 | greenhouse | `babylist` | Babylist | 34 | 74% | Common Crawl; tech 47% |
-| greenhouse | `backblaze` | Backblaze External Website | 35 | 57% | Common Crawl; tech 94% |
+| greenhouse | `backblaze` | Backblaze | 35 | 57% | Common Crawl; tech 94% |
 | greenhouse | `bamboohr17` | BambooHR | 28 | 100% | Common Crawl; tech 61% |
 | greenhouse | `bandwidth` | Bandwidth | 25 | 84% | Common Crawl; tech 44% |
 | greenhouse | `barbaricum` | Barbaricum | 77 | 90% | Common Crawl; tech 47% |
@@ -178,8 +178,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `blueroseresearch` | Blue Rose Research | 12 | 100% | Common Crawl; tech 75% |
 | greenhouse | `bluewaterthinking` | Blue Water Thinking | 26 | 100% | Common Crawl; tech 62% |
 | greenhouse | `bluefishai` | Bluefish AI | 23 | 78% | Common Crawl; tech 44% |
-| greenhouse | `bluestaq` | Bluestaq US External | 10 | 100% | Common Crawl; tech 100% |
-| greenhouse | `bluevineus` | Bluevine - US | 8 | 100% | Common Crawl; tech 62% |
+| greenhouse | `bluestaq` | Bluestaq | 10 | 100% | Common Crawl; tech 100% |
+| greenhouse | `bluevineus` | Bluevine | 8 | 100% | Common Crawl; tech 62% |
 | greenhouse | `bombas` | Bombas | 6 | 100% | Common Crawl; tech 50% |
 | greenhouse | `botauto` | Bot Auto | 25 | 100% | Common Crawl; tech 84% |
 | greenhouse | `boulevard` | Boulevard | 10 | 100% | Common Crawl; tech 60% |
@@ -188,7 +188,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `brex` | Brex | 270 | 81% | Common Crawl; tech 45% |
 | greenhouse | `brightcoreenergy` | Brightcore Energy | 7 | 100% | Common Crawl; tech 43% |
 | greenhouse | `brph` | BRPH | 74 | 100% | Common Crawl; tech 45% |
-| greenhouse | `bti36021` | BTI360 Website | 8 | 100% | Common Crawl; tech 88% |
+| greenhouse | `bti36021` | BTI360 | 8 | 100% | Common Crawl; tech 88% |
 | greenhouse | `btig27` | BTIG | 10 | 70% | Common Crawl; tech 50% |
 | greenhouse | `bugcrowd` | Bugcrowd | 13 | 54% | Common Crawl; tech 85% |
 | greenhouse | `buildops` | BuildOps | 12 | 58% | Common Crawl; tech 67% |
@@ -224,9 +224,9 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `chime` | Chime Financial, Inc | 72 | 100% | Common Crawl; tech 58% |
 | greenhouse | `circleci` | CircleCI | 14 | 92% | Common Crawl; tech 57% |
 | greenhouse | `clarityinnovates` | Clarity Innovations | 49 | 93% | Common Crawl; tech 90% |
-| greenhouse | `clear` | CLEAR - Corporate | 62 | 100% | Common Crawl; tech 44% |
+| greenhouse | `clear` | CLEAR | 62 | 100% | Common Crawl; tech 44% |
 | greenhouse | `clearstreet` | Clear Street | 44 | 52% | Common Crawl; tech 68% |
-| greenhouse | `cleo` | Cleo (US) | 8 | 100% | Common Crawl; tech 75% |
+| greenhouse | `cleo` | Cleo | 8 | 100% | Common Crawl; tech 75% |
 | greenhouse | `clockworksystems` | Clockwork.io | 5 | 100% | Common Crawl; tech 80% |
 | greenhouse | `closure-tech` | Closure Technologies | 6 | 100% | Common Crawl; tech 100% |
 | greenhouse | `cloudchamberen` | Cloud Chamber | 12 | 50% | Common Crawl; tech 50% |
@@ -318,13 +318,12 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `eudia` | Eudia | 21 | 81% | Common Crawl; tech 52% |
 | greenhouse | `eulerity` | Eulerity | 14 | 100% | Common Crawl; tech 100% |
 | greenhouse | `eve` | Eve | 21 | 100% | Common Crawl; tech 48% |
-| greenhouse | `mwamevents` | Events | 13 | 86% | Common Crawl; tech 69% |
 | greenhouse | `purestorage` | Everpure | 356 | 51% | Common Crawl; tech 62% |
 | greenhouse | `evolutioniq` | EvolutionIQ | 19 | 100% | Common Crawl; tech 90% |
 | greenhouse | `evolvevacationrental` | Evolve | 9 | 100% | Common Crawl; tech 67% |
 | greenhouse | `exiger` | Exiger | 65 | 73% | Common Crawl; tech 65% |
 | greenhouse | `extend` | Extend | 16 | 100% | Common Crawl; tech 62%; also on ashby `extend` (5 jobs); kept the larger board |
-| greenhouse | `extenteamcareers` | Extenteam Careers | 4 | 100% | Common Crawl; tech 100% |
+| greenhouse | `extenteamcareers` | Extenteam | 4 | 100% | Common Crawl; tech 100% |
 | greenhouse | `extrahopnetworks` | ExtraHop | 20 | 75% | Common Crawl; tech 70% |
 | greenhouse | `factored` | Factored | 10 | 70% | Common Crawl; tech 80% |
 | greenhouse | `faire` | Faire | 65 | 75% | Common Crawl + YC directory; tech 69% |
@@ -340,13 +339,13 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `figure` | Figure Lending | 21 | 100% | Common Crawl; tech 43% |
 | greenhouse | `financialtechnologypartners` | Financial Technology Partners | 19 | 79% | Common Crawl; tech 53% |
 | greenhouse | `finitestate` | Finite State | 10 | 90% | Common Crawl; tech 60% |
-| greenhouse | `fiveringsllc` | Five Rings LLC - Careers | 17 | 71% | Common Crawl; tech 53% |
+| greenhouse | `fiveringsllc` | Five Rings LLC | 17 | 71% | Common Crawl; tech 53% |
 | greenhouse | `fivetran` | Fivetran | 156 | 62% | Common Crawl; tech 67% |
 | greenhouse | `flagshippioneeringinc` | Flagship Pioneering, Inc. | 93 | 95% | Common Crawl; tech 55% |
 | greenhouse | `fleetio` | Fleetio | 16 | 100% | Common Crawl; tech 62% |
 | greenhouse | `flex` | Flex | 26 | 100% | Common Crawl; tech 50% |
 | greenhouse | `flip` | Flip | 14 | 100% | Common Crawl; tech 50% |
-| greenhouse | `florencehealthcare` | Florence Healthcare - US | 8 | 100% | Common Crawl; tech 62% |
+| greenhouse | `florencehealthcare` | Florence Healthcare | 8 | 100% | Common Crawl; tech 62% |
 | greenhouse | `foratravel` | Fora | 37 | 100% | Common Crawl; tech 40% |
 | greenhouse | `forgebiologics` | Forge Biologics | 18 | 100% | Common Crawl; tech 56% |
 | greenhouse | `formationbio` | Formation Bio | 22 | 100% | Common Crawl; tech 68% |
@@ -431,7 +430,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `instacart` | Instacart | 89 | 63% | Common Crawl; tech 47% |
 | greenhouse | `instead` | Instead | 11 | 70% | Common Crawl; tech 55% |
 | greenhouse | `insurify` | Insurify | 14 | 57% | Common Crawl; tech 71% |
-| greenhouse | `integrainterns` | Integra FEC - Internships | 8 | 100% | Common Crawl; tech 100% |
+| greenhouse | `integrainterns` | Integra FEC | 8 | 100% | Common Crawl; tech 100% |
 | greenhouse | `intersystems` | InterSystems | 95 | 56% | Common Crawl; tech 41% |
 | greenhouse | `intrinsicrobotics` | Intrinsic | 21 | 76% | Common Crawl; tech 86% |
 | greenhouse | `inversionspace` | Inversion | 89 | 100% | Common Crawl; tech 85% |
@@ -503,6 +502,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `machinifyinc` | Machinify | 59 | 100% | Common Crawl; tech 54% |
 | greenhouse | `manifoldbio` | Manifold Bio | 8 | 100% | Common Crawl; tech 75% |
 | greenhouse | `manscaped` | MANSCAPED | 7 | 100% | Common Crawl; tech 43% |
+| greenhouse | `mwamevents` | Marshall Wace | 13 | 86% | Common Crawl; tech 69%; name from reviewed |
 | greenhouse | `mattermost` | Mattermost | 11 | 73% | Common Crawl; tech 73% |
 | greenhouse | `mavenclinic` | Maven Clinic | 29 | 100% | Common Crawl; tech 45% |
 | greenhouse | `mavenrobotics` | Maven Robotics | 24 | 100% | Common Crawl; tech 79% |
@@ -557,7 +557,6 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `testnisc` | NISC | 28 | 100% | Common Crawl; tech 93% |
 | greenhouse | `nmi` | NMI | 11 | 64% | Common Crawl; tech 55% |
 | greenhouse | `undercontrolroboticsinc` | Noble Machines, Inc | 12 | 100% | Common Crawl; tech 83% |
-| greenhouse | `xebiausa` | North America | 7 | 100% | Common Crawl; tech 57% |
 | greenhouse | `northpointtechnology` | North Point Technology | 111 | 88% | Common Crawl; tech 80% |
 | greenhouse | `northbeam` | Northbeam | 24 | 65% | Common Crawl; tech 88% |
 | greenhouse | `gingerlabsinc` | Notability | 7 | 100% | Common Crawl; tech 86% |
@@ -600,7 +599,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `peloton` | Peloton | 51 | 71% | Common Crawl; tech 53% |
 | greenhouse | `pendo` | Pendo | 26 | 67% | Common Crawl; tech 69% |
 | greenhouse | `peregrinetechnologies` | Peregrine Technologies | 78 | 99% | Common Crawl; tech 42% |
-| greenhouse | `perpay` | Perpay - Career's Page | 17 | 100% | Common Crawl; tech 82% |
+| greenhouse | `perpay` | Perpay | 17 | 100% | Common Crawl; tech 82% |
 | greenhouse | `personalisinc` | Personalis, Inc | 12 | 100% | Common Crawl; tech 50% |
 | greenhouse | `phizenix` | Phizenix | 20 | 91% | Common Crawl; tech 80% |
 | greenhouse | `phoenixcontact` | Phoenix Contact | 49 | 100% | Common Crawl; tech 49% |
@@ -610,16 +609,16 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `pinterest` | Pinterest | 168 | 73% | Common Crawl; tech 63% |
 | greenhouse | `pistontechnologies` | Piston Technologies | 16 | 94% | Common Crawl; tech 44% |
 | greenhouse | `pitchbookdata` | PitchBook Data | 23 | 83% | Common Crawl; tech 65% |
-| greenhouse | `place` | PLACE Corporate Careers | 25 | 82% | Common Crawl; tech 40% |
+| greenhouse | `place` | PLACE | 25 | 82% | Common Crawl; tech 40% |
 | greenhouse | `placerlabs` | Placer.ai | 17 | 56% | Common Crawl; tech 59% |
 | greenhouse | `planetlabs` | Planet | 130 | 50% | Common Crawl; tech 65% |
 | greenhouse | `planetscale` | PlanetScale | 12 | 73% | Common Crawl; tech 67% |
-| greenhouse | `sonyinteractiveentertainmentglobal` | PlayStation Global | 211 | 62% | Common Crawl; tech 72% |
+| greenhouse | `sonyinteractiveentertainmentglobal` | PlayStation | 211 | 62% | Common Crawl; tech 72%; name from reviewed |
 | greenhouse | `pointdigitalfinance` | Point Digital Finance, Inc. | 14 | 100% | Common Crawl; tech 50% |
 | greenhouse | `point72` | Point72 | 198 | 53% | Common Crawl; tech 82% |
 | greenhouse | `praxent` | Praxent | 12 | 100% | Common Crawl; tech 100% |
 | greenhouse | `bfiprep` | Pre-Doctoral in Economics Program (PREP) | 8 | 100% | Common Crawl; tech 100% |
-| greenhouse | `preciselyusjobs` | Precisely US Jobs | 31 | 100% | Common Crawl; tech 52% |
+| greenhouse | `preciselyusjobs` | Precisely | 31 | 100% | Common Crawl; tech 52% |
 | greenhouse | `profluent` | Profluent | 12 | 100% | Common Crawl; tech 83% |
 | greenhouse | `prokidney` | ProKidney | 10 | 100% | Common Crawl; tech 40% |
 | greenhouse | `prolaio` | Prolaio | 5 | 100% | Common Crawl; tech 80% |
@@ -635,8 +634,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `queracomputinginc` | QuEra Computing, Inc. | 70 | 86% | Common Crawl; tech 83% |
 | greenhouse | `qventus` | Qventus | 18 | 89% | YC directory; tech 67% |
 | greenhouse | `racapitalmanagementllc` | RA Capital Management, LLC | 7 | 100% | Common Crawl; tech 71% |
-| greenhouse | `radixuniversity` | Radix Trading University Job Board | 8 | 100% | Common Crawl; tech 88% |
-| greenhouse | `raft` | Raft Company Website | 25 | 100% | Common Crawl; tech 84% |
+| greenhouse | `radixuniversity` | Radix Trading | 8 | 100% | Common Crawl; tech 88%; name from reviewed |
+| greenhouse | `raft` | Raft | 25 | 100% | Common Crawl; tech 84% |
 | greenhouse | `rangeviewinc` | Rangeview Inc. | 11 | 100% | Common Crawl; tech 46% |
 | greenhouse | `rebuildmanufacturing` | Re:Build Manufacturing | 133 | 100% | Common Crawl; tech 54% |
 | greenhouse | `recidiviz` | Recidiviz | 12 | 100% | Common Crawl + YC directory; tech 58% |
@@ -654,7 +653,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `ridgeline` | Ridgeline | 26 | 88% | Common Crawl; tech 69% |
 | greenhouse | `ripple` | Ripple | 112 | 58% | Common Crawl; tech 48% |
 | greenhouse | `rithum` | Rithum | 10 | 80% | Common Crawl; tech 40% |
-| greenhouse | `rithumliboard` | Rithum LinkedIn Board | 10 | 80% | Common Crawl; tech 40% |
+| greenhouse | `rithumliboard` | Rithum | 10 | 80% | Common Crawl; tech 40% |
 | greenhouse | `robinhood` | Robinhood | 159 | 82% | Common Crawl; tech 64% |
 | greenhouse | `roblox` | Roblox | 270 | 94% | Common Crawl; tech 83% |
 | greenhouse | `roboforce` | RoboForce | 17 | 100% | Common Crawl; tech 82% |
@@ -662,7 +661,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `truebill` | Rocket Money | 19 | 100% | Common Crawl; tech 58% |
 | greenhouse | `roivantsciences` | Roivant Sciences | 8 | 100% | Common Crawl; tech 62% |
 | greenhouse | `roku` | Roku | 84 | 69% | Common Crawl; tech 77% |
-| greenhouse | `rubrik` | Rubrik Job Board | 156 | 51% | Common Crawl; tech 44% |
+| greenhouse | `rubrik` | Rubrik | 156 | 51% | Common Crawl; tech 44% |
 | greenhouse | `rushdownstudios` | Rushdown Studios | 6 | 100% | Common Crawl; tech 83% |
 | greenhouse | `rvohealth` | RVO Health | 22 | 100% | Common Crawl; tech 64% |
 | greenhouse | `sendabiosciences` | Sail Biomedicines | 11 | 100% | Common Crawl; tech 91% |
@@ -740,7 +739,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `tempo` | Tempo | 6 | 83% | Common Crawl + YC directory; tech 67% |
 | greenhouse | `tenableinc` | Tenable, Inc. | 38 | 60% | Common Crawl; tech 47% |
 | greenhouse | `tenstorrent` | Tenstorrent | 127 | 55% | Common Crawl; tech 80% |
-| greenhouse | `tenstorrentuniversity` | Tenstorrent University Jobs | 13 | 69% | Common Crawl; tech 62% |
+| greenhouse | `tenstorrentuniversity` | Tenstorrent | 13 | 69% | Common Crawl; tech 62%; name from reviewed |
 | greenhouse | `terranorbitalcorporation` | Terran Orbital Corporation | 28 | 100% | Common Crawl; tech 68% |
 | greenhouse | `texasairsystems` | Texas AirSystems | 47 | 100% | Common Crawl; tech 40% |
 | greenhouse | `thealleninstitute` | The Allen Institute for Artificial Intelligence | 16 | 100% | Common Crawl; tech 81% |
@@ -751,8 +750,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `topsteptrader` | Topstep | 19 | 90% | Common Crawl; tech 68% |
 | greenhouse | `torcrobotics` | Torc Robotics | 49 | 94% | Common Crawl; tech 78% |
 | greenhouse | `torq` | Torq | 19 | 84% | Common Crawl; tech 58% |
-| greenhouse | `toshibaglobalcommercesolutions` | Toshiba Global Commerce Solutions - External | 96 | 72% | Common Crawl; tech 66% |
-| greenhouse | `tpgcareers` | TPG Careers Page | 19 | 100% | Common Crawl; tech 58% |
+| greenhouse | `toshibaglobalcommercesolutions` | Toshiba Global Commerce Solutions | 96 | 72% | Common Crawl; tech 66% |
+| greenhouse | `tpgcareers` | TPG | 19 | 100% | Common Crawl; tech 58% |
 | greenhouse | `trace3` | Trace3 | 103 | 100% | Common Crawl; tech 64% |
 | greenhouse | `translucent` | Translucent | 7 | 100% | Common Crawl; tech 71% |
 | greenhouse | `trase` | Trase Systems | 8 | 100% | Common Crawl; tech 88% |
@@ -814,6 +813,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | greenhouse | `workhelix` | Workhelix | 10 | 100% | Common Crawl; tech 50% |
 | greenhouse | `xairatherapeutics` | Xaira Therapeutics | 32 | 100% | Common Crawl; tech 78% |
 | greenhouse | `xantium` | Xantium | 9 | 78% | Common Crawl; tech 56% |
+| greenhouse | `xebiausa` | Xebia | 7 | 100% | Common Crawl; tech 57%; name from reviewed |
 | greenhouse | `xometry` | Xometry | 230 | 87% | Common Crawl; tech 61% |
 | greenhouse | `xpengmotors` | XPENG | 19 | 68% | Common Crawl; tech 74% |
 | greenhouse | `yerbamadre` | Yerba Madre | 7 | 100% | Common Crawl; tech 43% |
@@ -835,7 +835,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | lever | `altarum` | Altarum | 7 | 100% | Common Crawl; tech 57%; name from board name |
 | lever | `amtengineering` | AMT Engineering | 107 | 100% | Common Crawl; tech 60%; name from reviewed |
 | lever | `ana-corp` | Ana | 26 | 100% | Common Crawl; tech 50%; name from board name |
-| lever | `asapp-2` | Asapp 2 | 13 | 62% | Common Crawl; tech 69%; name from board name |
+| lever | `asapp-2` | ASAPP | 13 | 62% | Common Crawl; tech 69%; name from reviewed |
 | lever | `bellese` | Bellese | 8 | 100% | Common Crawl; tech 75%; name from board name |
 | lever | `bounteous` | Bounteous | 31 | 64% | Common Crawl; tech 81%; name from board name |
 | lever | `brooksrunning` | Brooks Running | 25 | 68% | Common Crawl; tech 44%; name from reviewed |
@@ -866,7 +866,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | lever | `pditechnologies` | PDI Technologies | 25 | 64% | Common Crawl; tech 68%; name from reviewed |
 | lever | `penumbrainc` | Penumbra | 74 | 76% | Common Crawl; tech 47%; name from reviewed |
 | lever | `pivotal` | Pivotal | 29 | 100% | Common Crawl; tech 79%; name from board name |
-| lever | `plus-2` | Plus 2 | 45 | 100% | Common Crawl; tech 78%; name from board name |
+| lever | `plus-2` | Plus | 45 | 100% | Common Crawl; tech 78%; name from reviewed |
 | lever | `prolific-machines` | Prolific Machines | 7 | 100% | Common Crawl; tech 100%; name from board name |
 | lever | `prosper` | Prosper | 11 | 100% | YC directory; tech 55%; name from yc |
 | lever | `shieldai` | Shield AI | 664 | 82% | Common Crawl; tech 77%; name from reviewed |
@@ -892,8 +892,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `aerovy` | Aerovy | 6 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `afterquery` | AfterQuery | 39 | 100% | YC directory; tech 51%; name from yc |
 | ashby | `agave` | Agave | 10 | 100% | YC directory; tech 80%; name from yc |
-| ashby | `AgentMail` | Agent Mail | 9 | 100% | Common Crawl; tech 67%; name from board name |
-| ashby | `agi-inc` | Agi | 6 | 100% | Common Crawl; tech 100%; name from board name |
+| ashby | `AgentMail` | AgentMail | 9 | 100% | Common Crawl; tech 67%; name from reviewed |
+| ashby | `agi-inc` | AGI | 6 | 100% | Common Crawl; tech 100%; name from reviewed |
 | ashby | `aiprise` | AiPrise | 19 | 63% | Common Crawl + YC directory; tech 68%; name from yc |
 | ashby | `airbyte` | Airbyte | 9 | 67% | Common Crawl; tech 78%; name from board name |
 | ashby | `airspace-intelligence.com` | Airspace Intelligence | 34 | 82% | Common Crawl; tech 79%; name from reviewed |
@@ -905,7 +905,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `allspice` | Allspice | 6 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `alpacahealth` | Alpaca Health | 418 | 99% | Common Crawl; tech 56%; name from board name |
 | ashby | `alva-energy` | Alva Energy | 7 | 100% | Common Crawl; tech 71%; name from board name |
-| ashby | `ambiencehealthcare` | Ambiencehealthcare | 20 | 100% | Common Crawl; tech 50%; name from board name |
+| ashby | `ambiencehealthcare` | Ambience Healthcare | 20 | 100% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `ambient.ai` | Ambient.ai | 25 | 92% | Common Crawl; tech 60%; name from reviewed |
 | ashby | `ambrook` | Ambrook | 14 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `american-housing` | American Housing | 12 | 100% | Common Crawl; tech 75%; name from board name |
@@ -921,11 +921,11 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `anyscale` | Anyscale | 22 | 77% | Common Crawl; tech 86%; name from reviewed |
 | ashby | `anysignal` | Anysignal | 27 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `apex-technology-inc` | Apex Technology | 127 | 100% | Common Crawl; tech 74%; name from board name |
-| ashby | `apollo-graphql` | Apollo Graphql | 9 | 89% | Common Crawl; tech 67%; name from board name |
+| ashby | `apollo-graphql` | Apollo GraphQL | 9 | 89% | Common Crawl; tech 67%; name from reviewed |
 | ashby | `Applied Compute` | Applied Compute | 15 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `arcadeai` | Arcade AI | 6 | 100% | Common Crawl; tech 83%; name from board name |
 | ashby | `arena` | Arena | 19 | 100% | Common Crawl; tech 68%; name from board name |
-| ashby | `artafinance` | Artafinance | 7 | 57% | Common Crawl; tech 100%; name from board name |
+| ashby | `artafinance` | Arta Finance | 7 | 57% | Common Crawl; tech 100%; name from reviewed |
 | ashby | `artemis` | Artemis | 23 | 85% | Common Crawl; tech 74%; name from board name |
 | ashby | `articul8` | Articul8 | 20 | 50% | Common Crawl; tech 90%; name from board name |
 | ashby | `artie` | Artie | 6 | 100% | YC directory; tech 50%; name from yc |
@@ -946,7 +946,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `auctor` | Auctor | 11 | 100% | Common Crawl + YC directory; tech 64%; name from yc |
 | ashby | `august` | August | 12 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `aurelian` | Aurelian | 8 | 100% | YC directory; tech 62%; name from yc |
-| ashby | `aurorasolar` | Aurorasolar | 6 | 67% | Common Crawl; tech 83%; name from board name |
+| ashby | `aurorasolar` | Aurora Solar | 6 | 67% | Common Crawl; tech 83%; name from reviewed |
 | ashby | `authzed` | authzed | 5 | 100% | YC directory; tech 100%; name from yc |
 | ashby | `automat` | Automat | 6 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `autoscience` | Autoscience | 5 | 100% | Common Crawl; tech 80%; name from board name |
@@ -958,16 +958,16 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `barkbus` | Barkbus | 12 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `baseten` | Baseten | 105 | 96% | Common Crawl; tech 57%; name from board name |
 | ashby | `basis-research` | Basis Research | 11 | 100% | Common Crawl; tech 73%; name from board name |
-| ashby | `batoncorporation` | Batoncorporation | 11 | 100% | Common Crawl; tech 73%; name from board name |
+| ashby | `batoncorporation` | Baton Corporation | 11 | 100% | Common Crawl; tech 73%; name from reviewed |
 | ashby | `bayesianhealth` | Bayesian Health | 12 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `beaconai` | Beacon AI | 17 | 100% | Common Crawl; tech 94%; name from board name |
 | ashby | `bedrock-robotics` | Bedrock Robotics | 57 | 100% | Common Crawl; tech 77%; name from board name |
-| ashby | `bettermoney` | Bettermoney | 7 | 100% | Common Crawl; tech 86%; name from board name |
-| ashby | `betterup` | Betterup | 7 | 100% | Common Crawl; tech 43%; name from board name |
+| ashby | `bettermoney` | Better Money | 7 | 100% | Common Crawl; tech 86%; name from reviewed |
+| ashby | `betterup` | BetterUp | 7 | 100% | Common Crawl; tech 43%; name from reviewed |
 | ashby | `beyondreachlabs` | Beyond Reach Labs | 6 | 100% | YC directory; tech 83%; name from yc |
-| ashby | `binance.us` | Binance US | 9 | 78% | Common Crawl; tech 89%; name from board name |
+| ashby | `binance.us` | Binance.US | 9 | 78% | Common Crawl; tech 89%; name from reviewed |
 | ashby | `binti` | Binti | 12 | 100% | Common Crawl; tech 92%; name from board name |
-| ashby | `bivacor-inc` | Bivacor | 12 | 100% | Common Crawl; tech 50%; name from board name |
+| ashby | `bivacor-inc` | BiVACOR | 12 | 100% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `Blacksmith` | Blacksmith | 22 | 100% | Common Crawl; tech 55%; name from board name |
 | ashby | `bland` | Bland AI | 17 | 100% | Common Crawl + YC directory; tech 47%; name from yc |
 | ashby | `blee` | Blee | 6 | 100% | YC directory; tech 50%; name from yc |
@@ -978,7 +978,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `brainbaselabs` | Brainbase Labs | 6 | 83% | Common Crawl; tech 67%; name from board name |
 | ashby | `brainco` | Brainco | 52 | 86% | Common Crawl; tech 81%; name from board name |
 | ashby | `Braintrust` | Braintrust | 30 | 87% | Common Crawl; tech 47%; name from board name |
-| ashby | `BranchLab` | Branch Lab | 12 | 100% | Common Crawl; tech 50%; name from board name |
+| ashby | `BranchLab` | BranchLab | 12 | 100% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `brelle` | Brelle | 6 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `brettonai` | Bretton AI | 6 | 100% | Common Crawl + YC directory; tech 83%; name from yc |
 | ashby | `brigit` | Brigit | 14 | 100% | Common Crawl; tech 64%; name from board name |
@@ -987,8 +987,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `browserbase` | Browserbase | 9 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `bubble` | Bubble | 4 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `bunkerhillhealth` | Bunkerhill Health | 8 | 100% | YC directory; tech 50%; name from yc |
-| ashby | `buspatrol` | Buspatrol | 15 | 93% | Common Crawl; tech 40%; name from board name |
-| ashby | `butterflymx` | Butterflymx | 8 | 100% | Common Crawl; tech 62%; name from board name |
+| ashby | `buspatrol` | BusPatrol | 15 | 93% | Common Crawl; tech 40%; name from reviewed |
+| ashby | `butterflymx` | ButterflyMX | 8 | 100% | Common Crawl; tech 62%; name from reviewed |
 | ashby | `camber` | Camber | 14 | 100% | Common Crawl + YC directory; tech 43%; name from yc |
 | ashby | `cambio` | Cambio | 7 | 86% | Common Crawl + YC directory; tech 71%; name from yc |
 | ashby | `canals` | Canals | 24 | 62% | Common Crawl; tech 58%; name from board name |
@@ -1002,8 +1002,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `casca` | Casca | 6 | 100% | Common Crawl + YC directory; tech 83%; name from yc |
 | ashby | `causal` | Causal | 21 | 100% | Common Crawl; tech 76%; name from board name |
 | ashby | `centerfield` | Centerfield | 21 | 52% | Common Crawl; tech 52%; name from board name |
-| ashby | `chaidiscovery` | Chaidiscovery | 21 | 100% | Common Crawl; tech 57%; name from board name |
-| ashby | `chambercardio` | Chambercardio | 6 | 100% | Common Crawl; tech 50%; name from board name |
+| ashby | `chaidiscovery` | Chai Discovery | 21 | 100% | Common Crawl; tech 57%; name from reviewed |
+| ashby | `chambercardio` | Chamber Cardio | 6 | 100% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `character` | Character | 13 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `charge-robotics` | Charge Robotics | 13 | 100% | Common Crawl + YC directory; tech 54%; name from yc |
 | ashby | `chromatic` | Chromatic | 6 | 83% | Common Crawl; tech 83%; name from board name |
@@ -1019,7 +1019,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `claylabs` | Clay Labs | 63 | 84% | Common Crawl; tech 43%; name from board name |
 | ashby | `clickup` | ClickUp | 48 | 68% | Common Crawl; tech 77%; name from reviewed |
 | ashby | `Close` | Close | 6 | 100% | Common Crawl; tech 100%; name from board name |
-| ashby | `CloudZero` | Cloud Zero | 13 | 100% | Common Crawl; tech 46%; name from board name |
+| ashby | `CloudZero` | CloudZero | 13 | 100% | Common Crawl; tech 46%; name from reviewed |
 | ashby | `cobot` | Cobot | 14 | 100% | Common Crawl; tech 79%; name from board name |
 | ashby | `coderabbit` | CodeRabbit | 45 | 88% | Common Crawl; tech 49%; name from reviewed |
 | ashby | `coframe` | Coframe | 17 | 88% | Common Crawl; tech 41%; name from board name |
@@ -1041,7 +1041,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `Coworker` | Coworker | 6 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `creatify` | Creatify | 7 | 100% | Common Crawl; tech 57%; name from board name |
 | ashby | `creatoriq` | CreatorIQ | 35 | 60% | Common Crawl; tech 49%; name from reviewed |
-| ashby | `creditgenie` | Creditgenie | 15 | 100% | Common Crawl; tech 67%; name from board name |
+| ashby | `creditgenie` | Credit Genie | 15 | 100% | Common Crawl; tech 67%; name from reviewed |
 | ashby | `crosby` | Crosby | 25 | 96% | Common Crawl; tech 44%; name from board name |
 | ashby | `Crusoe` | Crusoe | 330 | 96% | Common Crawl; tech 52%; name from board name |
 | ashby | `cursor` | Cursor | 118 | 66% | Common Crawl; tech 55%; name from board name |
@@ -1064,21 +1064,21 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `doctronic` | Doctronic | 18 | 100% | Common Crawl; tech 56%; name from board name |
 | ashby | `Doppel` | Doppel | 23 | 83% | Common Crawl; tech 83%; name from board name |
 | ashby | `doss` | Doss | 20 | 85% | Common Crawl; tech 55%; name from board name |
-| ashby | `DoubleZero` | Double Zero | 5 | 100% | Common Crawl; tech 80%; name from board name |
+| ashby | `DoubleZero` | DoubleZero | 5 | 100% | Common Crawl; tech 80%; name from reviewed |
 | ashby | `drata` | Drata | 26 | 73% | Common Crawl; tech 65%; name from board name |
 | ashby | `dryft` | Dryft | 13 | 54% | Common Crawl; tech 46%; name from board name |
-| ashby | `DubClub` | Dub Club | 6 | 100% | Common Crawl; tech 50%; name from board name |
-| ashby | `duck-duck-go` | Duck Duck Go | 10 | 100% | Common Crawl; tech 60%; name from board name |
+| ashby | `DubClub` | DubClub | 6 | 100% | Common Crawl; tech 50%; name from reviewed |
+| ashby | `duck-duck-go` | DuckDuckGo | 10 | 100% | Common Crawl; tech 60%; name from reviewed |
 | ashby | `dyna-robotics` | Dyna Robotics | 26 | 100% | Common Crawl; tech 58%; name from board name |
-| ashby | `e2b` | E2b | 15 | 67% | Common Crawl; tech 80%; name from board name |
+| ashby | `e2b` | E2B | 15 | 67% | Common Crawl; tech 80%; name from reviewed |
 | ashby | `Edison Scientific` | Edison Scientific | 24 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `eightsleep` | Eight Sleep | 35 | 80% | Common Crawl + YC directory; tech 71%; name from yc |
 | ashby | `ellipsislabs` | Ellipsis Labs | 14 | 93% | Common Crawl; tech 71%; name from board name |
 | ashby | `eloquentai` | Eloquent AI | 13 | 85% | Common Crawl; tech 85%; name from board name |
 | ashby | `endurance-energy` | Endurance Energy | 21 | 100% | Common Crawl; tech 48%; name from board name |
-| ashby | `engflow` | Engflow | 9 | 78% | Common Crawl; tech 67%; name from board name |
+| ashby | `engflow` | EngFlow | 9 | 78% | Common Crawl; tech 67%; name from reviewed |
 | ashby | `etched` | Etched | 120 | 92% | Common Crawl; tech 70%; name from board name; also on greenhouse `etchedai` (25 jobs); kept the larger board |
-| ashby | `ether.fi` | Ether Fi | 16 | 100% | Common Crawl; tech 50%; name from board name |
+| ashby | `ether.fi` | ether.fi | 16 | 100% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `eventualcomputing` | Eventualcomputing | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `evertune` | Evertune | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `exa` | Exa | 61 | 74% | Common Crawl; tech 62%; name from board name |
@@ -1099,12 +1099,12 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `focused` | Focused | 37 | 86% | Common Crawl; tech 54%; name from board name |
 | ashby | `formenergy` | Form Energy | 202 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `fortreum` | Fortreum | 11 | 100% | Common Crawl; tech 55%; name from board name |
-| ashby | `foundationhealthcareers` | Foundationhealthcareers | 14 | 64% | Common Crawl; tech 71%; name from board name |
+| ashby | `foundationhealthcareers` | Foundation Health | 14 | 64% | Common Crawl; tech 71%; name from reviewed |
 | ashby | `foundry-robotics` | Foundry Robotics | 29 | 100% | Common Crawl; tech 55%; name from board name |
 | ashby | `fuel-cycle` | Fuel Cycle | 15 | 100% | Common Crawl; tech 60%; name from board name |
 | ashby | `Fuse` | Fuse | 44 | 93% | Common Crawl; tech 46%; name from board name |
 | ashby | `futurefitai` | Futurefit AI | 6 | 100% | Common Crawl; tech 67%; name from board name |
-| ashby | `gamechanger` | Gamechanger | 10 | 100% | Common Crawl; tech 80%; name from board name |
+| ashby | `gamechanger` | GameChanger | 10 | 100% | Common Crawl; tech 80%; name from reviewed |
 | ashby | `gamma` | Gamma | 20 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `gecko-robotics` | Gecko Robotics | 22 | 96% | Common Crawl + YC directory; tech 68%; name from yc |
 | ashby | `gem-technologies` | Gem Technologies | 43 | 100% | Common Crawl; tech 65%; name from board name |
@@ -1116,17 +1116,16 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `glacier` | Glacier | 4 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `glide` | Glide | 10 | 100% | Common Crawl; tech 60%; name from board name |
 | ashby | `glimpse` | Glimpse | 8 | 100% | Common Crawl + YC directory; tech 50%; name from yc |
-| ashby | `goteleport` | Goteleport | 20 | 95% | Common Crawl; tech 60%; name from board name |
 | ashby | `granica` | Granica | 9 | 89% | Common Crawl; tech 67%; name from board name |
 | ashby | `graphite` | Graphite | 4 | 100% | Common Crawl; tech 100%; name from board name |
-| ashby | `graymatter-robotics` | Graymatter Robotics | 14 | 100% | Common Crawl; tech 64%; name from board name |
+| ashby | `graymatter-robotics` | GrayMatter Robotics | 14 | 100% | Common Crawl; tech 64%; name from reviewed |
 | ashby | `greenboard` | Greenboard | 7 | 100% | YC directory; tech 57%; name from yc |
 | ashby | `greptile` | Greptile | 19 | 100% | Common Crawl + YC directory; tech 63%; name from yc |
 | ashby | `gridcare` | Gridcare | 9 | 100% | Common Crawl; tech 89%; name from board name |
 | ashby | `gridverify` | Gridverify | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `Grindr LLC` | Grindr | 26 | 100% | Common Crawl; tech 81%; name from reviewed |
 | ashby | `gritt` | Gritt | 18 | 94% | Common Crawl; tech 94%; name from board name |
-| ashby | `hackerone` | Hackerone | 14 | 57% | Common Crawl; tech 57%; name from board name |
+| ashby | `hackerone` | HackerOne | 14 | 57% | Common Crawl; tech 57%; name from reviewed |
 | ashby | `hadrian-automation` | Hadrian Automation | 158 | 100% | Common Crawl; tech 63%; name from board name |
 | ashby | `halobraid` | Halobraid | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `handshake` | Handshake | 79 | 76% | Common Crawl; tech 51%; name from board name |
@@ -1162,7 +1161,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `Injective` | Injective | 11 | 100% | Common Crawl; tech 46%; name from board name; also on ashby `injective-labs` (4 jobs); kept the larger board |
 | ashby | `insitro` | Insitro | 15 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `Intellistack` | Intellistack | 12 | 75% | Common Crawl; tech 50%; name from board name |
-| ashby | `Interrahealth` | Interrahealth | 7 | 100% | Common Crawl; tech 86%; name from board name |
+| ashby | `Interrahealth` | Interra Health | 7 | 100% | Common Crawl; tech 86%; name from reviewed |
 | ashby | `intrinsic-safety` | Intrinsic Safety | 9 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `intro` | Intro | 9 | 100% | Common Crawl; tech 44%; name from board name |
 | ashby | `inworld-ai` | Inworld AI | 17 | 53% | Common Crawl; tech 82%; name from board name |
@@ -1184,16 +1183,16 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `kovo` | Kovo | 8 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `krea` | Krea | 13 | 100% | Common Crawl; tech 69%; name from board name |
 | ashby | `lambda` | Lambda | 93 | 97% | Common Crawl; tech 83%; name from board name |
-| ashby | `lancedb` | Lancedb | 11 | 100% | Common Crawl; tech 91%; name from board name |
+| ashby | `lancedb` | LanceDB | 11 | 100% | Common Crawl; tech 91%; name from reviewed |
 | ashby | `langchain` | LangChain | 103 | 79% | Common Crawl; tech 52%; name from reviewed |
 | ashby | `lassie` | Lassie | 15 | 93% | Common Crawl; tech 47%; name from board name |
-| ashby | `LatchBio` | Latch Bio | 30 | 100% | Common Crawl; tech 87%; name from board name |
+| ashby | `LatchBio` | LatchBio | 30 | 100% | Common Crawl; tech 87%; name from reviewed |
 | ashby | `latent` | Latent | 25 | 100% | Common Crawl + YC directory; tech 52%; name from yc |
 | ashby | `laurel` | Laurel | 13 | 92% | Common Crawl; tech 46%; name from board name |
 | ashby | `lavendo` | Lavendo | 16 | 88% | Common Crawl; tech 75%; name from board name |
 | ashby | `layerfi` | Layerfi | 6 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `lazer` | Lazer | 8 | 62% | Common Crawl; tech 62%; name from board name |
-| ashby | `leandata` | Leandata | 8 | 100% | Common Crawl; tech 50%; name from board name |
+| ashby | `leandata` | LeanData | 8 | 100% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `leanlayer` | Leanlayer | 9 | 100% | Common Crawl; tech 56%; name from board name |
 | ashby | `letta` | Letta | 4 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `lgads` | Lgads | 13 | 69% | Common Crawl; tech 100%; name from board name |
@@ -1216,14 +1215,14 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `macroscope` | Macroscope | 9 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `madhive` | Madhive | 6 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `magic.dev` | Magic | 7 | 100% | Common Crawl; tech 86%; name from board name |
-| ashby | `magicpatterns` | Magicpatterns | 7 | 100% | Common Crawl; tech 57%; name from board name |
-| ashby | `makai-labs` | Mak AI Labs | 10 | 80% | Common Crawl; tech 90%; name from board name |
+| ashby | `magicpatterns` | Magic Patterns | 7 | 100% | Common Crawl; tech 57%; name from reviewed |
+| ashby | `makai-labs` | Makai Labs | 10 | 80% | Common Crawl; tech 90%; name from reviewed |
 | ashby | `mandolin` | Mandolin | 4 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `maple` | Maple | 14 | 86% | Common Crawl; tech 50%; name from board name |
 | ashby | `marianaminerals` | Mariana Minerals | 99 | 100% | Common Crawl; tech 52%; name from board name |
 | ashby | `MaticRobots` | Matic Robots | 24 | 100% | Common Crawl; tech 88%; name from board name |
 | ashby | `matter-intelligence` | Matter Intelligence | 30 | 100% | Common Crawl; tech 70%; name from board name |
-| ashby | `maven-agi` | Maven Agi | 13 | 100% | Common Crawl; tech 62%; name from board name |
+| ashby | `maven-agi` | Maven AGI | 13 | 100% | Common Crawl; tech 62%; name from reviewed |
 | ashby | `Maxima` | Maxima | 16 | 56% | Common Crawl; tech 69%; name from board name |
 | ashby | `maybern` | Maybern | 14 | 100% | Common Crawl; tech 64%; name from board name |
 | ashby | `mechanize` | Mechanize | 4 | 100% | Common Crawl; tech 100%; name from board name |
@@ -1231,7 +1230,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `merciv` | Merciv | 7 | 100% | Common Crawl; tech 71%; name from board name |
 | ashby | `mercor` | Mercor | 105 | 96% | Common Crawl; tech 60%; name from board name |
 | ashby | `Merge Labs` | Merge Labs | 31 | 100% | Common Crawl; tech 87%; name from board name |
-| ashby | `meridianlink` | Meridianlink | 19 | 100% | Common Crawl; tech 84%; name from board name |
+| ashby | `meridianlink` | MeridianLink | 19 | 100% | Common Crawl; tech 84%; name from reviewed |
 | ashby | `meter` | Meter | 54 | 87% | Common Crawl; tech 56%; name from board name |
 | ashby | `method` | Method | 9 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `method.security` | Method Security | 8 | 100% | Common Crawl; tech 62%; name from board name |
@@ -1248,8 +1247,8 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `moderntreasury` | Modern Treasury | 9 | 100% | Common Crawl + YC directory; tech 56%; name from yc |
 | ashby | `Molg` | Molg | 6 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `moment` | Moment | 12 | 100% | Common Crawl; tech 75%; name from board name |
+| ashby | `monarchmoney` | Monarch Money | 6 | 100% | Common Crawl; tech 67%; name from reviewed |
 | ashby | `monarchcrops` | Monarchcrops | 10 | 100% | Common Crawl; tech 50%; name from board name |
-| ashby | `monarchmoney` | Monarchmoney | 6 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `moonshot` | Moonshot | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `mural` | Mural | 13 | 54% | Common Crawl; tech 77%; name from board name |
 | ashby | `mutiny` | Mutiny | 7 | 100% | YC directory; tech 43%; name from yc |
@@ -1261,7 +1260,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `neara` | Neara | 39 | 51% | Common Crawl; tech 67%; name from board name |
 | ashby | `nectar-social` | Nectar Social | 21 | 100% | Common Crawl; tech 57%; name from board name |
 | ashby | `nerdwallet` | NerdWallet | 26 | 92% | Common Crawl; tech 46%; name from reviewed |
-| ashby | `netboxlabs` | Netbox Labs | 20 | 80% | Common Crawl; tech 55%; name from board name |
+| ashby | `netboxlabs` | NetBox Labs | 20 | 80% | Common Crawl; tech 55%; name from reviewed |
 | ashby | `netic` | Netic | 36 | 100% | Common Crawl; tech 58%; name from board name |
 | ashby | `netpreme` | Netpreme | 6 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `neuroscale` | Neuroscale | 9 | 100% | Common Crawl; tech 56%; name from board name |
@@ -1291,12 +1290,12 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `openai` | OpenAI | 810 | 78% | Common Crawl; tech 73%; name from reviewed |
 | ashby | `opengov` | OpenGov | 98 | 64% | Common Crawl; tech 41%; name from reviewed |
 | ashby | `openrouter` | OpenRouter | 30 | 97% | Common Crawl; tech 57%; name from reviewed |
-| ashby | `opusclip` | Opusclip | 11 | 73% | Common Crawl; tech 64%; name from board name |
+| ashby | `opusclip` | OpusClip | 11 | 73% | Common Crawl; tech 64%; name from reviewed |
 | ashby | `orb` | Orb | 19 | 100% | Common Crawl; tech 68%; name from board name |
 | ashby | `oscilar` | Oscilar | 22 | 77% | Common Crawl; tech 50%; name from board name |
 | ashby | `Oso` | Oso | 7 | 100% | Common Crawl; tech 43%; name from board name |
 | ashby | `outset` | Outset | 34 | 91% | Common Crawl + YC directory; tech 41%; name from yc |
-| ashby | `P-1 AI` | P 1 AI | 6 | 83% | Common Crawl; tech 67%; name from board name |
+| ashby | `P-1 AI` | P-1 AI | 6 | 83% | Common Crawl; tech 67%; name from reviewed |
 | ashby | `pangramlabs` | Pangram Labs | 15 | 100% | Common Crawl; tech 60%; name from board name |
 | ashby | `parallel` | Parallel Bio | 30 | 100% | Common Crawl + YC directory; tech 57%; name from yc; also on ashby `parallel-bio` (9 jobs); kept the larger board |
 | ashby | `pariveda` | Pariveda | 26 | 85% | Common Crawl; tech 73%; name from board name |
@@ -1318,7 +1317,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `planera` | Planera | 9 | 100% | Common Crawl; tech 56%; name from board name |
 | ashby | `plasmidsaurus` | Plasmidsaurus | 14 | 93% | Common Crawl; tech 57%; name from board name |
 | ashby | `Plaud` | Plaud | 47 | 64% | Common Crawl; tech 68%; name from board name |
-| ashby | `PlayerZero` | Player Zero | 11 | 100% | Common Crawl; tech 82%; name from board name |
+| ashby | `PlayerZero` | PlayerZero | 11 | 100% | Common Crawl; tech 82%; name from reviewed |
 | ashby | `playground` | Playground | 6 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `Playlab` | Playlab | 9 | 89% | Common Crawl; tech 67%; name from board name |
 | ashby | `pluralis-research` | Pluralis Research | 12 | 92% | Common Crawl; tech 100%; name from board name |
@@ -1341,7 +1340,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `psi` | Psi | 15 | 100% | Common Crawl; tech 73%; name from board name |
 | ashby | `pulse` | Pulse | 11 | 100% | YC directory; tech 64%; name from yc |
 | ashby | `pylon` | Pylon | 25 | 100% | YC directory; tech 60%; name from yc; also on ashby `pylon-labs` (15 jobs); kept the larger board |
-| ashby | `qualified-health-pbc` | Qualified Health Pbc | 18 | 100% | Common Crawl; tech 72%; name from board name |
+| ashby | `qualified-health-pbc` | Qualified Health | 18 | 100% | Common Crawl; tech 72%; name from reviewed |
 | ashby | `quilter` | Quilter | 8 | 100% | Common Crawl; tech 88%; name from board name |
 | ashby | `quindar` | Quindar | 19 | 100% | Common Crawl + YC directory; tech 79%; name from yc |
 | ashby | `quora` | Quora | 9 | 100% | Common Crawl; tech 100%; name from board name |
@@ -1353,13 +1352,13 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `rain` | Rain | 37 | 97% | Common Crawl; tech 65%; name from board name |
 | ashby | `rainforest-pay` | Rainforest Pay | 9 | 100% | Common Crawl; tech 44%; name from board name |
 | ashby | `ramp` | Ramp | 169 | 89% | Common Crawl; tech 43%; name from board name |
-| ashby | `rapdev` | Rapdev | 8 | 86% | Common Crawl; tech 50%; name from board name |
+| ashby | `rapdev` | RapDev | 8 | 86% | Common Crawl; tech 50%; name from reviewed |
 | ashby | `ravenna` | Ravenna | 7 | 100% | Common Crawl; tech 57%; name from board name |
 | ashby | `reach` | Reach | 6 | 100% | Common Crawl + YC directory; tech 100%; name from yc; also on lever `reachpower` (2 jobs); kept the larger board |
 | ashby | `read-ai` | Read AI | 17 | 100% | Common Crawl; tech 82%; name from board name |
 | ashby | `ready` | Ready | 7 | 100% | Common Crawl + YC directory; tech 57%; name from yc |
 | ashby | `realitydefender` | Reality Defender | 6 | 100% | YC directory; tech 83%; name from yc |
-| ashby | `realmalliance` | Realmalliance | 10 | 100% | Common Crawl; tech 70%; name from board name |
+| ashby | `realmalliance` | Realm Alliance | 10 | 100% | Common Crawl; tech 70%; name from reviewed |
 | ashby | `red6` | Red6 | 17 | 100% | Common Crawl; tech 65%; name from board name |
 | ashby | `reducto` | Reducto | 36 | 100% | Common Crawl + YC directory; tech 42%; name from yc |
 | ashby | `reflect-orbital` | Reflect Orbital | 17 | 100% | Common Crawl; tech 82%; name from board name |
@@ -1367,7 +1366,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `reflow` | Reflow | 15 | 100% | Common Crawl; tech 53%; name from board name |
 | ashby | `reka` | Reka | 9 | 88% | Common Crawl; tech 67%; name from board name |
 | ashby | `render` | Render | 35 | 100% | Common Crawl; tech 86%; name from board name |
-| ashby | `rennscotmfg` | Rennscotmfg | 17 | 100% | Common Crawl; tech 59%; name from board name |
+| ashby | `rennscotmfg` | Rennscot MFG | 17 | 100% | Common Crawl; tech 59%; name from reviewed |
 | ashby | `Replicant` | Replicant | 8 | 100% | Common Crawl; tech 75%; name from board name |
 | ashby | `replit` | Replit | 34 | 91% | Common Crawl + YC directory; tech 65%; name from yc |
 | ashby | `rerun` | Rerun | 6 | 50% | Common Crawl; tech 83%; name from board name |
@@ -1388,7 +1387,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `runetech` | Runetech | 17 | 100% | Common Crawl; tech 76%; name from board name |
 | ashby | `runlayer` | Runlayer | 17 | 100% | Common Crawl; tech 59%; name from board name |
 | ashby | `runway-ml` | Runway ML | 48 | 96% | Common Crawl; tech 48%; name from board name |
-| ashby | `safetykit` | Safetykit | 9 | 100% | Common Crawl; tech 56%; name from board name |
+| ashby | `safetykit` | SafetyKit | 9 | 100% | Common Crawl; tech 56%; name from reviewed |
 | ashby | `sainapse` | Sainapse | 6 | 100% | Common Crawl; tech 67%; name from board name |
 | ashby | `SalesPatriot` | SalesPatriot | 8 | 62% | Common Crawl + YC directory; tech 75%; name from yc |
 | ashby | `salient` | Salient | 14 | 100% | Common Crawl + YC directory; tech 86%; name from yc |
@@ -1404,13 +1403,13 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `ScribdInc` | Scribd | 22 | 100% | Common Crawl; tech 82%; name from board name |
 | ashby | `scribe` | Scribe | 32 | 93% | Common Crawl; tech 50%; name from board name |
 | ashby | `Second-Front-Systems` | Second Front Systems | 25 | 92% | Common Crawl; tech 60%; name from board name |
-| ashby | `sekai` | Sek AI | 7 | 100% | Common Crawl; tech 100%; name from board name |
+| ashby | `sekai` | Sekai | 7 | 100% | Common Crawl; tech 100%; name from reviewed |
 | ashby | `semgrep` | Semgrep | 13 | 100% | Common Crawl; tech 92%; name from board name |
 | ashby | `sent` | Sent | 14 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `sentry` | Sentry | 39 | 67% | Common Crawl; tech 95%; name from board name |
 | ashby | `sequence` | Sequence | 8 | 50% | Common Crawl; tech 100%; name from board name |
 | ashby | `sesame` | Sesame | 23 | 100% | Common Crawl; tech 87%; name from board name |
-| ashby | `sf-tensor` | Sf Tensor | 7 | 100% | Common Crawl; tech 86%; name from board name |
+| ashby | `sf-tensor` | SF Tensor | 7 | 100% | Common Crawl; tech 86%; name from reviewed |
 | ashby | `shepherd` | Shepherd | 25 | 100% | Common Crawl + YC directory; tech 48%; name from yc |
 | ashby | `Shiftkey` | Shiftkey | 12 | 92% | Common Crawl; tech 50%; name from board name |
 | ashby | `Sierra` | Sierra | 216 | 57% | Common Crawl; tech 55%; name from board name |
@@ -1450,7 +1449,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `sunday` | Sunday | 22 | 100% | Common Crawl; tech 64%; name from board name |
 | ashby | `suno` | Suno | 71 | 99% | Common Crawl; tech 63%; name from board name |
 | ashby | `sunset` | Sunset | 12 | 100% | Common Crawl; tech 67%; name from board name |
-| ashby | `super.com` | Super | 13 | 100% | Common Crawl; tech 77%; name from board name |
+| ashby | `super.com` | Super.com | 13 | 100% | Common Crawl; tech 77%; name from reviewed |
 | ashby | `Superhuman Platform Inc` | Superhuman | 70 | 80% | Common Crawl; tech 66%; name from reviewed |
 | ashby | `swarmaero` | Swarm Aero | 47 | 100% | Common Crawl; tech 79%; name from board name |
 | ashby | `Swoop` | Swoop | 15 | 100% | Common Crawl; tech 100%; name from board name |
@@ -1464,6 +1463,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `tapcart` | Tapcart | 10 | 100% | Common Crawl; tech 60%; name from board name |
 | ashby | `tavus` | Tavus | 19 | 100% | Common Crawl + YC directory; tech 58%; name from yc |
 | ashby | `teamworks` | Teamworks | 15 | 80% | Common Crawl; tech 40%; name from board name |
+| ashby | `goteleport` | Teleport | 20 | 95% | Common Crawl; tech 60%; name from reviewed |
 | ashby | `tempo-xyz` | Tempo Xyz | 12 | 100% | Common Crawl; tech 58%; name from board name |
 | ashby | `tenex` | Tenex | 41 | 93% | Common Crawl; tech 71%; name from board name; also on ashby `tenexlabs` (22 jobs); kept the larger board |
 | ashby | `tennr` | Tennr | 25 | 100% | Common Crawl + YC directory; tech 48%; name from yc |
@@ -1473,9 +1473,9 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `tessera-labs` | Tessera Labs | 36 | 86% | Common Crawl; tech 92%; name from board name |
 | ashby | `texture` | Texture | 4 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `teza-technologies` | Teza Technologies | 10 | 80% | Common Crawl; tech 60%; name from board name |
+| ashby | `thebotcompany` | The Bot Company | 7 | 100% | Common Crawl; tech 71%; name from reviewed |
 | ashby | `the-flex` | The Flex | 7 | 83% | Common Crawl; tech 57%; name from board name |
 | ashby | `The Zebra` | The Zebra | 7 | 100% | Common Crawl; tech 71%; name from board name |
-| ashby | `thebotcompany` | Thebotcompany | 7 | 100% | Common Crawl; tech 71%; name from board name |
 | ashby | `thread-ai` | Thread AI | 18 | 100% | Common Crawl; tech 61%; name from board name |
 | ashby | `tilthq` | Tilthq | 20 | 55% | Common Crawl; tech 65%; name from board name |
 | ashby | `titan` | Titan | 12 | 100% | Common Crawl + YC directory; tech 42%; name from yc |
@@ -1499,7 +1499,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `unify` | Unify | 11 | 100% | Common Crawl; tech 73%; name from board name |
 | ashby | `uniswap` | Uniswap | 9 | 100% | Common Crawl; tech 44%; name from board name |
 | ashby | `uniti` | Uniti | 7 | 100% | Common Crawl; tech 43%; name from board name |
-| ashby | `universalagi` | Universalagi | 20 | 95% | Common Crawl; tech 65%; name from board name |
+| ashby | `universalagi` | Universal AGI | 20 | 95% | Common Crawl; tech 65%; name from reviewed |
 | ashby | `Unlearn` | Unlearn | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `upside` | Upside | 16 | 100% | Common Crawl; tech 69%; name from board name |
 | ashby | `usekernel` | Usekernel | 9 | 100% | Common Crawl; tech 78%; name from board name |
@@ -1515,18 +1515,18 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `virtahealth` | Virta Health | 26 | 100% | Common Crawl; tech 58%; name from board name |
 | ashby | `vital-lyfe` | Vital Lyfe | 13 | 100% | Common Crawl; tech 54%; name from board name |
 | ashby | `vizcom` | Vizcom | 9 | 100% | Common Crawl; tech 67%; name from board name |
-| ashby | `voltai.careers` | Volt AI | 33 | 100% | Common Crawl; tech 85%; name from board name |
+| ashby | `voltai.careers` | Voltai | 33 | 100% | Common Crawl; tech 85%; name from reviewed |
 | ashby | `vorto` | Vorto | 6 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `voyant-photonics` | Voyant Photonics | 22 | 100% | Common Crawl; tech 96%; name from board name |
 | ashby | `vultr` | Vultr | 49 | 92% | Common Crawl; tech 86%; name from board name |
 | ashby | `Watershed` | Watershed | 39 | 59% | Common Crawl; tech 46%; name from board name |
-| ashby | `wealth-com` | Wealth Com | 17 | 100% | Common Crawl; tech 59%; name from board name |
+| ashby | `wealth-com` | Wealth.com | 17 | 100% | Common Crawl; tech 59%; name from reviewed |
 | ashby | `weave` | Weave | 26 | 77% | Common Crawl + YC directory; tech 69%; name from yc |
 | ashby | `webai` | Web AI | 18 | 100% | Common Crawl; tech 94%; name from board name |
 | ashby | `webflow` | Webflow | 21 | 67% | YC directory; tech 67%; name from yc |
-| ashby | `whitecircle` | Whitecircle | 16 | 60% | Common Crawl; tech 75%; name from board name |
+| ashby | `whitecircle` | White Circle | 16 | 60% | Common Crawl; tech 75%; name from reviewed |
 | ashby | `windborne-systems` | Windborne Systems | 7 | 86% | Common Crawl; tech 57%; name from board name |
-| ashby | `wirescreen` | Wirescreen | 10 | 100% | Common Crawl; tech 70%; name from board name |
+| ashby | `wirescreen` | WireScreen | 10 | 100% | Common Crawl; tech 70%; name from reviewed |
 | ashby | `wispr-flow` | Wispr Flow | 31 | 100% | Common Crawl; tech 74%; name from board name |
 | ashby | `withclutch` | Withclutch | 11 | 82% | Common Crawl; tech 55%; name from board name |
 | ashby | `witnessai` | Witness AI | 8 | 100% | Common Crawl; tech 75%; name from board name |
@@ -1536,10 +1536,10 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `wrapbook` | Wrapbook | 15 | 93% | Common Crawl; tech 60%; name from board name |
 | ashby | `writer` | Writer | 45 | 73% | Common Crawl; tech 69%; name from board name |
 | ashby | `wynd-labs` | Wynd Labs | 6 | 100% | Common Crawl; tech 83%; name from board name |
-| ashby | `xnrgy-climate-systems` | Xnrgy Climate Systems | 38 | 82% | Common Crawl; tech 55%; name from board name |
+| ashby | `xnrgy-climate-systems` | XNRGY Climate Systems | 38 | 82% | Common Crawl; tech 55%; name from reviewed |
 | ashby | `xona-space` | Xona Space | 54 | 83% | Common Crawl; tech 76%; name from board name |
 | ashby | `xyz-reality` | XYZ Reality | 49 | 65% | Common Crawl; tech 49%; name from reviewed |
-| ashby | `ycombinator` | Ycombinator | 10 | 100% | Common Crawl; tech 70%; name from board name |
+| ashby | `ycombinator` | Y Combinator | 10 | 100% | Common Crawl; tech 70%; name from reviewed |
 | ashby | `yobi` | Yobi | 5 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `yotta` | Yotta | 4 | 100% | Common Crawl; tech 100%; name from board name |
 | ashby | `Zania` | Zania | 14 | 100% | Common Crawl; tech 43%; name from board name |
@@ -1601,7 +1601,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `atrato` | Atrato | 1 | 0 | 0 US roles |
 | ashby | `avelios-medical` | Avelios Medical | 49 | 0 | 0 US roles |
 | ashby | `avra` | Avra | 10 | 0 | 0 US roles |
-| ashby | `axle-careers` | Axle Careers | 17 | 0 | 0 US roles |
+| ashby | `axle-careers` | Axle | 17 | 0 | 0 US roles |
 | ashby | `backmarket` | Backmarket | 32 | 0 | 0 US roles |
 | ashby | `belvo` | Belvo | 3 | 0 | 0 US roles |
 | ashby | `Ben` | Ben | 4 | 0 | 0 US roles |
@@ -1634,7 +1634,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `climatiq` | Climatiq | 1 | 0 | 0 US roles |
 | ashby | `cloudscaler` | Cloudscaler | 4 | 0 | 0 US roles |
 | ashby | `cmr.london` | Cmr London | 20 | 0 | 0 US roles |
-| ashby | `CoachHub Careers` | Coach Hub Careers | 3 | 0 | 0 US roles |
+| ashby | `CoachHub Careers` | Coach Hub | 3 | 0 | 0 US roles |
 | ashby | `coalesce` | Coalesce | 1 | 0 | 0 US roles |
 | ashby | `colonist` | Colonist | 4 | 0 | 0 US roles |
 | ashby | `comind` | Comind | 10 | 0 | 0 US roles |
@@ -1823,7 +1823,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `sana-roles` | Sana Roles | 1 | 0 | 0 US roles |
 | ashby | `satispay` | Satispay | 81 | 0 | 0 US roles |
 | ashby | `satoshilabs` | Satoshi Labs | 4 | 0 | 0 US roles |
-| ashby | `scale army careers` | Scale Army Careers | 72 | 0 | 0 US roles |
+| ashby | `scale army careers` | Scale Army | 72 | 0 | 0 US roles |
 | ashby | `se3` | Se3 | 29 | 0 | 0 US roles |
 | ashby | `seamflow` | Seamflow | 8 | 0 | 0 US roles |
 | ashby | `seccl` | Seccl | 13 | 0 | 0 US roles |
@@ -1925,7 +1925,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `zowie` | Zowie | 8 | 0 | 0 US roles |
 | greenhouse | `12twenty` | 12twenty | 8 | 0 | 0 US roles |
 | greenhouse | `2kmadrid` | 2K Madrid | 4 | 0 | 0 US roles |
-| greenhouse | `4lu44n1n37w012k` | Alumni Network Job Board | 13 | 0 | 0 US roles |
+| greenhouse | `4lu44n1n37w012k` | Alumni Network | 13 | 0 | 0 US roles |
 | greenhouse | `5minlab` | 5minlab | 1 | 0 | 0 US roles |
 | greenhouse | `abbyy` | ABBYY | 7 | 0 | 0 US roles |
 | greenhouse | `ably30` | Ably (UK) | 5 | 0 | 0 US roles |
@@ -1948,7 +1948,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `alliance` | Alliance | 2 | 0 | 0 US roles |
 | greenhouse | `allianceus` | Alliance US | 1 | 0 | 0 US roles |
 | greenhouse | `alma31` | Alma | 24 | 0 | 0 US roles |
-| greenhouse | `alphafmcrolesearlycareers` | Alpha Financial Markets Consulting - Early Careers | 3 | 0 | 0 US roles |
+| greenhouse | `alphafmcrolesearlycareers` | Alpha Financial Markets Consulting - Early | 3 | 0 | 0 US roles |
 | greenhouse | `alphagrepsecurities` | AlphaGrep Securities | 14 | 0 | 0 US roles |
 | greenhouse | `alphasenseindia` | AlphaSense India | 29 | 0 | 0 US roles |
 | greenhouse | `altamiratechnologies` | Altamira.ai | 5 | 0 | 0 US roles |
@@ -1961,12 +1961,12 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `angitiaincorporatedlimited` | Angitia Incorporated Limited | 7 | 0 | 0 US roles |
 | greenhouse | `angusreid` | Angus Reid | 1 | 0 | 0 US roles |
 | greenhouse | `antenna` | Antenna | 6 | 0 | 0 US roles |
-| greenhouse | `aon3d` | AON3D Careers | 2 | 0 | 0 US roles |
+| greenhouse | `aon3d` | AON3D | 2 | 0 | 0 US roles |
 | greenhouse | `apaleo` | Apaleo | 13 | 0 | 0 US roles |
 | greenhouse | `apartmentiq` | ApartmentIQ | 10 | 0 | 0 US roles |
 | greenhouse | `apexskincareers` | Apex Skin | 14 | 0 | 0 US roles |
 | greenhouse | `apiiro` | Apiiro | 5 | 0 | 0 US roles |
-| greenhouse | `aplayers` | MrBeast Contract Jobs | 6 | 0 | 0 US roles |
+| greenhouse | `aplayers` | MrBeast Contract | 6 | 0 | 0 US roles |
 | greenhouse | `appier` | Appier | 68 | 0 | 0 US roles |
 | greenhouse | `applytogreenspark` | GreenSpark | 1 | 0 | 0 US roles |
 | greenhouse | `aptitude8` | Aptitude 8 | 1 | 0 | 0 US roles |
@@ -1978,7 +1978,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `articlegroup` | Article Group | 2 | 0 | 0 US roles |
 | greenhouse | `arxroboticsgmbh` | ARX Robotics GmbH | 46 | 0 | 0 US roles |
 | greenhouse | `assessoriadeinvestimentosxp` | Assessoria de Investimentos - XP Inc. | 20 | 0 | 0 US roles |
-| greenhouse | `asteraearlycareer2026` | Astera Labs Early Career | 3 | 0 | 0 US roles |
+| greenhouse | `asteraearlycareer2026` | Astera Labs Early | 3 | 0 | 0 US roles |
 | greenhouse | `athinkingape` | A Thinking Ape | 1 | 0 | 0 US roles |
 | greenhouse | `atricureinternational` | AtriCure International | 15 | 0 | 0 US roles |
 | greenhouse | `attivopartners` | Attivo Partners | 15 | 0 | 0 US roles |
@@ -1986,7 +1986,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `australianenergymarketoperator` | Australian Energy Market Operator | 2 | 0 | 0 US roles |
 | greenhouse | `autods` | AutoDS | 3 | 0 | 0 US roles |
 | greenhouse | `autointegrate` | Auto Integrate | 1 | 0 | 0 US roles |
-| greenhouse | `automatticcareers` | Automattic Careers | 12 | 0 | 0 US roles |
+| greenhouse | `automatticcareers` | Automattic | 12 | 0 | 0 US roles |
 | greenhouse | `autoproff` | AutoProff | 10 | 0 | 0 US roles |
 | greenhouse | `autoscout24` | AutoScout24 | 36 | 0 | 0 US roles |
 | greenhouse | `autotradercanada` | AutoTrader.ca | 36 | 0 | 0 US roles |
@@ -1994,7 +1994,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `avochato` | Avochato | 2 | 0 | 0 US roles |
 | greenhouse | `axicorpfinancialservicesptyltd` | Axi | 32 | 0 | 0 US roles |
 | greenhouse | `axonag` | AXON | 5 | 0 | 0 US roles |
-| greenhouse | `aylo` | Aylo Careers | 31 | 0 | 0 US roles |
+| greenhouse | `aylo` | Aylo | 31 | 0 | 0 US roles |
 | greenhouse | `azuritypharmaceuticalsindia` | Azurity Pharmaceuticals - India | 9 | 0 | 0 US roles |
 | greenhouse | `babyzone` | Babyzone | 4 | 0 | 0 US roles |
 | greenhouse | `bancopan` | Banco PAN | 14 | 0 | 0 US roles |
@@ -2100,7 +2100,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `doordashinternational` | DoorDash Brazil | 17 | 0 | 0 US roles |
 | greenhouse | `doordashmexico` | DoorDash Mexico | 38 | 0 | 0 US roles |
 | greenhouse | `drwfr` | DRW Montreal | 9 | 0 | 0 US roles |
-| greenhouse | `drwuniversityjobs` | DRW - University Jobs | 1 | 0 | 0 US roles |
+| greenhouse | `drwuniversityjobs` | DRW - University | 1 | 0 | 0 US roles |
 | greenhouse | `duckbilltechnologiesinc` | Duckbill Technologies, Inc. | 1 | 0 | 0 US roles |
 | greenhouse | `duckworksmillworksolutions` | DuckWorks Millwork Solutions | 8 | 0 | 0 US roles |
 | greenhouse | `durable` | Durable | 4 | 0 | 0 US roles |
@@ -2210,7 +2210,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `interpayments` | InterPayments | 4 | 0 | 0 US roles |
 | greenhouse | `inthepocket` | In The Pocket | 29 | 0 | 0 US roles |
 | greenhouse | `invgate` | InvGate | 11 | 0 | 0 US roles |
-| greenhouse | `irely` | iRely Career Site | 1 | 0 | 0 US roles |
+| greenhouse | `irely` | iRely | 1 | 0 | 0 US roles |
 | greenhouse | `isaraerospace` | Isar Aerospace SE | 138 | 0 | 0 US roles |
 | greenhouse | `iseatz` | iSeatz | 1 | 0 | 0 US roles |
 | greenhouse | `ited_solutions` | IT-ED | 1 | 0 | 0 US roles |
@@ -2291,7 +2291,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `motivity` | Motivity | 2 | 0 | 0 US roles |
 | greenhouse | `movementstrategy` | Movement Strategy | 2 | 0 | 0 US roles |
 | greenhouse | `moxehealth` | Moxe | 2 | 0 | 0 US roles |
-| greenhouse | `mrapplecareers` | Mr Apple Careers site | 7 | 0 | 0 US roles |
+| greenhouse | `mrapplecareers` | Mr Apple | 7 | 0 | 0 US roles |
 | greenhouse | `mutato` | Mutato | 1 | 0 | 0 US roles |
 | greenhouse | `myheritage` | MyHeritage | 6 | 0 | 0 US roles |
 | greenhouse | `n26` | N26 | 33 | 0 | 0 US roles |
@@ -2371,7 +2371,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `portable` | Portable | 3 | 0 | 0 US roles |
 | greenhouse | `postscript` | Postscript | 3 | 0 | 0 US roles |
 | greenhouse | `powerdot` | Powerdot | 23 | 0 | 0 US roles |
-| greenhouse | `preciselyinternationaljobs` | Precisely International Jobs | 26 | 0 | 0 US roles |
+| greenhouse | `preciselyinternationaljobs` | Precisely International | 26 | 0 | 0 US roles |
 | greenhouse | `predictiveindex` | The Predictive Index | 3 | 0 | 0 US roles |
 | greenhouse | `presidents` | Presidents Institute | 3 | 0 | 0 US roles |
 | greenhouse | `presidentssummit` | Presidents Summit | 81 | 0 | 0 US roles |
@@ -2525,7 +2525,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `zencoder` | Zencoder | 3 | 0 | 0 US roles |
 | greenhouse | `zocalohealth` | Zócalo Health | 1 | 0 | 0 US roles |
 | greenhouse | `zupinnovation` | Zup Innovation | 4 | 0 | 0 US roles |
-| greenhouse | `zyngaearlycareers` | Zynga Early Careers | 1 | 0 | 0 US roles |
+| greenhouse | `zyngaearlycareers` | Zynga Early | 1 | 0 | 0 US roles |
 | lever | `100ms` | 100ms | 9 | 0 | 0 US roles |
 | lever | `achievers` | Achievers | 13 | 0 | 0 US roles |
 | lever | `airalo` | Airalo | 12 | 0 | 0 US roles |
@@ -2761,7 +2761,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `unbounce` | Unbounce | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
 | greenhouse | `urbansky` | Urban Sky | 2 | 2 | below the 1,500-company cut (ranked by US tech roles: 1) |
 | greenhouse | `vacationinc` | Vacation Inc. | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
-| greenhouse | `walleyecapital-external-students` | Walleye Capital Internships | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
+| greenhouse | `walleyecapital-external-students` | Walleye Capital | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
 | greenhouse | `wellsaidlabs` | WellSaid | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
 | greenhouse | `wildalaskancompany` | Wild Alaskan Company | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
 | greenhouse | `wingspan` | Wingspan | 1 | 1 | below the 1,500-company cut (ranked by US tech roles: 1) |
@@ -3063,7 +3063,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `widgetfactory` | Widgetfactory | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | ashby | `Worktrace AI` | Worktrace AI | 4 | 4 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `8thlightrebuild` | 8th Light | 5 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
-| greenhouse | `admios` | Admios Jobs | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
+| greenhouse | `admios` | Admios | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `arcadiascience` | Arcadia Science | 5 | 5 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `bracebridgecapital` | Bracebridge Capital | 5 | 5 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `codeorg` | CodeAI | 5 | 5 | below the 1,500-company cut (ranked by US tech roles: 3) |
@@ -3083,7 +3083,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `implicit` | Implicit | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `integralmolecular` | Integral Molecular | 5 | 5 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `khanacademy` | Khan Academy | 4 | 4 | below the 1,500-company cut (ranked by US tech roles: 3) |
-| greenhouse | `ldinternships` | LandDesign Internships | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
+| greenhouse | `ldinternships` | LandDesign | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `liontree` | LionTree | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `method` | Method, a GlobalLogic company | 3 | 3 | below the 1,500-company cut (ranked by US tech roles: 3) |
 | greenhouse | `metisinc` | Metis, Inc. | 5 | 5 | below the 1,500-company cut (ranked by US tech roles: 3) |
@@ -4921,7 +4921,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `slice` | Slice | 23 | 1 | country unknown for most jobs (26% known) |
 | greenhouse | `rise8` | Rise8 | 11 | 3 | country unknown for most jobs (27% known) |
 | greenhouse | `gruns` | Grüns | 29 | 8 | country unknown for most jobs (28% known) |
-| greenhouse | `craevents` | CRA Event Registration Board | 7 | 2 | country unknown for most jobs (29% known) |
+| greenhouse | `craevents` | CRA Event Registration | 7 | 2 | country unknown for most jobs (29% known) |
 | greenhouse | `performancedevelopmentgroup` | Performance Development Group | 7 | 2 | country unknown for most jobs (29% known) |
 | greenhouse | `strongpointpartners` | Strongpoint Partners | 21 | 6 | country unknown for most jobs (29% known) |
 | greenhouse | `compeerfinancial` | Compeer Financial | 65 | 2 | country unknown for most jobs (3% known) |
@@ -4934,7 +4934,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `alpenlabs` | Alpen Labs | 3 | 1 | country unknown for most jobs (33% known) |
 | greenhouse | `accelschools` | ACCEL Schools | 248 | 81 | country unknown for most jobs (33% known) |
 | greenhouse | `applytoaktos` | Aktos | 6 | 1 | country unknown for most jobs (33% known) |
-| greenhouse | `businessolverinvitationonly` | Businessolver - Invitation Only Job Board | 3 | 1 | country unknown for most jobs (33% known) |
+| greenhouse | `businessolverinvitationonly` | Businessolver - Invitation Only | 3 | 1 | country unknown for most jobs (33% known) |
 | greenhouse | `carbondirect` | Carbon Direct | 3 | 1 | country unknown for most jobs (33% known) |
 | greenhouse | `cayuse` | Cayuse | 3 | 1 | country unknown for most jobs (33% known) |
 | greenhouse | `definitivehc` | Definitive Healthcare, US | 15 | 5 | country unknown for most jobs (33% known) |
@@ -5005,7 +5005,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `hatchcareers` | Hatch | 7 | 7 | duplicate: same company also on ashby `Hatch` with more open jobs (8 vs 7) |
 | ashby | `injective-labs` | Injective Labs | 4 | 4 | duplicate: same company also on ashby `Injective` with more open jobs (11 vs 4) |
 | greenhouse | `symmetry` | Symmetry | 2 | 2 | duplicate: same company also on ashby `Symmetry` with more open jobs (3 vs 2) |
-| ashby | `Compound Jobs` | Compound Jobs | 4 | 4 | duplicate: same company also on ashby `compound` with more open jobs (5 vs 4) |
+| ashby | `Compound Jobs` | Compound | 4 | 4 | duplicate: same company also on ashby `compound` with more open jobs (5 vs 4) |
 | greenhouse | `etchedai` | Etched | 25 | 25 | duplicate: same company also on ashby `etched` with more open jobs (120 vs 25) |
 | greenhouse | `kalshi` | Kalshi | 28 | 28 | duplicate: same company also on ashby `kalshi` with more open jobs (34 vs 28) |
 | ashby | `parallel-bio` | Parallel Bio | 9 | 6 | duplicate: same company also on ashby `parallel` with more open jobs (30 vs 9) |
@@ -5021,7 +5021,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `current` | Current | 7 | 7 | duplicate: same company also on greenhouse `current81` with more open jobs (21 vs 7) |
 | ashby | `extend` | Extend | 5 | 5 | duplicate: same company also on greenhouse `extend` with more open jobs (16 vs 5) |
 | greenhouse | `gavindebeckerassociatesindeed` | Gavin de Becker & Associates (Website) | 20 | 19 | duplicate: same company also on greenhouse `gavindebeckerassociates` with more open jobs |
-| greenhouse | `radixexperienced` | Radix Trading Experienced Job Board | 7 | 7 | duplicate: same company also on greenhouse `radixuniversity` (Radix Trading) with more open jobs |
+| greenhouse | `radixexperienced` | Radix Trading Experienced | 7 | 7 | duplicate: same company also on greenhouse `radixuniversity` (Radix Trading) with more open jobs |
 | ashby | `sei-labs` | Sei Labs | 8 | 8 | duplicate: same company also on greenhouse `seisandbox` with more open jobs (58 vs 8) |
 | greenhouse | `yipitdatajobs` | YipitData (Alternative) | 42 | 25 | duplicate: same company also on greenhouse `yipitdata` with more open jobs |
 | ashby | `finch` | Finch | 3 | 2 | duplicate: same company also on lever `finch` with more open jobs (7 vs 3) |
@@ -5127,7 +5127,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `voize` | Voize | 40 | 6 | mostly non-US (15% US) |
 | greenhouse | `ashfieldadvisory` | Inizio Ignite | 27 | 4 | mostly non-US (15% US) |
 | greenhouse | `blackduck` | Black Duck Software, Inc. | 35 | 5 | mostly non-US (15% US) |
-| greenhouse | `broadsign` | Broadsign Careers | 15 | 2 | mostly non-US (15% US) |
+| greenhouse | `broadsign` | Broadsign | 15 | 2 | mostly non-US (15% US) |
 | greenhouse | `energyexemplarllc` | Energy Exemplar | 42 | 6 | mostly non-US (15% US) |
 | greenhouse | `formaaiinc` | Forma.ai | 20 | 3 | mostly non-US (15% US) |
 | greenhouse | `globalli` | Globalli | 13 | 2 | mostly non-US (15% US) |
@@ -5255,7 +5255,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `incode` | Incode Technologies | 13 | 3 | mostly non-US (23% US) |
 | greenhouse | `lokainc` | Loka, Inc | 13 | 3 | mostly non-US (23% US) |
 | greenhouse | `powerdigitalmarketing` | Power Digital | 277 | 60 | mostly non-US (23% US) |
-| greenhouse | `referralsuseonly` | Referral Board | 112 | 26 | mostly non-US (23% US) |
+| greenhouse | `referralsuseonly` | Referral | 112 | 26 | mostly non-US (23% US) |
 | greenhouse | `sumologic` | Sumo Logic | 14 | 3 | mostly non-US (23% US) |
 | greenhouse | `zonecompanysoftwareconsultingllc` | Zone & Co | 26 | 6 | mostly non-US (23% US) |
 | lever | `xsolla` | Xsolla | 185 | 42 | mostly non-US (23% US) |
@@ -5339,7 +5339,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `axq` | AXQ Capital | 17 | 5 | mostly non-US (29% US) |
 | greenhouse | `elastic` | Elastic | 413 | 121 | mostly non-US (29% US) |
 | greenhouse | `flowtraders` | Flow Traders | 45 | 13 | mostly non-US (29% US) |
-| greenhouse | `form3` | Form3 - External | 7 | 2 | mostly non-US (29% US) |
+| greenhouse | `form3` | Form3 | 7 | 2 | mostly non-US (29% US) |
 | greenhouse | `greenhouse` | Greenhouse | 20 | 4 | mostly non-US (29% US) |
 | greenhouse | `instawork` | Instawork | 55 | 16 | mostly non-US (29% US) |
 | greenhouse | `microblink` | Microblink | 7 | 2 | mostly non-US (29% US) |
@@ -5517,10 +5517,10 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `complyadvantage` | ComplyAdvantage | 13 | 5 | mostly non-US (38% US) |
 | greenhouse | `geotab` | Geotab | 60 | 23 | mostly non-US (38% US) |
 | greenhouse | `karbon` | Karbon | 8 | 3 | mostly non-US (38% US) |
-| greenhouse | `kaseya` | Kaseya Careers | 92 | 35 | mostly non-US (38% US) |
-| greenhouse | `pantheonpublic` | Pantheon Ventures Careers | 8 | 3 | mostly non-US (38% US) |
+| greenhouse | `kaseya` | Kaseya | 92 | 35 | mostly non-US (38% US) |
+| greenhouse | `pantheonpublic` | Pantheon Ventures | 8 | 3 | mostly non-US (38% US) |
 | greenhouse | `partnerize` | Partnerize | 9 | 3 | mostly non-US (38% US) |
-| greenhouse | `sonymusicentertainment` | Sony Music Global Job Board | 139 | 53 | mostly non-US (38% US) |
+| greenhouse | `sonymusicentertainment` | Sony Music Global | 139 | 53 | mostly non-US (38% US) |
 | greenhouse | `tracelinkinc` | TraceLink, Inc | 24 | 9 | mostly non-US (38% US) |
 | greenhouse | `viralnation` | Viral Nation Inc. | 75 | 27 | mostly non-US (38% US) |
 | lever | `mendix` | Mendix | 48 | 18 | mostly non-US (38% US) |
@@ -5584,7 +5584,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `alphafmcroles` | Alpha Financial Markets Consulting | 63 | 26 | mostly non-US (41% US) |
 | greenhouse | `arcesiumllc` | Arcesium LLC | 44 | 18 | mostly non-US (41% US) |
 | greenhouse | `axiomtalentplatform` | Axiom Talent Platform | 200 | 82 | mostly non-US (41% US) |
-| greenhouse | `hackerrank` | HackerRank Careers | 29 | 11 | mostly non-US (41% US) |
+| greenhouse | `hackerrank` | HackerRank | 29 | 11 | mostly non-US (41% US) |
 | greenhouse | `hugeinc` | HugeInc | 22 | 9 | mostly non-US (41% US) |
 | greenhouse | `jensenhughes` | Jensen Hughes | 193 | 76 | mostly non-US (41% US) |
 | greenhouse | `nozominetworks` | Nozomi Networks | 28 | 11 | mostly non-US (41% US) |
@@ -5671,7 +5671,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `rondoenergy` | Rondo Energy | 13 | 6 | mostly non-US (46% US) |
 | greenhouse | `virtu` | Virtu Financial | 47 | 21 | mostly non-US (46% US) |
 | greenhouse | `yext` | Yext | 29 | 13 | mostly non-US (46% US) |
-| ashby | `chainalysis-careers` | Chainalysis Careers | 43 | 20 | mostly non-US (47% US) |
+| ashby | `chainalysis-careers` | Chainalysis | 43 | 20 | mostly non-US (47% US) |
 | ashby | `patrianna` | Patrianna | 21 | 7 | mostly non-US (47% US) |
 | ashby | `scientech-research` | Scientech Research | 15 | 7 | mostly non-US (47% US) |
 | greenhouse | `amplemarket` | Amplemarket | 17 | 8 | mostly non-US (47% US) |
@@ -5861,7 +5861,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `letterai` | Letter AI | 0 | 0 | no open jobs |
 | ashby | `limble` | Limble | 0 | 0 | no open jobs |
 | ashby | `LIV-Golf` | LIV Golf | 0 | 0 | no open jobs |
-| ashby | `macquarie-airfinance-careers` | Macquarie Airfinance Careers | 0 | 0 | no open jobs |
+| ashby | `macquarie-airfinance-careers` | Macquarie Airfinance | 0 | 0 | no open jobs |
 | ashby | `Marathon Fusion` | Marathon Fusion | 0 | 0 | no open jobs |
 | ashby | `nanonets` | NanoNets | 0 | 0 | no open jobs |
 | ashby | `new-story` | New Story | 0 | 0 | no open jobs |
@@ -6501,7 +6501,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `Winona` | Winona | 5 | 3 | not a tech company (0% tech titles) |
 | ashby | `wistia` | Wistia | 2 | 2 | not a tech company (0% tech titles) |
 | ashby | `wonderly` | Wonderly | 8 | 8 | not a tech company (0% tech titles) |
-| ashby | `wordly.ai careers` | Wordly AI Careers | 2 | 2 | not a tech company (0% tech titles) |
+| ashby | `wordly.ai careers` | Wordly AI | 2 | 2 | not a tech company (0% tech titles) |
 | greenhouse | `1800gotjunk` | 1-800-GOT-JUNK? | 59 | 53 | not a tech company (0% tech titles) |
 | greenhouse | `1stdibscom` | 1stdibs.com | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `2u` | 2U | 1 | 1 | not a tech company (0% tech titles) |
@@ -6579,7 +6579,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `axial` | Axial | 2 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `axisteletherapy` | AXIS Teletherapy | 34 | 30 | not a tech company (0% tech titles) |
 | greenhouse | `azragames` | Azra Games | 1 | 1 | not a tech company (0% tech titles) |
-| greenhouse | `azuritypharmaceuticals` | Azurity Pharmaceuticals - US | 9 | 9 | not a tech company (0% tech titles) |
+| greenhouse | `azuritypharmaceuticals` | Azurity Pharmaceuticals | 9 | 9 | not a tech company (0% tech titles) |
 | greenhouse | `bamfam` | The BAM Companies | 6 | 5 | not a tech company (0% tech titles) |
 | greenhouse | `barbarian` | Barbarian | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `bayada` | BAYADA Home Health Care | 2,621 | 2,603 | not a tech company (0% tech titles) |
@@ -6675,8 +6675,8 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `compasspathways` | Compass Pathways | 91 | 91 | not a tech company (0% tech titles) |
 | greenhouse | `computergeneratedsolutions` | CGS (Computer Generated Solutions Inc.) | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `coneyislandprep` | Coney Island Prep | 8 | 8 | not a tech company (0% tech titles) |
-| greenhouse | `connectedcannabis` | Connected Careers Page | 19 | 16 | not a tech company (0% tech titles) |
-| greenhouse | `connectedcannabisco` | Connected Internal Job Board | 16 | 13 | not a tech company (0% tech titles) |
+| greenhouse | `connectedcannabis` | Connected | 19 | 16 | not a tech company (0% tech titles) |
+| greenhouse | `connectedcannabisco` | Connected Internal | 16 | 13 | not a tech company (0% tech titles) |
 | greenhouse | `constellationsoftwareinc` | Constellation Software, Inc. | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `consumeredge` | Consumer Edge | 2 | 2 | not a tech company (0% tech titles) |
 | greenhouse | `convenientmd` | ConvenientMD | 371 | 369 | not a tech company (0% tech titles) |
@@ -6731,7 +6731,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `empowerbrands` | Empower Brands | 32 | 32 | not a tech company (0% tech titles) |
 | greenhouse | `emtrain` | Emtrain | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `enchantedforest` | Enchanted Forest Academy | 2 | 2 | not a tech company (0% tech titles) |
-| greenhouse | `energysolutionsinternships` | Energy Solutions Internships | 2 | 2 | not a tech company (0% tech titles) |
+| greenhouse | `energysolutionsinternships` | Energy Solutions | 2 | 2 | not a tech company (0% tech titles) |
 | greenhouse | `engageseniortherapy` | Engage Senior Therapy | 18 | 15 | not a tech company (0% tech titles) |
 | greenhouse | `envisionconsulting` | Envision Consulting | 16 | 14 | not a tech company (0% tech titles) |
 | greenhouse | `envoymortgage` | Envoy Mortgage | 2 | 2 | not a tech company (0% tech titles) |
@@ -6768,7 +6768,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `fractylhealthinc` | Fractyl Health, Inc | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `freedassociates` | Freed Associates | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `freedomtogether` | Freedom Together Foundation | 1 | 1 | not a tech company (0% tech titles) |
-| greenhouse | `frontierdermatologyprovidercareers` | Frontier Dermatology Provider Careers | 25 | 13 | not a tech company (0% tech titles) |
+| greenhouse | `frontierdermatologyprovidercareers` | Frontier Dermatology Provider | 25 | 13 | not a tech company (0% tech titles) |
 | greenhouse | `fwdus` | FWD.us | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `gaithersburg` | Gaithersburg Garage Doors | 4 | 4 | not a tech company (0% tech titles) |
 | greenhouse | `galaxyservicepartners` | Galaxy Service Partners | 15 | 13 | not a tech company (0% tech titles) |
@@ -6816,7 +6816,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `inhometherapy` | InHome Therapy | 53 | 53 | not a tech company (0% tech titles) |
 | greenhouse | `insider` | Business Insider | 5 | 4 | not a tech company (0% tech titles) |
 | greenhouse | `intelluminc` | Intellum, Inc. | 4 | 4 | not a tech company (0% tech titles) |
-| greenhouse | `internaljobsatlush` | Internal Job Board | 86 | 63 | not a tech company (0% tech titles) |
+| greenhouse | `internaljobsatlush` | Internal | 86 | 63 | not a tech company (0% tech titles) |
 | greenhouse | `interworks` | InterWorks | 2 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `intowngolfclub` | Intown Golf Club | 11 | 9 | not a tech company (0% tech titles) |
 | greenhouse | `iowacannabiscompany` | Iowa Cannabis Company | 6 | 5 | not a tech company (0% tech titles) |
@@ -6879,7 +6879,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `mcs` | Minnesota Cannabis Services | 37 | 37 | not a tech company (0% tech titles) |
 | greenhouse | `medelitellc` | MedElite Group, LLC. | 543 | 537 | not a tech company (0% tech titles) |
 | greenhouse | `memic` | MEMIC | 1 | 1 | not a tech company (0% tech titles) |
-| greenhouse | `mentalhealthcenterofdenver` | WellPower - All Jobs | 44 | 42 | not a tech company (0% tech titles) |
+| greenhouse | `mentalhealthcenterofdenver` | WellPower - All | 44 | 42 | not a tech company (0% tech titles) |
 | greenhouse | `mentegroup` | Mente Group | 5 | 5 | not a tech company (0% tech titles) |
 | greenhouse | `mercyforanimals` | Mercy For Animals | 2 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `methodco` | Method Co. | 73 | 71 | not a tech company (0% tech titles) |
@@ -6903,9 +6903,9 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `mossnewyorkllc` | Moss New York LLC | 15 | 15 | not a tech company (0% tech titles) |
 | greenhouse | `moversshakers` | Movers+Shakers | 17 | 17 | not a tech company (0% tech titles) |
 | greenhouse | `mwnaintern` | Marshall Wace North America L.P. | 1 | 1 | not a tech company (0% tech titles) |
-| greenhouse | `n2alljobs` | N2 - All Jobs | 70 | 69 | not a tech company (0% tech titles) |
+| greenhouse | `n2alljobs` | N2 - All | 70 | 69 | not a tech company (0% tech titles) |
 | greenhouse | `n2publishingglassdoor` | The N2 Company | 193 | 190 | not a tech company (0% tech titles) |
-| greenhouse | `nakedfarmer` | Naked Farmer Careers | 87 | 87 | not a tech company (0% tech titles) |
+| greenhouse | `nakedfarmer` | Naked Farmer | 87 | 87 | not a tech company (0% tech titles) |
 | greenhouse | `nationwidevision` | Nationwide Vision | 32 | 32 | not a tech company (0% tech titles) |
 | greenhouse | `nearspacelabs` | Near Space Labs | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `neda` | Northeast Dermatology Associates | 9 | 9 | not a tech company (0% tech titles) |
@@ -6925,7 +6925,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `oneclearchoice` | One Clear Choice | 2 | 2 | not a tech company (0% tech titles) |
 | greenhouse | `onemedical` | One Medical | 354 | 352 | not a tech company (0% tech titles) |
 | greenhouse | `openfertility` | Open Fertility | 3 | 3 | not a tech company (0% tech titles) |
-| greenhouse | `operationscareers` | Veo - Operations Careers | 36 | 36 | not a tech company (0% tech titles) |
+| greenhouse | `operationscareers` | Veo - Operations | 36 | 36 | not a tech company (0% tech titles) |
 | greenhouse | `optimadermatologycareers` | Optima Dermatology | 23 | 19 | not a tech company (0% tech titles) |
 | greenhouse | `optoinvest` | Opto Investments | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `oralsurgerypartners` | Oral Surgery Partners | 45 | 45 | not a tech company (0% tech titles) |
@@ -6985,7 +6985,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `pulmovant` | Pulmovant | 10 | 9 | not a tech company (0% tech titles) |
 | greenhouse | `purposemed` | PurposeMed | 11 | 7 | not a tech company (0% tech titles) |
 | greenhouse | `pzenainvestmentmanagement` | Pzena Investment Management | 2 | 2 | not a tech company (0% tech titles) |
-| greenhouse | `quinnevansapplications` | QE Job Board | 1 | 1 | not a tech company (0% tech titles) |
+| greenhouse | `quinnevansapplications` | QE | 1 | 1 | not a tech company (0% tech titles) |
 | greenhouse | `raptortechnologies` | Raptor Technologies | 2 | 2 | not a tech company (0% tech titles) |
 | greenhouse | `rebag` | Rebag | 17 | 13 | not a tech company (0% tech titles) |
 | greenhouse | `recodetherapeutics` | ReCode Therapeutics | 1 | 1 | not a tech company (0% tech titles) |
@@ -7049,7 +7049,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `supergoop` | Supergoop! | 3 | 3 | not a tech company (0% tech titles) |
 | greenhouse | `supersod` | Super-Sod | 4 | 2 | not a tech company (0% tech titles) |
 | greenhouse | `supportingstrategies` | Supporting Strategies | 23 | 23 | not a tech company (0% tech titles) |
-| greenhouse | `supportingstrategies1` | Supporting Strategies Careers | 4 | 4 | not a tech company (0% tech titles) |
+| greenhouse | `supportingstrategies1` | Supporting Strategies | 4 | 4 | not a tech company (0% tech titles) |
 | greenhouse | `sustainablewestchester` | Sustainable Westchester | 3 | 3 | not a tech company (0% tech titles) |
 | greenhouse | `svetness` | Svetness Personal Training | 5,032 | 4,983 | not a tech company (0% tech titles) |
 | greenhouse | `swellmedia` | Swell Media | 1 | 1 | not a tech company (0% tech titles) |
@@ -7084,7 +7084,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `valerahealth` | Valera Health | 6 | 5 | not a tech company (0% tech titles) |
 | greenhouse | `vanleeuwenicecream` | Van Leeuwen Ice Cream | 106 | 105 | not a tech company (0% tech titles) |
 | greenhouse | `vanmetre` | Van Metre Companies | 12 | 12 | not a tech company (0% tech titles) |
-| greenhouse | `veocorporatecareers` | Veo - Corporate Careers | 5 | 3 | not a tech company (0% tech titles) |
+| greenhouse | `veocorporatecareers` | Veo | 5 | 3 | not a tech company (0% tech titles) |
 | greenhouse | `veritasvetpartners` | Veritas Veterinary Partners | 92 | 78 | not a tech company (0% tech titles) |
 | greenhouse | `versaterm` | Versaterm | 21 | 11 | not a tech company (0% tech titles) |
 | greenhouse | `verstela` | Verstela | 11 | 11 | not a tech company (0% tech titles) |
@@ -7285,10 +7285,10 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `wilsonelserattorneys` | Wilson Elser - Attorneys | 159 | 159 | not a tech company (14% tech titles) |
 | lever | `princeton10` | Princeton10 | 14 | 14 | not a tech company (14% tech titles) |
 | lever | `wpromote` | Wpromote | 44 | 44 | not a tech company (14% tech titles) |
-| ashby | `mariner-careers` | Mariner Careers | 26 | 26 | not a tech company (15% tech titles) |
+| ashby | `mariner-careers` | Mariner | 26 | 26 | not a tech company (15% tech titles) |
 | ashby | `miramace` | Miramace | 20 | 20 | not a tech company (15% tech titles) |
 | greenhouse | `acadiapharmaceuticals` | Acadia Pharmaceuticals Inc. | 39 | 31 | not a tech company (15% tech titles) |
-| greenhouse | `acluinternships` | ACLU - Internships | 61 | 55 | not a tech company (15% tech titles) |
+| greenhouse | `acluinternships` | ACLU | 61 | 55 | not a tech company (15% tech titles) |
 | greenhouse | `bridgebio` | BridgeBio Pharma | 89 | 69 | not a tech company (15% tech titles) |
 | greenhouse | `californiaacademyofsciences` | California Academy of Sciences | 13 | 13 | not a tech company (15% tech titles) |
 | greenhouse | `certifiedgroup` | Certified Group | 92 | 82 | not a tech company (15% tech titles) |
@@ -7504,7 +7504,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `finch-legal` | Finch Legal | 13 | 13 | not a tech company (23% tech titles) |
 | ashby | `permitflow` | PermitFlow | 35 | 34 | not a tech company (23% tech titles) |
 | ashby | `strella` | Strella | 13 | 13 | not a tech company (23% tech titles) |
-| greenhouse | `billtrust` | Billtrust US Careers | 26 | 22 | not a tech company (23% tech titles) |
+| greenhouse | `billtrust` | Billtrust | 26 | 22 | not a tech company (23% tech titles) |
 | greenhouse | `callrail` | CallRail | 13 | 13 | not a tech company (23% tech titles) |
 | greenhouse | `fairlife` | fairlife | 53 | 53 | not a tech company (23% tech titles) |
 | greenhouse | `gelbergroup` | Gelber Group | 13 | 11 | not a tech company (23% tech titles) |
@@ -7618,7 +7618,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `precisionaq` | Precision AQ | 44 | 34 | not a tech company (25% tech titles) |
 | greenhouse | `puffco` | Puffco | 8 | 8 | not a tech company (25% tech titles) |
 | greenhouse | `rocketmiles` | Rocket Travel, Inc. | 12 | 10 | not a tech company (25% tech titles) |
-| greenhouse | `rumble` | Rumble - Career Page | 4 | 3 | not a tech company (25% tech titles) |
+| greenhouse | `rumble` | Rumble | 4 | 3 | not a tech company (25% tech titles) |
 | greenhouse | `sage49` | Sage | 8 | 6 | not a tech company (25% tech titles) |
 | greenhouse | `schimenticonstructioncompany` | Schimenti Construction Company | 8 | 8 | not a tech company (25% tech titles) |
 | greenhouse | `shednycinc` | The Shed | 4 | 2 | not a tech company (25% tech titles) |
@@ -7826,7 +7826,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `medely` | Medely | 6 | 6 | not a tech company (33% tech titles) |
 | ashby | `medscout` | Medscout | 3 | 3 | not a tech company (33% tech titles) |
 | ashby | `modus` | Modus | 12 | 12 | not a tech company (33% tech titles) |
-| ashby | `openobserve-careers` | Openobserve Careers | 6 | 5 | not a tech company (33% tech titles) |
+| ashby | `openobserve-careers` | Openobserve | 6 | 5 | not a tech company (33% tech titles) |
 | ashby | `overflow` | Overflow | 9 | 9 | not a tech company (33% tech titles) |
 | ashby | `overviewenergy` | Overview Energy | 3 | 3 | not a tech company (33% tech titles) |
 | ashby | `oxman` | Oxman | 9 | 9 | not a tech company (33% tech titles) |
@@ -7898,7 +7898,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `resilience` | Resilience | 3 | 2 | not a tech company (33% tech titles) |
 | greenhouse | `rigup` | RigUp | 3 | 2 | not a tech company (33% tech titles) |
 | greenhouse | `rstudio` | Posit | 6 | 6 | not a tech company (33% tech titles) |
-| greenhouse | `sanmar` | SanMar- External | 21 | 19 | not a tech company (33% tech titles) |
+| greenhouse | `sanmar` | SanMar | 21 | 19 | not a tech company (33% tech titles) |
 | greenhouse | `securitize` | Securitize | 3 | 3 | not a tech company (33% tech titles) |
 | greenhouse | `sesolabor` | Seso Inc., | 6 | 4 | not a tech company (33% tech titles) |
 | greenhouse | `smarterdx` | SmarterDx | 3 | 3 | not a tech company (33% tech titles) |
@@ -7985,7 +7985,7 @@ Every candidate that was not kept, with its reason. Summary:
 | ashby | `sentilink` | Sentilink | 38 | 38 | not a tech company (37% tech titles) |
 | ashby | `speak` | Speak | 35 | 23 | not a tech company (37% tech titles) |
 | ashby | `TaptapSend` | Taptap Send | 27 | 14 | not a tech company (37% tech titles) |
-| greenhouse | `accuweather` | AccuWeather Careers | 19 | 19 | not a tech company (37% tech titles) |
+| greenhouse | `accuweather` | AccuWeather | 19 | 19 | not a tech company (37% tech titles) |
 | greenhouse | `array` | Array | 19 | 18 | not a tech company (37% tech titles) |
 | greenhouse | `everlaw` | Everlaw | 35 | 35 | not a tech company (37% tech titles) |
 | greenhouse | `li-thermal-works` | Thermal Works | 27 | 22 | not a tech company (37% tech titles) |
@@ -8023,7 +8023,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `beaconbiosignals` | Beacon Biosignals | 24 | 20 | not a tech company (38% tech titles) |
 | greenhouse | `bravo` | BRAVO - A Cooperative Company | 8 | 8 | not a tech company (38% tech titles) |
 | greenhouse | `celigo` | Celigo | 21 | 20 | not a tech company (38% tech titles) |
-| greenhouse | `chicagotradingcampus` | CTC Campus - Website | 8 | 7 | not a tech company (38% tech titles) |
+| greenhouse | `chicagotradingcampus` | CTC Campus | 8 | 7 | not a tech company (38% tech titles) |
 | greenhouse | `colossalbiosciences` | Colossal Biosciences | 8 | 8 | not a tech company (38% tech titles) |
 | greenhouse | `courierhealth` | Courier Health | 16 | 16 | not a tech company (38% tech titles) |
 | greenhouse | `eonio` | Eon | 32 | 27 | not a tech company (38% tech titles) |
@@ -8033,7 +8033,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `lindawernerassociates` | Linda Werner & Associates | 34 | 30 | not a tech company (38% tech titles) |
 | greenhouse | `mobentertainment` | Mob Entertainment | 8 | 8 | not a tech company (38% tech titles) |
 | greenhouse | `omenai` | Omen AI | 8 | 7 | not a tech company (38% tech titles) |
-| greenhouse | `optiverprivate` | Optiver Private Jobs | 8 | 4 | not a tech company (38% tech titles) |
+| greenhouse | `optiverprivate` | Optiver Private | 8 | 4 | not a tech company (38% tech titles) |
 | greenhouse | `podium81` | Podium | 68 | 45 | not a tech company (38% tech titles) |
 | greenhouse | `prove` | Prove | 13 | 12 | not a tech company (38% tech titles) |
 | greenhouse | `radar` | RADAR | 8 | 8 | not a tech company (38% tech titles) |
@@ -8178,7 +8178,7 @@ Every candidate that was not kept, with its reason. Summary:
 | greenhouse | `everlane` | Everlane | 32 | 31 | not a tech company (9% tech titles) |
 | greenhouse | `grassrootsanalytics` | Grassroots Analytics | 11 | 11 | not a tech company (9% tech titles) |
 | greenhouse | `habitathealth` | Habitat Health | 33 | 25 | not a tech company (9% tech titles) |
-| greenhouse | `pediatricsplus` | Pediatrics Plus Website | 74 | 74 | not a tech company (9% tech titles) |
+| greenhouse | `pediatricsplus` | Pediatrics Plus | 74 | 74 | not a tech company (9% tech titles) |
 | greenhouse | `praxisprecisionmedicines` | Praxis Precision Medicines, Inc. | 141 | 141 | not a tech company (9% tech titles) |
 | greenhouse | `scorpionenterprisesllc` | Scorpion Enterprises, LLC | 11 | 10 | not a tech company (9% tech titles) |
 | greenhouse | `soldejaneiro` | Sol de Janeiro | 43 | 40 | not a tech company (9% tech titles) |

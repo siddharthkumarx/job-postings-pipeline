@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sel.add_argument("--min-known-share", type=float, default=0.5)
     p_sel.add_argument("--min-tech-share", type=float, default=0.4)
     p_sel.add_argument("--target", type=int, default=1500)
+    p_sel.add_argument("--recon-date", help="the day the boards were verified; default today")
 
     p_run = sub.add_parser("run", help="daily run for one date (needs network + GITHUB_TOKEN)")
     p_run.add_argument(
@@ -132,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             args.out_md,
             th,
             dropped_csv=args.verify.parent / "dropped.csv",
+            recon_date=args.recon_date,
         )
         print(json.dumps(result, indent=2))
         return 0

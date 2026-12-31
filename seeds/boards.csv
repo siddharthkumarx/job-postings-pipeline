@@ -83,7 +83,7 @@ greenhouse,atbayjobs,At-Bay,api,31,25,0.806,0.677,cc:CC-MAIN-2026-17|cc:CC-MAIN-
 greenhouse,atariinc,Atari,api,17,9,0.529,0.824,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,atomicindustriesinc,"Atomic Industries, Inc.",api,18,11,1.0,0.5,cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,atomicmachines,Atomic Machines,api,32,32,1.0,0.625,cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,cssmerge,ATOMS Careers page,api,337,263,0.824,0.481,cc:CC-MAIN-2026-30,,2026-11-04
+greenhouse,cssmerge,ATOMS,api,337,263,0.824,0.481,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,attain,Attain,api,13,12,1.0,0.538,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,attainpartners,Attain Partners,api,21,21,1.0,0.571,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,attentive,Attentive,api,25,23,0.92,0.64,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
@@ -100,7 +100,7 @@ greenhouse,axonius,Axonius,api,21,11,0.55,0.571,cc:CC-MAIN-2026-17|cc:CC-MAIN-20
 greenhouse,axs,AXS,api,31,27,0.871,0.645,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,babelstreet,Babel Street,api,13,11,0.846,0.462,cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,babylist,Babylist,api,34,25,0.735,0.471,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,backblaze,Backblaze External Website,api,35,20,0.571,0.943,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
+greenhouse,backblaze,Backblaze,api,35,20,0.571,0.943,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,bamboohr17,BambooHR,api,28,28,1.0,0.607,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,bandwidth,Bandwidth,api,25,21,0.84,0.44,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,barbaricum,Barbaricum,api,77,69,0.896,0.468,cc:CC-MAIN-2026-17,,2026-11-04
@@ -127,8 +127,8 @@ greenhouse,blend,Blend,api,13,13,1.0,0.615,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43
 greenhouse,blueroseresearch,Blue Rose Research,api,12,6,1.0,0.75,cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,bluewaterthinking,Blue Water Thinking,api,26,26,1.0,0.615,cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,bluefishai,Bluefish AI,api,23,18,0.783,0.435,cc:CC-MAIN-2026-17,,2026-11-04
-greenhouse,bluestaq,Bluestaq US External,api,10,10,1.0,1.0,cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,bluevineus,Bluevine - US,api,8,8,1.0,0.625,cc:CC-MAIN-2026-17,,2026-11-04
+greenhouse,bluestaq,Bluestaq,api,10,10,1.0,1.0,cc:CC-MAIN-2026-43,,2026-11-04
+greenhouse,bluevineus,Bluevine,api,8,8,1.0,0.625,cc:CC-MAIN-2026-17,,2026-11-04
 greenhouse,bombas,Bombas,api,6,6,1.0,0.5,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,botauto,Bot Auto,api,25,25,1.0,0.84,cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,boulevard,Boulevard,api,10,9,1.0,0.6,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
@@ -137,7 +137,7 @@ greenhouse,braze,Braze,api,369,264,0.715,0.434,cc:CC-MAIN-2026-17|cc:CC-MAIN-202
 greenhouse,brex,Brex,api,270,217,0.807,0.448,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,brightcoreenergy,Brightcore Energy,api,7,7,1.0,0.429,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,brph,BRPH,api,74,71,1.0,0.446,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,bti36021,BTI360 Website,api,8,8,1.0,0.875,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
+greenhouse,bti36021,BTI360,api,8,8,1.0,0.875,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,btig27,BTIG,api,10,7,0.7,0.5,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,bugcrowd,Bugcrowd,api,13,7,0.538,0.846,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,buildops,BuildOps,api,12,7,0.583,0.667,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
@@ -173,9 +173,9 @@ greenhouse,chenmoore,ChenMoore,api,7,7,1.0,0.714,cc:CC-MAIN-2026-17|cc:CC-MAIN-2
 greenhouse,chime,"Chime Financial, Inc",api,72,72,1.0,0.583,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,circleci,CircleCI,api,14,12,0.923,0.571,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,clarityinnovates,Clarity Innovations,api,49,38,0.927,0.898,cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,clear,CLEAR - Corporate,api,62,62,1.0,0.435,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
+greenhouse,clear,CLEAR,api,62,62,1.0,0.435,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,clearstreet,Clear Street,api,44,16,0.516,0.682,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,cleo,Cleo (US),api,8,7,1.0,0.75,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-30,,2026-11-04
+greenhouse,cleo,Cleo,api,8,7,1.0,0.75,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,clockworksystems,Clockwork.io,api,5,5,1.0,0.8,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,closure-tech,Closure Technologies,api,6,6,1.0,1.0,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,cloudchamberen,Cloud Chamber,api,12,6,0.5,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-30,,2026-11-04
@@ -267,13 +267,12 @@ greenhouse,etelligentgroup,eTelligent Group LLC,api,4,4,1.0,1.0,cc:CC-MAIN-2026-
 greenhouse,eudia,Eudia,api,21,17,0.81,0.524,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,eulerity,Eulerity,api,14,13,1.0,1.0,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,eve,Eve,api,21,21,1.0,0.476,cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,mwamevents,Events,api,13,6,0.857,0.692,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,purestorage,Everpure,api,356,180,0.506,0.624,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,evolutioniq,EvolutionIQ,api,19,18,1.0,0.895,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,evolvevacationrental,Evolve,api,9,9,1.0,0.667,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,exiger,Exiger,api,65,47,0.734,0.646,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,extend,Extend,api,16,12,1.0,0.625,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,also on ashby `extend` (5 jobs); kept the larger board,2026-11-04
-greenhouse,extenteamcareers,Extenteam Careers,api,4,4,1.0,1.0,cc:CC-MAIN-2026-30,,2026-11-04
+greenhouse,extenteamcareers,Extenteam,api,4,4,1.0,1.0,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,extrahopnetworks,ExtraHop,api,20,15,0.75,0.7,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,factored,Factored,api,10,7,0.7,0.8,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,faire,Faire,api,65,49,0.754,0.692,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30|yc,,2026-11-04
@@ -289,13 +288,13 @@ greenhouse,figureai,Figure,api,101,87,0.861,0.604,cc:CC-MAIN-2026-21|cc:CC-MAIN-
 greenhouse,figure,Figure Lending,api,21,12,1.0,0.429,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,financialtechnologypartners,Financial Technology Partners,api,19,15,0.789,0.526,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,finitestate,Finite State,api,10,9,0.9,0.6,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,fiveringsllc,Five Rings LLC - Careers,api,17,12,0.706,0.529,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
+greenhouse,fiveringsllc,Five Rings LLC,api,17,12,0.706,0.529,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,fivetran,Fivetran,api,156,97,0.622,0.667,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,flagshippioneeringinc,"Flagship Pioneering, Inc.",api,93,88,0.946,0.548,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,fleetio,Fleetio,api,16,14,1.0,0.625,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,flex,Flex,api,26,24,1.0,0.5,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,flip,Flip,api,14,14,1.0,0.5,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,florencehealthcare,Florence Healthcare - US,api,8,8,1.0,0.625,cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,florencehealthcare,Florence Healthcare,api,8,8,1.0,0.625,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,foratravel,Fora,api,37,37,1.0,0.405,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,forgebiologics,Forge Biologics,api,18,18,1.0,0.556,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,formationbio,Formation Bio,api,22,22,1.0,0.682,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
@@ -380,7 +379,7 @@ greenhouse,infinitumelectric,Infinitum,api,18,16,1.0,0.5,cc:CC-MAIN-2026-21,,202
 greenhouse,instacart,Instacart,api,89,56,0.629,0.472,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,instead,Instead,api,11,7,0.7,0.545,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,insurify,Insurify,api,14,8,0.571,0.714,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-greenhouse,integrainterns,Integra FEC - Internships,api,8,8,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,integrainterns,Integra FEC,api,8,8,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,intersystems,InterSystems,api,95,49,0.557,0.411,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,intrinsicrobotics,Intrinsic,api,21,16,0.762,0.857,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,inversionspace,Inversion,api,89,89,1.0,0.854,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
@@ -452,6 +451,7 @@ greenhouse,m9solutions,M9 Solutions,api,35,34,1.0,0.829,cc:CC-MAIN-2026-12|cc:CC
 greenhouse,machinifyinc,Machinify,api,59,59,1.0,0.542,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,manifoldbio,Manifold Bio,api,8,8,1.0,0.75,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,manscaped,MANSCAPED,api,7,7,1.0,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,mwamevents,Marshall Wace,reviewed,13,6,0.857,0.692,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,mattermost,Mattermost,api,11,8,0.727,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,mavenclinic,Maven Clinic,api,29,23,1.0,0.448,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,mavenrobotics,Maven Robotics,api,24,24,1.0,0.792,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
@@ -506,7 +506,6 @@ greenhouse,ninjatrader,NinjaTrader,api,21,21,1.0,0.619,cc:CC-MAIN-2026-12|cc:CC-
 greenhouse,testnisc,NISC,api,28,24,1.0,0.929,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,nmi,NMI,api,11,7,0.636,0.545,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,undercontrolroboticsinc,"Noble Machines, Inc",api,12,12,1.0,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,xebiausa,North America,api,7,7,1.0,0.571,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,northpointtechnology,North Point Technology,api,111,88,0.88,0.802,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,northbeam,Northbeam,api,24,15,0.652,0.875,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,gingerlabsinc,Notability,api,7,7,1.0,0.857,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
@@ -549,7 +548,7 @@ greenhouse,pelago,Pelago,api,13,9,0.9,0.538,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-2
 greenhouse,peloton,Peloton,api,51,36,0.706,0.529,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,pendo,Pendo,api,26,16,0.667,0.692,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,peregrinetechnologies,Peregrine Technologies,api,78,77,0.987,0.423,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-greenhouse,perpay,Perpay - Career's Page,api,17,17,1.0,0.824,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,perpay,Perpay,api,17,17,1.0,0.824,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,personalisinc,"Personalis, Inc",api,12,11,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,phizenix,Phizenix,api,20,10,0.909,0.8,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,phoenixcontact,Phoenix Contact,api,49,43,1.0,0.49,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
@@ -559,16 +558,16 @@ greenhouse,pilothq,Pilot.com,api,12,8,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-20
 greenhouse,pinterest,Pinterest,api,168,123,0.732,0.631,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,pistontechnologies,Piston Technologies,api,16,15,0.938,0.438,cc:CC-MAIN-2026-12,,2026-11-04
 greenhouse,pitchbookdata,PitchBook Data,api,23,19,0.826,0.652,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-greenhouse,place,PLACE Corporate Careers,api,25,14,0.824,0.4,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,place,PLACE,api,25,14,0.824,0.4,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,placerlabs,Placer.ai,api,17,9,0.562,0.588,cc:CC-MAIN-2026-12,,2026-11-04
 greenhouse,planetlabs,Planet,api,130,65,0.5,0.654,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,planetscale,PlanetScale,api,12,8,0.727,0.667,cc:CC-MAIN-2026-12,,2026-11-04
-greenhouse,sonyinteractiveentertainmentglobal,PlayStation Global,api,211,131,0.621,0.72,cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,sonyinteractiveentertainmentglobal,PlayStation,reviewed,211,131,0.621,0.72,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,pointdigitalfinance,"Point Digital Finance, Inc.",api,14,14,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,point72,Point72,api,198,104,0.528,0.818,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,praxent,Praxent,api,12,7,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,bfiprep,Pre-Doctoral in Economics Program (PREP),api,8,8,1.0,1.0,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,preciselyusjobs,Precisely US Jobs,api,31,31,1.0,0.516,cc:CC-MAIN-2026-12,,2026-11-04
+greenhouse,preciselyusjobs,Precisely,api,31,31,1.0,0.516,cc:CC-MAIN-2026-12,,2026-11-04
 greenhouse,profluent,Profluent,api,12,12,1.0,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,prokidney,ProKidney,api,10,9,1.0,0.4,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,prolaio,Prolaio,api,5,5,1.0,0.8,cc:CC-MAIN-2026-21,,2026-11-04
@@ -584,8 +583,8 @@ greenhouse,quantumspacellc,Quantum Space,api,28,28,1.0,0.786,cc:CC-MAIN-2026-21,
 greenhouse,queracomputinginc,"QuEra Computing, Inc.",api,70,60,0.857,0.829,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,qventus,Qventus,api,18,16,0.889,0.667,yc,,2026-11-04
 greenhouse,racapitalmanagementllc,"RA Capital Management, LLC",api,7,7,1.0,0.714,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-greenhouse,radixuniversity,Radix Trading University Job Board,api,8,8,1.0,0.875,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-greenhouse,raft,Raft Company Website,api,25,24,1.0,0.84,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,radixuniversity,Radix Trading,reviewed,8,8,1.0,0.875,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,raft,Raft,api,25,24,1.0,0.84,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,rangeviewinc,Rangeview Inc.,api,11,11,1.0,0.455,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,rebuildmanufacturing,Re:Build Manufacturing,api,133,133,1.0,0.541,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,recidiviz,Recidiviz,api,12,12,1.0,0.583,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21|yc,,2026-11-04
@@ -603,7 +602,7 @@ greenhouse,rhombuspower,"Rhombus Power, Inc.",api,14,10,0.714,0.786,cc:CC-MAIN-2
 greenhouse,ridgeline,Ridgeline,api,26,23,0.885,0.692,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,ripple,Ripple,api,112,65,0.58,0.482,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,rithum,Rithum,api,10,8,0.8,0.4,cc:CC-MAIN-2026-12,,2026-11-04
-greenhouse,rithumliboard,Rithum LinkedIn Board,api,10,8,0.8,0.4,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,rithumliboard,Rithum,api,10,8,0.8,0.4,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,robinhood,Robinhood,api,159,130,0.818,0.635,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,roblox,Roblox,api,270,249,0.94,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,roboforce,RoboForce,api,17,17,1.0,0.824,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
@@ -611,7 +610,7 @@ greenhouse,rocketlab,Rocket Lab Corporation,api,556,461,0.84,0.673,cc:CC-MAIN-20
 greenhouse,truebill,Rocket Money,api,19,19,1.0,0.579,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,roivantsciences,Roivant Sciences,api,8,8,1.0,0.625,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,roku,Roku,api,84,58,0.69,0.774,cc:CC-MAIN-2026-30,,2026-11-04
-greenhouse,rubrik,Rubrik Job Board,api,156,75,0.514,0.442,cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,rubrik,Rubrik,api,156,75,0.514,0.442,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,rushdownstudios,Rushdown Studios,api,6,6,1.0,0.833,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,rvohealth,RVO Health,api,22,22,1.0,0.636,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,sendabiosciences,Sail Biomedicines,api,11,10,1.0,0.909,cc:CC-MAIN-2026-21,,2026-11-04
@@ -689,7 +688,7 @@ greenhouse,tebra,Tebra,api,11,8,0.727,0.455,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-4
 greenhouse,tempo,Tempo,api,6,5,0.833,0.667,cc:CC-MAIN-2026-43|yc,,2026-11-04
 greenhouse,tenableinc,"Tenable, Inc.",api,38,23,0.605,0.474,cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,tenstorrent,Tenstorrent,api,127,70,0.551,0.795,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21|cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,tenstorrentuniversity,Tenstorrent University Jobs,api,13,9,0.692,0.615,cc:CC-MAIN-2026-21,,2026-11-04
+greenhouse,tenstorrentuniversity,Tenstorrent,reviewed,13,9,0.692,0.615,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,terranorbitalcorporation,Terran Orbital Corporation,api,28,28,1.0,0.679,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,texasairsystems,Texas AirSystems,api,47,47,1.0,0.404,cc:CC-MAIN-2026-21,,2026-11-04
 greenhouse,thealleninstitute,The Allen Institute for Artificial Intelligence,api,16,16,1.0,0.812,cc:CC-MAIN-2026-43,,2026-11-04
@@ -700,8 +699,8 @@ greenhouse,tomorrow,Tomorrow.io,api,17,13,0.867,0.529,cc:CC-MAIN-2026-43,,2026-1
 greenhouse,topsteptrader,Topstep,api,19,17,0.895,0.684,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,torcrobotics,Torc Robotics,api,49,44,0.936,0.776,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,torq,Torq,api,19,16,0.842,0.579,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,toshibaglobalcommercesolutions,Toshiba Global Commerce Solutions - External,api,96,68,0.723,0.656,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
-greenhouse,tpgcareers,TPG Careers Page,api,19,16,1.0,0.579,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
+greenhouse,toshibaglobalcommercesolutions,Toshiba Global Commerce Solutions,api,96,68,0.723,0.656,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
+greenhouse,tpgcareers,TPG,api,19,16,1.0,0.579,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,trace3,Trace3,api,103,98,1.0,0.641,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,translucent,Translucent,api,7,7,1.0,0.714,cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,trase,Trase Systems,api,8,8,1.0,0.875,cc:CC-MAIN-2026-30,,2026-11-04
@@ -763,6 +762,7 @@ greenhouse,woolpert,Woolpert,api,129,120,0.93,0.512,cc:CC-MAIN-2026-30|cc:CC-MAI
 greenhouse,workhelix,Workhelix,api,10,10,1.0,0.5,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,xairatherapeutics,Xaira Therapeutics,api,32,32,1.0,0.781,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,xantium,Xantium,api,9,7,0.778,0.556,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
+greenhouse,xebiausa,Xebia,reviewed,7,7,1.0,0.571,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,xometry,Xometry,api,230,200,0.873,0.609,cc:CC-MAIN-2026-30,,2026-11-04
 greenhouse,xpengmotors,XPENG,api,19,13,0.684,0.737,cc:CC-MAIN-2026-30|cc:CC-MAIN-2026-43,,2026-11-04
 greenhouse,yerbamadre,Yerba Madre,api,7,7,1.0,0.429,cc:CC-MAIN-2026-30,,2026-11-04
@@ -784,7 +784,7 @@ lever,aledade,Aledade,board name,38,38,1.0,0.421,cc:CC-MAIN-2026-43,,2026-11-04
 lever,altarum,Altarum,board name,7,7,1.0,0.571,cc:CC-MAIN-2026-43,,2026-11-04
 lever,amtengineering,AMT Engineering,reviewed,107,107,1.0,0.598,cc:CC-MAIN-2026-43,,2026-11-04
 lever,ana-corp,Ana,board name,26,26,1.0,0.5,cc:CC-MAIN-2026-43,,2026-11-04
-lever,asapp-2,Asapp 2,board name,13,8,0.615,0.692,cc:CC-MAIN-2026-43,,2026-11-04
+lever,asapp-2,ASAPP,reviewed,13,8,0.615,0.692,cc:CC-MAIN-2026-43,,2026-11-04
 lever,bellese,Bellese,board name,8,8,1.0,0.75,cc:CC-MAIN-2026-43,,2026-11-04
 lever,bounteous,Bounteous,board name,31,20,0.645,0.806,cc:CC-MAIN-2026-43,,2026-11-04
 lever,brooksrunning,Brooks Running,reviewed,25,17,0.68,0.44,cc:CC-MAIN-2026-43,,2026-11-04
@@ -815,7 +815,7 @@ lever,palantir,Palantir,board name,305,241,0.79,0.728,cc:CC-MAIN-2026-43,,2026-1
 lever,pditechnologies,PDI Technologies,reviewed,25,16,0.64,0.68,cc:CC-MAIN-2026-43,,2026-11-04
 lever,penumbrainc,Penumbra,reviewed,74,56,0.757,0.473,cc:CC-MAIN-2026-43,,2026-11-04
 lever,pivotal,Pivotal,board name,29,29,1.0,0.793,cc:CC-MAIN-2026-43,,2026-11-04
-lever,plus-2,Plus 2,board name,45,45,1.0,0.778,cc:CC-MAIN-2026-43,,2026-11-04
+lever,plus-2,Plus,reviewed,45,45,1.0,0.778,cc:CC-MAIN-2026-43,,2026-11-04
 lever,prolific-machines,Prolific Machines,board name,7,7,1.0,1.0,cc:CC-MAIN-2026-43,,2026-11-04
 lever,prosper,Prosper,yc,11,11,1.0,0.545,yc,,2026-11-04
 lever,shieldai,Shield AI,reviewed,664,544,0.819,0.774,cc:CC-MAIN-2026-39|cc:CC-MAIN-2026-43,,2026-11-04
@@ -841,8 +841,8 @@ ashby,AeroVect,AeroVect,reviewed,44,36,0.818,0.659,cc:CC-MAIN-2026-12|cc:CC-MAIN
 ashby,aerovy,Aerovy,board name,6,6,1.0,0.667,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,afterquery,AfterQuery,yc,39,39,1.0,0.513,yc,,2026-11-04
 ashby,agave,Agave,yc,10,10,1.0,0.8,yc,,2026-11-04
-ashby,AgentMail,Agent Mail,board name,9,9,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,agi-inc,Agi,board name,6,6,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,AgentMail,AgentMail,reviewed,9,9,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,agi-inc,AGI,reviewed,6,6,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,aiprise,AiPrise,yc,19,12,0.632,0.684,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,airbyte,Airbyte,board name,9,6,0.667,0.778,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,airspace-intelligence.com,Airspace Intelligence,reviewed,34,28,0.824,0.794,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
@@ -854,7 +854,7 @@ ashby,alloyenterprises,Alloy Enterprises,reviewed,5,5,1.0,0.8,cc:CC-MAIN-2026-12
 ashby,allspice,Allspice,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,alpacahealth,Alpaca Health,board name,418,413,0.988,0.562,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,alva-energy,Alva Energy,board name,7,7,1.0,0.714,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,ambiencehealthcare,Ambiencehealthcare,board name,20,20,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,ambiencehealthcare,Ambience Healthcare,reviewed,20,20,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,ambient.ai,Ambient.ai,reviewed,25,23,0.92,0.6,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,ambrook,Ambrook,board name,14,14,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,american-housing,American Housing,board name,12,12,1.0,0.75,cc:CC-MAIN-2026-17,,2026-11-04
@@ -870,11 +870,11 @@ ashby,antithesis,Antithesis,board name,21,16,0.762,0.429,cc:CC-MAIN-2026-12|cc:C
 ashby,anyscale,Anyscale,reviewed,22,17,0.773,0.864,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,anysignal,Anysignal,board name,27,27,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,apex-technology-inc,Apex Technology,board name,127,127,1.0,0.74,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,apollo-graphql,Apollo Graphql,board name,9,8,0.889,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,apollo-graphql,Apollo GraphQL,reviewed,9,8,0.889,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Applied Compute,Applied Compute,board name,15,15,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,arcadeai,Arcade AI,board name,6,6,1.0,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,arena,Arena,board name,19,19,1.0,0.684,cc:CC-MAIN-2026-12,,2026-11-04
-ashby,artafinance,Artafinance,board name,7,4,0.571,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,artafinance,Arta Finance,reviewed,7,4,0.571,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,artemis,Artemis,board name,23,17,0.85,0.739,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,articul8,Articul8,board name,20,10,0.5,0.9,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,artie,Artie,yc,6,6,1.0,0.5,yc,,2026-11-04
@@ -895,7 +895,7 @@ ashby,atticus,Atticus,board name,16,16,1.0,0.438,cc:CC-MAIN-2026-12|cc:CC-MAIN-2
 ashby,auctor,Auctor,yc,11,11,1.0,0.636,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,august,August,board name,12,12,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,aurelian,Aurelian,yc,8,8,1.0,0.625,yc,,2026-11-04
-ashby,aurorasolar,Aurorasolar,board name,6,4,0.667,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,aurorasolar,Aurora Solar,reviewed,6,4,0.667,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,authzed,authzed,yc,5,5,1.0,1.0,yc,,2026-11-04
 ashby,automat,Automat,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,autoscience,Autoscience,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
@@ -907,16 +907,16 @@ ashby,bankjoy,Bankjoy,board name,13,11,0.846,0.615,cc:CC-MAIN-2026-17,,2026-11-0
 ashby,barkbus,Barkbus,board name,12,12,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,baseten,Baseten,board name,105,101,0.962,0.571,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,basis-research,Basis Research,board name,11,11,1.0,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,batoncorporation,Batoncorporation,board name,11,11,1.0,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,batoncorporation,Baton Corporation,reviewed,11,11,1.0,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,bayesianhealth,Bayesian Health,board name,12,12,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,beaconai,Beacon AI,board name,17,17,1.0,0.941,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,bedrock-robotics,Bedrock Robotics,board name,57,57,1.0,0.772,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,bettermoney,Bettermoney,board name,7,7,1.0,0.857,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,betterup,Betterup,board name,7,7,1.0,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,bettermoney,Better Money,reviewed,7,7,1.0,0.857,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,betterup,BetterUp,reviewed,7,7,1.0,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,beyondreachlabs,Beyond Reach Labs,yc,6,6,1.0,0.833,yc,,2026-11-04
-ashby,binance.us,Binance US,board name,9,7,0.778,0.889,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,binance.us,Binance.US,reviewed,9,7,0.778,0.889,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,binti,Binti,board name,12,12,1.0,0.917,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,bivacor-inc,Bivacor,board name,12,12,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,bivacor-inc,BiVACOR,reviewed,12,12,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Blacksmith,Blacksmith,board name,22,22,1.0,0.545,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,bland,Bland AI,yc,17,16,1.0,0.471,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,blee,Blee,yc,6,6,1.0,0.5,yc,,2026-11-04
@@ -927,7 +927,7 @@ ashby,bobyard,Bobyard,board name,38,36,0.947,0.421,cc:CC-MAIN-2026-12|cc:CC-MAIN
 ashby,brainbaselabs,Brainbase Labs,board name,6,5,0.833,0.667,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,brainco,Brainco,board name,52,45,0.865,0.808,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Braintrust,Braintrust,board name,30,26,0.867,0.467,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,BranchLab,Branch Lab,board name,12,12,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,BranchLab,BranchLab,reviewed,12,12,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,brelle,Brelle,board name,6,6,1.0,1.0,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,brettonai,Bretton AI,yc,6,6,1.0,0.833,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,brigit,Brigit,board name,14,14,1.0,0.643,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
@@ -936,8 +936,8 @@ ashby,broccoli,Broccoli AI,yc,31,28,0.903,0.581,cc:CC-MAIN-2026-12|yc,,2026-11-0
 ashby,browserbase,Browserbase,board name,9,9,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,bubble,Bubble,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,bunkerhillhealth,Bunkerhill Health,yc,8,8,1.0,0.5,yc,,2026-11-04
-ashby,buspatrol,Buspatrol,board name,15,14,0.933,0.4,cc:CC-MAIN-2026-12,,2026-11-04
-ashby,butterflymx,Butterflymx,board name,8,8,1.0,0.625,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,buspatrol,BusPatrol,reviewed,15,14,0.933,0.4,cc:CC-MAIN-2026-12,,2026-11-04
+ashby,butterflymx,ButterflyMX,reviewed,8,8,1.0,0.625,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,camber,Camber,yc,14,14,1.0,0.429,cc:CC-MAIN-2026-12|yc,,2026-11-04
 ashby,cambio,Cambio,yc,7,6,0.857,0.714,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,canals,Canals,board name,24,15,0.625,0.583,cc:CC-MAIN-2026-12,,2026-11-04
@@ -951,8 +951,8 @@ ashby,cartesia,Cartesia,board name,24,22,0.917,0.667,cc:CC-MAIN-2026-12|cc:CC-MA
 ashby,casca,Casca,yc,6,6,1.0,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,causal,Causal,board name,21,21,1.0,0.762,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,centerfield,Centerfield,board name,21,11,0.524,0.524,cc:CC-MAIN-2026-12,,2026-11-04
-ashby,chaidiscovery,Chaidiscovery,board name,21,21,1.0,0.571,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,chambercardio,Chambercardio,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-12,,2026-11-04
+ashby,chaidiscovery,Chai Discovery,reviewed,21,21,1.0,0.571,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,chambercardio,Chamber Cardio,reviewed,6,6,1.0,0.5,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,character,Character,board name,13,13,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,charge-robotics,Charge Robotics,yc,13,13,1.0,0.538,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,chromatic,Chromatic,board name,6,5,0.833,0.833,cc:CC-MAIN-2026-17,,2026-11-04
@@ -968,7 +968,7 @@ ashby,clasp-group,Clasp Group,board name,12,12,1.0,0.5,cc:CC-MAIN-2026-17,,2026-
 ashby,claylabs,Clay Labs,board name,63,53,0.841,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,clickup,ClickUp,reviewed,48,32,0.681,0.771,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Close,Close,board name,6,6,1.0,1.0,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,CloudZero,Cloud Zero,board name,13,13,1.0,0.462,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,CloudZero,CloudZero,reviewed,13,13,1.0,0.462,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,cobot,Cobot,board name,14,14,1.0,0.786,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,coderabbit,CodeRabbit,reviewed,45,37,0.881,0.489,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,coframe,Coframe,board name,17,15,0.882,0.412,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
@@ -990,7 +990,7 @@ ashby,counsel,Counsel,board name,12,12,1.0,0.583,cc:CC-MAIN-2026-12|cc:CC-MAIN-2
 ashby,Coworker,Coworker,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,creatify,Creatify,board name,7,7,1.0,0.571,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,creatoriq,CreatorIQ,reviewed,35,21,0.6,0.486,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,creditgenie,Creditgenie,board name,15,15,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,creditgenie,Credit Genie,reviewed,15,15,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,crosby,Crosby,board name,25,24,0.96,0.44,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Crusoe,Crusoe,board name,330,315,0.955,0.515,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,cursor,Cursor,board name,118,78,0.661,0.551,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1013,21 +1013,21 @@ ashby,docker,Docker,board name,50,43,0.86,0.74,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,doctronic,Doctronic,board name,18,18,1.0,0.556,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Doppel,Doppel,board name,23,19,0.826,0.826,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,doss,Doss,board name,20,17,0.85,0.55,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,DoubleZero,Double Zero,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,DoubleZero,DoubleZero,reviewed,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,drata,Drata,board name,26,19,0.731,0.654,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,dryft,Dryft,board name,13,7,0.538,0.462,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,DubClub,Dub Club,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,duck-duck-go,Duck Duck Go,board name,10,9,1.0,0.6,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,DubClub,DubClub,reviewed,6,6,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,duck-duck-go,DuckDuckGo,reviewed,10,9,1.0,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,dyna-robotics,Dyna Robotics,board name,26,26,1.0,0.577,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,e2b,E2b,board name,15,10,0.667,0.8,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,e2b,E2B,reviewed,15,10,0.667,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Edison Scientific,Edison Scientific,board name,24,24,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,eightsleep,Eight Sleep,yc,35,28,0.8,0.714,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,ellipsislabs,Ellipsis Labs,board name,14,13,0.929,0.714,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,eloquentai,Eloquent AI,board name,13,11,0.846,0.846,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,endurance-energy,Endurance Energy,board name,21,21,1.0,0.476,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,engflow,Engflow,board name,9,7,0.778,0.667,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,engflow,EngFlow,reviewed,9,7,0.778,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,etched,Etched,board name,120,111,0.925,0.7,cc:CC-MAIN-2026-17,also on greenhouse `etchedai` (25 jobs); kept the larger board,2026-11-04
-ashby,ether.fi,Ether Fi,board name,16,14,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,ether.fi,ether.fi,reviewed,16,14,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,eventualcomputing,Eventualcomputing,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,evertune,Evertune,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,exa,Exa,board name,61,45,0.738,0.623,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1048,12 +1048,12 @@ ashby,flux,Flux,board name,7,7,1.0,0.857,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,focused,Focused,board name,37,32,0.865,0.541,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,formenergy,Form Energy,board name,202,202,1.0,0.673,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,fortreum,Fortreum,board name,11,11,1.0,0.545,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,foundationhealthcareers,Foundationhealthcareers,board name,14,9,0.643,0.714,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,foundationhealthcareers,Foundation Health,reviewed,14,9,0.643,0.714,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,foundry-robotics,Foundry Robotics,board name,29,29,1.0,0.552,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,fuel-cycle,Fuel Cycle,board name,15,15,1.0,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Fuse,Fuse,board name,44,41,0.932,0.455,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,futurefitai,Futurefit AI,board name,6,6,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,gamechanger,Gamechanger,board name,10,10,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,gamechanger,GameChanger,reviewed,10,10,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,gamma,Gamma,board name,20,20,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,gecko-robotics,Gecko Robotics,yc,22,21,0.955,0.682,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,gem-technologies,Gem Technologies,board name,43,43,1.0,0.651,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1065,17 +1065,16 @@ ashby,gimlet,Gimlet,board name,17,17,1.0,0.765,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,glacier,Glacier,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,glide,Glide,board name,10,10,1.0,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,glimpse,Glimpse,yc,8,8,1.0,0.5,cc:CC-MAIN-2026-17|yc,,2026-11-04
-ashby,goteleport,Goteleport,board name,20,19,0.95,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,granica,Granica,board name,9,8,0.889,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,graphite,Graphite,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,graymatter-robotics,Graymatter Robotics,board name,14,14,1.0,0.643,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,graymatter-robotics,GrayMatter Robotics,reviewed,14,14,1.0,0.643,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,greenboard,Greenboard,yc,7,7,1.0,0.571,yc,,2026-11-04
 ashby,greptile,Greptile,yc,19,19,1.0,0.632,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,gridcare,Gridcare,board name,9,9,1.0,0.889,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,gridverify,Gridverify,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Grindr LLC,Grindr,reviewed,26,26,1.0,0.808,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,gritt,Gritt,board name,18,17,0.944,0.944,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,hackerone,Hackerone,board name,14,8,0.571,0.571,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,hackerone,HackerOne,reviewed,14,8,0.571,0.571,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,hadrian-automation,Hadrian Automation,board name,158,158,1.0,0.627,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,halobraid,Halobraid,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,handshake,Handshake,board name,79,60,0.759,0.506,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1111,7 +1110,7 @@ ashby,infisical,Infisical,yc,12,11,0.917,0.583,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,Injective,Injective,board name,11,10,1.0,0.455,cc:CC-MAIN-2026-17,also on ashby `injective-labs` (4 jobs); kept the larger board,2026-11-04
 ashby,insitro,Insitro,board name,15,15,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Intellistack,Intellistack,board name,12,9,0.75,0.5,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,Interrahealth,Interrahealth,board name,7,7,1.0,0.857,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,Interrahealth,Interra Health,reviewed,7,7,1.0,0.857,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,intrinsic-safety,Intrinsic Safety,board name,9,9,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,intro,Intro,board name,9,9,1.0,0.444,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,inworld-ai,Inworld AI,board name,17,9,0.529,0.824,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1133,16 +1132,16 @@ ashby,koahlabs,Koah Labs,board name,9,9,1.0,0.889,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,kovo,Kovo,board name,8,8,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,krea,Krea,board name,13,13,1.0,0.692,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,lambda,Lambda,board name,93,90,0.968,0.828,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,lancedb,Lancedb,board name,11,11,1.0,0.909,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,lancedb,LanceDB,reviewed,11,11,1.0,0.909,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,langchain,LangChain,reviewed,103,81,0.786,0.515,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,lassie,Lassie,board name,15,14,0.933,0.467,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,LatchBio,Latch Bio,board name,30,30,1.0,0.867,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,LatchBio,LatchBio,reviewed,30,30,1.0,0.867,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,latent,Latent,yc,25,25,1.0,0.52,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,laurel,Laurel,board name,13,12,0.923,0.462,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,lavendo,Lavendo,board name,16,14,0.875,0.75,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,layerfi,Layerfi,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,lazer,Lazer,board name,8,5,0.625,0.625,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,leandata,Leandata,board name,8,8,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,leandata,LeanData,reviewed,8,8,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,leanlayer,Leanlayer,board name,9,9,1.0,0.556,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,letta,Letta,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,lgads,Lgads,board name,13,9,0.692,1.0,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1165,14 +1164,14 @@ ashby,mach9,Mach9,yc,15,14,1.0,0.467,yc,,2026-11-04
 ashby,macroscope,Macroscope,board name,9,9,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,madhive,Madhive,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,magic.dev,Magic,board name,7,7,1.0,0.857,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,magicpatterns,Magicpatterns,board name,7,7,1.0,0.571,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,makai-labs,Mak AI Labs,board name,10,8,0.8,0.9,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,magicpatterns,Magic Patterns,reviewed,7,7,1.0,0.571,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,makai-labs,Makai Labs,reviewed,10,8,0.8,0.9,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,mandolin,Mandolin,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,maple,Maple,board name,14,12,0.857,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,marianaminerals,Mariana Minerals,board name,99,99,1.0,0.525,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,MaticRobots,Matic Robots,board name,24,24,1.0,0.875,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,matter-intelligence,Matter Intelligence,board name,30,30,1.0,0.7,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,maven-agi,Maven Agi,board name,13,13,1.0,0.615,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,maven-agi,Maven AGI,reviewed,13,13,1.0,0.615,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Maxima,Maxima,board name,16,9,0.562,0.688,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,maybern,Maybern,board name,14,13,1.0,0.643,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,mechanize,Mechanize,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1180,7 +1179,7 @@ ashby,medraai,Medra AI,board name,15,15,1.0,0.867,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,merciv,Merciv,board name,7,7,1.0,0.714,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,mercor,Mercor,board name,105,101,0.962,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Merge Labs,Merge Labs,board name,31,31,1.0,0.871,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,meridianlink,Meridianlink,board name,19,19,1.0,0.842,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,meridianlink,MeridianLink,reviewed,19,19,1.0,0.842,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,meter,Meter,board name,54,47,0.87,0.556,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,method,Method,board name,9,9,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,method.security,Method Security,board name,8,8,1.0,0.625,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1197,8 +1196,8 @@ ashby,modal,Modal,board name,42,37,0.881,0.643,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,moderntreasury,Modern Treasury,yc,9,9,1.0,0.556,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,Molg,Molg,board name,6,6,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,moment,Moment,board name,12,12,1.0,0.75,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,monarchmoney,Monarch Money,reviewed,6,4,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,monarchcrops,Monarchcrops,board name,10,10,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,monarchmoney,Monarchmoney,board name,6,4,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,moonshot,Moonshot,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,mural,Mural,board name,13,7,0.538,0.769,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,mutiny,Mutiny,yc,7,7,1.0,0.429,yc,,2026-11-04
@@ -1210,7 +1209,7 @@ ashby,Nautilus Biotechnology,Nautilus Biotechnology,board name,12,12,1.0,0.75,cc
 ashby,neara,Neara,board name,39,20,0.513,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,nectar-social,Nectar Social,board name,21,21,1.0,0.571,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,nerdwallet,NerdWallet,reviewed,26,24,0.923,0.462,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,netboxlabs,Netbox Labs,board name,20,16,0.8,0.55,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,netboxlabs,NetBox Labs,reviewed,20,16,0.8,0.55,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,netic,Netic,board name,36,35,1.0,0.583,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,netpreme,Netpreme,board name,6,6,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,neuroscale,Neuroscale,board name,9,5,1.0,0.556,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1240,12 +1239,12 @@ ashby,Opal,Opal,board name,13,13,1.0,0.462,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,openai,OpenAI,reviewed,810,631,0.779,0.732,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,opengov,OpenGov,reviewed,98,63,0.643,0.408,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,openrouter,OpenRouter,reviewed,30,29,0.967,0.567,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,opusclip,Opusclip,board name,11,8,0.727,0.636,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,opusclip,OpusClip,reviewed,11,8,0.727,0.636,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,orb,Orb,board name,19,19,1.0,0.684,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,oscilar,Oscilar,board name,22,17,0.773,0.5,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Oso,Oso,board name,7,7,1.0,0.429,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,outset,Outset,yc,34,31,0.912,0.412,cc:CC-MAIN-2026-17|yc,,2026-11-04
-ashby,P-1 AI,P 1 AI,board name,6,5,0.833,0.667,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,P-1 AI,P-1 AI,reviewed,6,5,0.833,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,pangramlabs,Pangram Labs,board name,15,15,1.0,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,parallel,Parallel Bio,yc,30,30,1.0,0.567,cc:CC-MAIN-2026-17|yc,also on ashby `parallel-bio` (9 jobs); kept the larger board,2026-11-04
 ashby,pariveda,Pariveda,board name,26,22,0.846,0.731,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1267,7 +1266,7 @@ ashby,pivotrobotics,Pivot Robotics,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,20
 ashby,planera,Planera,board name,9,9,1.0,0.556,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,plasmidsaurus,Plasmidsaurus,board name,14,13,0.929,0.571,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Plaud,Plaud,board name,47,30,0.638,0.681,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,PlayerZero,Player Zero,board name,11,11,1.0,0.818,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,PlayerZero,PlayerZero,reviewed,11,11,1.0,0.818,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,playground,Playground,board name,6,6,1.0,1.0,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Playlab,Playlab,board name,9,8,0.889,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,pluralis-research,Pluralis Research,board name,12,11,0.917,1.0,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1290,7 +1289,7 @@ ashby,protegrity,Protegrity,board name,6,4,0.667,0.833,cc:CC-MAIN-2026-21,,2026-
 ashby,psi,Psi,board name,15,15,1.0,0.733,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,pulse,Pulse,yc,11,11,1.0,0.636,yc,,2026-11-04
 ashby,pylon,Pylon,yc,25,25,1.0,0.6,yc,also on ashby `pylon-labs` (15 jobs); kept the larger board,2026-11-04
-ashby,qualified-health-pbc,Qualified Health Pbc,board name,18,18,1.0,0.722,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,qualified-health-pbc,Qualified Health,reviewed,18,18,1.0,0.722,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,quilter,Quilter,board name,8,8,1.0,0.875,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,quindar,Quindar,yc,19,19,1.0,0.789,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,quora,Quora,board name,9,9,1.0,1.0,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
@@ -1302,13 +1301,13 @@ ashby,railway,Railway,board name,7,7,1.0,1.0,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-
 ashby,rain,Rain,board name,37,36,0.973,0.649,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,rainforest-pay,Rainforest Pay,board name,9,9,1.0,0.444,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,ramp,Ramp,board name,169,150,0.888,0.426,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,rapdev,Rapdev,board name,8,6,0.857,0.5,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
+ashby,rapdev,RapDev,reviewed,8,6,0.857,0.5,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,ravenna,Ravenna,board name,7,7,1.0,0.571,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,reach,Reach,yc,6,4,1.0,1.0,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|yc,also on lever `reachpower` (2 jobs); kept the larger board,2026-11-04
 ashby,read-ai,Read AI,board name,17,17,1.0,0.824,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,ready,Ready,yc,7,7,1.0,0.571,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,realitydefender,Reality Defender,yc,6,6,1.0,0.833,yc,,2026-11-04
-ashby,realmalliance,Realmalliance,board name,10,10,1.0,0.7,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
+ashby,realmalliance,Realm Alliance,reviewed,10,10,1.0,0.7,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,red6,Red6,board name,17,17,1.0,0.647,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,reducto,Reducto,yc,36,36,1.0,0.417,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,reflect-orbital,Reflect Orbital,board name,17,17,1.0,0.824,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
@@ -1316,7 +1315,7 @@ ashby,reflectionai,Reflection AI,board name,45,45,1.0,0.733,cc:CC-MAIN-2026-21,,
 ashby,reflow,Reflow,board name,15,15,1.0,0.533,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,reka,Reka,board name,9,7,0.875,0.667,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,render,Render,board name,35,35,1.0,0.857,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,rennscotmfg,Rennscotmfg,board name,17,17,1.0,0.588,cc:CC-MAIN-2026-17,,2026-11-04
+ashby,rennscotmfg,Rennscot MFG,reviewed,17,17,1.0,0.588,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Replicant,Replicant,board name,8,7,1.0,0.75,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,replit,Replit,yc,34,31,0.912,0.647,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,rerun,Rerun,board name,6,3,0.5,0.833,cc:CC-MAIN-2026-21,,2026-11-04
@@ -1337,7 +1336,7 @@ ashby,rula,Rula,board name,32,32,1.0,0.562,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21
 ashby,runetech,Runetech,board name,17,17,1.0,0.765,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,runlayer,Runlayer,board name,17,17,1.0,0.588,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,runway-ml,Runway ML,board name,48,46,0.958,0.479,cc:CC-MAIN-2026-21,,2026-11-04
-ashby,safetykit,Safetykit,board name,9,9,1.0,0.556,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
+ashby,safetykit,SafetyKit,reviewed,9,9,1.0,0.556,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,sainapse,Sainapse,board name,6,6,1.0,0.667,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,SalesPatriot,SalesPatriot,yc,8,5,0.625,0.75,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,salient,Salient,yc,14,14,1.0,0.857,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21|yc,,2026-11-04
@@ -1353,13 +1352,13 @@ ashby,Sciforium,Sciforium,board name,14,14,1.0,0.929,cc:CC-MAIN-2026-21,,2026-11
 ashby,ScribdInc,Scribd,board name,22,22,1.0,0.818,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,scribe,Scribe,board name,32,28,0.933,0.5,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Second-Front-Systems,Second Front Systems,board name,25,23,0.92,0.6,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,sekai,Sek AI,board name,7,7,1.0,1.0,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,sekai,Sekai,reviewed,7,7,1.0,1.0,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,semgrep,Semgrep,board name,13,12,1.0,0.923,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,sent,Sent,board name,14,11,1.0,0.5,cc:CC-MAIN-2026-17|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,sentry,Sentry,board name,39,26,0.667,0.949,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,sequence,Sequence,board name,8,4,0.5,1.0,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,sesame,Sesame,board name,23,23,1.0,0.87,cc:CC-MAIN-2026-21,,2026-11-04
-ashby,sf-tensor,Sf Tensor,board name,7,7,1.0,0.857,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,sf-tensor,SF Tensor,reviewed,7,7,1.0,0.857,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,shepherd,Shepherd,yc,25,25,1.0,0.48,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,Shiftkey,Shiftkey,board name,12,11,0.917,0.5,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Sierra,Sierra,board name,216,123,0.569,0.546,cc:CC-MAIN-2026-21,,2026-11-04
@@ -1399,7 +1398,7 @@ ashby,summation,Summation,board name,7,6,0.857,0.571,cc:CC-MAIN-2026-21,,2026-11
 ashby,sunday,Sunday,board name,22,22,1.0,0.636,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,suno,Suno,board name,71,70,0.986,0.634,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,sunset,Sunset,board name,12,12,1.0,0.667,cc:CC-MAIN-2026-21,,2026-11-04
-ashby,super.com,Super,board name,13,13,1.0,0.769,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,super.com,Super.com,reviewed,13,13,1.0,0.769,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Superhuman Platform Inc,Superhuman,reviewed,70,56,0.8,0.657,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,swarmaero,Swarm Aero,board name,47,36,1.0,0.787,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Swoop,Swoop,board name,15,14,1.0,1.0,cc:CC-MAIN-2026-21,,2026-11-04
@@ -1413,6 +1412,7 @@ ashby,tamarindbio,Tamarind Bio,yc,7,7,1.0,0.714,yc,,2026-11-04
 ashby,tapcart,Tapcart,board name,10,10,1.0,0.6,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tavus,Tavus,yc,19,19,1.0,0.579,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,teamworks,Teamworks,board name,15,12,0.8,0.4,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,goteleport,Teleport,reviewed,20,19,0.95,0.6,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,tempo-xyz,Tempo Xyz,board name,12,11,1.0,0.583,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tenex,Tenex,board name,41,38,0.927,0.707,cc:CC-MAIN-2026-21,also on ashby `tenexlabs` (22 jobs); kept the larger board,2026-11-04
 ashby,tennr,Tennr,yc,25,25,1.0,0.48,cc:CC-MAIN-2026-21|yc,,2026-11-04
@@ -1422,9 +1422,9 @@ ashby,tern,Tern,board name,7,7,1.0,0.429,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tessera-labs,Tessera Labs,board name,36,31,0.861,0.917,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,texture,Texture,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,teza-technologies,Teza Technologies,board name,10,8,0.8,0.6,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,thebotcompany,The Bot Company,reviewed,7,7,1.0,0.714,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,the-flex,The Flex,board name,7,5,0.833,0.571,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,The Zebra,The Zebra,board name,7,7,1.0,0.714,cc:CC-MAIN-2026-21,,2026-11-04
-ashby,thebotcompany,Thebotcompany,board name,7,7,1.0,0.714,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,thread-ai,Thread AI,board name,18,18,1.0,0.611,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tilthq,Tilthq,board name,20,11,0.55,0.65,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,titan,Titan,yc,12,12,1.0,0.417,cc:CC-MAIN-2026-21|yc,,2026-11-04
@@ -1448,7 +1448,7 @@ ashby,uncountable,Uncountable,board name,33,28,0.903,0.424,cc:CC-MAIN-2026-12,,2
 ashby,unify,Unify,board name,11,11,1.0,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,uniswap,Uniswap,board name,9,9,1.0,0.444,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,uniti,Uniti,board name,7,7,1.0,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,universalagi,Universalagi,board name,20,18,0.947,0.65,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,universalagi,Universal AGI,reviewed,20,18,0.947,0.65,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Unlearn,Unlearn,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,upside,Upside,board name,16,16,1.0,0.688,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,usekernel,Usekernel,board name,9,9,1.0,0.778,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
@@ -1464,18 +1464,18 @@ ashby,vibe,Vibe,board name,19,10,0.526,0.526,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-
 ashby,virtahealth,Virta Health,board name,26,26,1.0,0.577,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,vital-lyfe,Vital Lyfe,board name,13,13,1.0,0.538,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,vizcom,Vizcom,board name,9,9,1.0,0.667,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,voltai.careers,Volt AI,board name,33,33,1.0,0.848,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,voltai.careers,Voltai,reviewed,33,33,1.0,0.848,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,vorto,Vorto,board name,6,6,1.0,1.0,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,voyant-photonics,Voyant Photonics,board name,22,22,1.0,0.955,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,vultr,Vultr,board name,49,45,0.918,0.857,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Watershed,Watershed,board name,39,23,0.59,0.462,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,wealth-com,Wealth Com,board name,17,17,1.0,0.588,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+ashby,wealth-com,Wealth.com,reviewed,17,17,1.0,0.588,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,weave,Weave,yc,26,20,0.769,0.692,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,webai,Web AI,board name,18,18,1.0,0.944,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,webflow,Webflow,yc,21,14,0.667,0.667,yc,,2026-11-04
-ashby,whitecircle,Whitecircle,board name,16,9,0.6,0.75,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,whitecircle,White Circle,reviewed,16,9,0.6,0.75,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,windborne-systems,Windborne Systems,board name,7,6,0.857,0.571,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,wirescreen,Wirescreen,board name,10,10,1.0,0.7,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,wirescreen,WireScreen,reviewed,10,10,1.0,0.7,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,wispr-flow,Wispr Flow,board name,31,31,1.0,0.742,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,withclutch,Withclutch,board name,11,9,0.818,0.545,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,witnessai,Witness AI,board name,8,8,1.0,0.75,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
@@ -1485,10 +1485,10 @@ ashby,wraithwatch,Wraithwatch,board name,6,6,1.0,0.667,cc:CC-MAIN-2026-12,,2026-
 ashby,wrapbook,Wrapbook,board name,15,14,0.933,0.6,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,writer,Writer,board name,45,33,0.733,0.689,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,wynd-labs,Wynd Labs,board name,6,6,1.0,0.833,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,xnrgy-climate-systems,Xnrgy Climate Systems,board name,38,31,0.816,0.553,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,xnrgy-climate-systems,XNRGY Climate Systems,reviewed,38,31,0.816,0.553,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,xona-space,Xona Space,board name,54,45,0.833,0.759,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,xyz-reality,XYZ Reality,reviewed,49,32,0.653,0.49,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,ycombinator,Ycombinator,board name,10,10,1.0,0.7,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
+ashby,ycombinator,Y Combinator,reviewed,10,10,1.0,0.7,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,yobi,Yobi,board name,5,5,1.0,1.0,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,yotta,Yotta,board name,4,4,1.0,1.0,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,Zania,Zania,board name,14,14,1.0,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
