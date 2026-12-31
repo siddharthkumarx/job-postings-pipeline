@@ -1,14 +1,14 @@
 """A second look at a sentence that `where.py` would call harmless.
 
 `where.py` knows families of sentences that say nothing about where one lives: pay, law, perks,
-the company about itself. A stranger wrote 1,400 sentences to get past it on 31 Dec 2026, and 533
-that can shut somebody out were taken for harmless: "This is not a remote job.", "We can only run
-payroll in Ohio.", "Based in Tucson" (a town of no list). So the question is asked once more, the
-other way round: does the sentence speak of a home, of an office, of who may apply? Then a person
-reads it, unless it plainly speaks of something else.
+the company about itself. On 31 Dec 2026 a fresh reviewer wrote 1,400 sentences to get past it, and
+546 that can shut somebody out or let him in were taken for harmless: "This is not a remote job.",
+"We can only run payroll in Ohio.", "Based in Tucson" (a town of no list). So the question is asked
+once more, the other way round: does the sentence speak of a home, of an office, of who may apply?
+Then a person reads it, unless it plainly speaks of something else.
 
-It brings up 3 in 100 of the sentences that were called harmless; nobody has to be right here,
-only awake. Our own words in all examples, as everywhere.
+It brings up about 4 in 100 of the real sentences that were called harmless. Nobody has to be right
+here, only awake. Our own words in all examples, as everywhere.
 """
 
 from __future__ import annotations
@@ -168,8 +168,8 @@ _WHO = re.compile(
 # A state in two letters or with a dot, and what stands behind "Remote -".
 _SHORT_NAME = re.compile(
     rf"""
-    \b(?:in|from|within|outside|near|of|across|excluding|except|not|no|but|to|locations?:|remote
-      |based|hiring\s+in:?)\s+{_CODE}(?![\w&/'-])
+    \b(?:in|from|within|outside|near|of|across|exclud(?:ing|ed)|except|not|no|but|to|locations?
+      |remote|based|states|open|live|hire):?\s+{_CODE}(?![\w&/'-])
   | (?<![\w/&.-]){_CODE}\s*-?(?:residents?|applicants?|candidates?|employees|based|only|preferred
       |metro|area|is\s+excluded)\b
   | (?-i:\bUS[- ]){_CODE}\b | \bremote\W{{1,4}}(?:in\s+)?{_CODE}\b | ^\W*{_CODE}\W*$

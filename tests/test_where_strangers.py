@@ -1,6 +1,6 @@
-"""Sentences by somebody who had not read the rules, 31 December 2026 (jobpipe.where, D-029).
+"""Sentences by a fresh reviewer who tried to get past the rules, 31 December 2026 (D-029).
 
-He wrote 1,400 of them to get past the marks, and the first rules missed 540. These tables hold
+1,400 were written, and 546 that can shut somebody out or let him in got no mark. These tables hold
 those that taught something; every sentence is made up. A sentence that can narrow or widen where
 one may live needs a mark that asks for a reader ("!", "?", "-", "+"), or "=" with the right names.
 """

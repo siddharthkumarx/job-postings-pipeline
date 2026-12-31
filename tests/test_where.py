@@ -225,6 +225,57 @@ def test_a_sentence_whose_end_nobody_has_seen_is_never_harmless() -> None:
     assert mark("The role is based in the US, where we build good tools") == "?=US"
 
 
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Must live in Maryland, Virginia or Washington.",  # the state, or the city next door
+        "Must be based in New York or Washington.",
+        "Open to candidates in Georgia or Armenia.",  # two countries, or a state and a country
+        "This job is located in Georgia or Serbia.",
+        "This role is open to candidates in CA, DE or IL.",  # three states, or three countries
+    ],
+)
+def test_a_name_with_two_meanings_is_never_understood(sentence: str) -> None:
+    kind = where.mark(BOARD, sentence)
+    assert kind is not None
+    assert kind[0] in "!?"
+
+
+def test_the_same_names_among_others_have_one_meaning() -> None:
+    assert mark("Must live in Oregon or Washington.") == "=US-OR|US-WA"
+    assert mark("Must live in Georgia or Alabama.") == "=US-GA|US-AL"
+    assert mark("Open to candidates in CA, NY or IL.") == "=US-CA|US-NY|US-IL"
+
+
+def test_a_line_below_a_heading_keeps_the_heading() -> None:
+    ad = "<p>We hire in:</p><ul><li>TX</li><li>FL</li></ul><p>You will build good software.</p>"
+    assert where.sentences(ad) == [
+        "We hire in:",
+        "We hire in: TX",
+        "We hire in: FL",
+        "We hire in: You will build good software.",
+    ]
+    lines = "<b>Location</b><br>{}<br>About us<br>Pay<br>HR"
+    assert where.sentences(lines.format("Smallville")) == [
+        "Location",
+        "Location: Smallville",
+        "About us",
+        "Pay",
+        "HR",
+    ]
+    # a name that our lists know needs no help
+    assert where.sentences(lines.format("Ohio")) == ["Location", "Ohio", "About us", "Pay", "HR"]
+
+
+def test_signs_that_look_alike_are_one() -> None:
+    assert where.sentences("on\u2011site, hy\u00adbrid") == ["on-site, hybrid"]
+    assert where.sentences("Remote \U0001f1e8\U0001f1e6") == ["Remote Canada"]
+    (line,) = where.sentences("\u0130stanbul, Berl\u0131n")
+    assert where.names(line) == where.names("Istanbul, Berlin") != ()
+    assert where.names("\u0130stanbul") == ()  # and no fault, whoever asks
+    assert where.sentences("W. Virginia or S Carolina") == ["West Virginia or South Carolina"]
+
+
 def test_no_address_is_kept_and_its_sentence_is() -> None:
     ad = "<p>Write to jane.doe+jobs@acme.example.com if you live in Texas. We meet @ home.</p>"
     kept = where.sentences(ad)
