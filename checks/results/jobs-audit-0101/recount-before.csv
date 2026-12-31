@@ -17,6 +17,74 @@ table,"yearly pay below $10,000 or above $2,000,000",0,0,same
 table,pay whose lower end is above its upper end,0,0,same
 table,"pay in other currencies (2,306 jobs), rate of another day",0,0,same
 table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
+"table, against the ads","US state and city (44,343 jobs), another one in the files",348,0,DIFFERS
+"table, against the ads","company name (99,370 jobs), another one in the files",0,0,same
+"table, against the ads","country (44,343 jobs), another one in the files",0,0,same
+"table, against the ads","department (99,370 jobs), another one in the files",0,0,same
+"table, against the ads","employment type (99,370 jobs), another one in the files",0,0,same
+"table, against the ads","level (99,370 jobs), another one in the files",0,0,same
+"table, against the ads","link (99,370 jobs), another one in the files",0,0,same
+"table, against the ads","pay as in the ad (67,662 jobs), another one in the files",0,0,same
+"table, against the ads","pay left empty without a reason (170 jobs), another one in the files",0,0,same
+"table, against the ads","place text (99,370 jobs), another one in the files",0,0,same
+"table, against the ads","remote or not (99,370 jobs), another one in the files",141,0,DIFFERS
+"table, against the ads","jobs whose place is written in another way than 'Austin, TX': country, state and city",54971,,not checked
+public/summary,changes_today.csv,there,there,same
+public/summary,data_roles.json,there,there,same
+public/summary,data_roles_current.csv,there,there,same
+public/summary,data_roles_weekly.csv,there,there,same
+public/summary,day.json,missing,there,DIFFERS
+public/summary,days_open_bands.csv,there,there,same
+public/summary,example_posting.json,there,there,same
+public/summary,open_roles.json,there,there,same
+public/summary,providers.csv,there,there,same
+public/summary,quality.json,there,there,same
+public/summary,remote_mix.csv,there,there,same
+public/summary,salary_bands.csv,there,there,same
+public/summary,sample_postings.csv,there,there,same
+public/summary,top_companies_open_roles.csv,there,there,same
+public/summary,weekly_open_roles_by_family.csv,there,there,same
+public/summary,weekly_open_roles_by_state.csv,there,there,same
+public/badges,days-running,there,there,same
+public/badges,jobs-tracked,there,there,same
+public/badges,last-run,there,there,same
+public/badges,missed-runs,there,there,same
+public/badges,rows-today,there,there,same
+"data/index.json, files",job_postings_2026-11.parquet,there,there,same
+"data/index.json, files",job_postings_2026-12.parquet,there,there,same
+"README.md, links to files of the repository",CITATION.cff,there,there,same
+"README.md, links to files of the repository",LICENSE,there,there,same
+"README.md, links to files of the repository",LICENSE-DATA.md,there,there,same
+"README.md, links to files of the repository",LICENSE-HISTORY.md,there,there,same
+"README.md, links to files of the repository",assets/dashboard.png,there,there,same
+"README.md, links to files of the repository",assets/data-roles.svg,there,there,same
+"README.md, links to files of the repository",assets/hero.svg,there,there,same
+"README.md, links to files of the repository",assets/maintenance-loop.svg,there,there,same
+"README.md, links to files of the repository",assets/pipeline.svg,there,there,same
+"README.md, links to files of the repository",docs/architecture.md,there,there,same
+"README.md, links to files of the repository",docs/dataset-card.md,there,there,same
+"README.md, links to files of the repository",docs/engineering.md,there,there,same
+"README.md, links to files of the repository",docs/incidents.md,there,there,same
+"README.md, links to files of the repository",docs/method.md,there,there,same
+"README.md, links to files of the repository",public/runs.jsonl,there,there,same
+"README.md, links to files of the repository",public/status.json,there,there,same
+"page, links to its own files",assets/apple-touch-icon.png,there,there,same
+"page, links to its own files",assets/favicon.ico,there,there,same
+"page, links to its own files",assets/fonts/plus-jakarta-sans-latin-400-normal.woff2,there,there,same
+"page, links to its own files",assets/fonts/plus-jakarta-sans-latin-700-normal.woff2,there,there,same
+"page, links to its own files",assets/icon.svg,there,there,same
+"page, links to its own files",assets/site.css,there,there,same
+"page, links to its own files",assets/site.webmanifest,there,there,same
+"page, links to its own files",dbt-docs/index.html,there,there,same
+"page, jumps",about,there,there,same
+"page, jumps",companies,there,there,same
+"page, jumps",data-roles,there,there,same
+"page, jumps",days-open,there,there,same
+"page, jumps",families,there,there,same
+"page, jumps",main,there,there,same
+"page, jumps",overview,there,there,same
+"page, jumps",salary,there,there,same
+"page, jumps",trends,there,there,same
 "page, tiles","Companies tracked: 1,500","1,500","1,500",same
 "page, tiles","1,461 boards read in the latest run","1,461","1,461",same
 "page, tiles","Open roles: 61,416","61,416","61,416",same
@@ -82,6 +150,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Postings listed per run'","Listed, 2026-12-29","61,091","61,091",same
 "page, chart 'Postings listed per run'","Listed, 2026-12-30","61,048","61,048",same
 "page, chart 'Postings listed per run'","Listed, 2026-12-31","60,937","60,937",same
+"page, chart 'Postings listed per run'",55 points at another height than their number,0,0,same
+"page, chart 'Postings listed per run'","Listed, days drawn",55,55,same
 "page, chart 'Postings listed per run'",axis,"2026-11-04 max 64,330 2026-12-31","2026-11-04 max 64,330 2026-12-31",same
 "page, chart 'New vs closed roles per run'","New roles, 2026-11-04",0,0,same
 "page, chart 'New vs closed roles per run'","New roles, 2026-11-05","1,086","1,086",same
@@ -193,6 +263,9 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'New vs closed roles per run'","Closed roles, 2026-12-29",180,180,same
 "page, chart 'New vs closed roles per run'","Closed roles, 2026-12-30",529,529,same
 "page, chart 'New vs closed roles per run'","Closed roles, 2026-12-31",496,496,same
+"page, chart 'New vs closed roles per run'",110 points at another height than their number,0,0,same
+"page, chart 'New vs closed roles per run'","New roles, days drawn",55,55,same
+"page, chart 'New vs closed roles per run'","Closed roles, days drawn",55,55,same
 "page, chart 'New vs closed roles per run'","New roles, newest",300,300,same
 "page, chart 'New vs closed roles per run'","Closed roles, newest",496,496,same
 "page, chart 'New vs closed roles per run'",axis,"2026-11-04 max 1,716 2026-12-31","2026-11-04 max 1,716 2026-12-31",same
@@ -220,16 +293,22 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Open roles by role family'",Analytics engineer,94,94,same
 "page, chart 'Open roles by role family'",Other engineering,"7,220","7,220",same
 "page, chart 'Open roles by role family'",Other,"12,247","12,247",same
+"page, chart 'Open roles by role family'","24 bars, another length than their number",0,0,same
+"page, chart 'Open roles by role family'","24 bars, another number at a touch",0,0,same
 "page, chart 'Open roles by job-board provider'",Ashby,"16,881","16,881",same
 "page, chart 'Open roles by job-board provider'",Ashby,669,647,DIFFERS
 "page, chart 'Open roles by job-board provider'",Greenhouse,"42,431","42,431",same
 "page, chart 'Open roles by job-board provider'",Greenhouse,779,752,DIFFERS
 "page, chart 'Open roles by job-board provider'",Lever,"2,104","2,104",same
 "page, chart 'Open roles by job-board provider'",Lever,52,49,DIFFERS
+"page, chart 'Open roles by job-board provider'","3 bars, another length than their number",0,0,same
+"page, chart 'Open roles by job-board provider'","3 bars, another number at a touch",0,0,same
 "page, chart 'Open data roles today'",Data engineer,383,383,same
 "page, chart 'Open data roles today'",Analytics engineer,94,94,same
 "page, chart 'Open data roles today'",Data analyst,224,224,same
 "page, chart 'Open data roles today'",ML engineer,"1,354","1,354",same
+"page, chart 'Open data roles today'","4 bars, another length than their number",0,0,same
+"page, chart 'Open data roles today'","4 bars, another number at a touch",0,0,same
 "page, chart 'Open data roles by seniority'",Senior,736,736,same
 "page, chart 'Open data roles by seniority'",Mid,669,669,same
 "page, chart 'Open data roles by seniority'",Staff / principal,514,514,same
@@ -238,6 +317,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Open data roles by seniority'",Manager,27,27,same
 "page, chart 'Open data roles by seniority'",Director,9,9,same
 "page, chart 'Open data roles by seniority'",VP / exec,6,6,same
+"page, chart 'Open data roles by seniority'","8 bars, another length than their number",0,0,same
+"page, chart 'Open data roles by seniority'","8 bars, another number at a touch",0,0,same
 "page, chart 'Open US data roles: top states'",CA,678,678,same
 "page, chart 'Open US data roles: top states'",NY,218,218,same
 "page, chart 'Open US data roles: top states'",MA,59,59,same
@@ -248,6 +329,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Open US data roles: top states'",IL,26,26,same
 "page, chart 'Open US data roles: top states'",MD,25,25,same
 "page, chart 'Open US data roles: top states'",CO,22,22,same
+"page, chart 'Open US data roles: top states'","10 bars, another length than their number",0,0,same
+"page, chart 'Open US data roles: top states'","10 bars, another number at a touch",0,0,same
 "page, chart 'Data engineer: postings listed per run'","Data engineer, 2026-11-04",500,500,same
 "page, chart 'Data engineer: postings listed per run'","Data engineer, 2026-11-05",500,500,same
 "page, chart 'Data engineer: postings listed per run'","Data engineer, 2026-11-06",495,495,same
@@ -303,6 +386,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Data engineer: postings listed per run'","Data engineer, 2026-12-29",387,387,same
 "page, chart 'Data engineer: postings listed per run'","Data engineer, 2026-12-30",380,380,same
 "page, chart 'Data engineer: postings listed per run'","Data engineer, 2026-12-31",380,380,same
+"page, chart 'Data engineer: postings listed per run'",55 points at another height than their number,0,0,same
+"page, chart 'Data engineer: postings listed per run'","Data engineer, days drawn",55,55,same
 "page, chart 'Data engineer: postings listed per run'",axis,2026-11-04 max 500 2026-12-31,2026-11-04 max 500 2026-12-31,same
 "page, chart 'Analytics engineer: postings listed per run'","Analytics engineer, 2026-11-04",114,114,same
 "page, chart 'Analytics engineer: postings listed per run'","Analytics engineer, 2026-11-05",114,114,same
@@ -359,6 +444,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Analytics engineer: postings listed per run'","Analytics engineer, 2026-12-29",93,93,same
 "page, chart 'Analytics engineer: postings listed per run'","Analytics engineer, 2026-12-30",94,94,same
 "page, chart 'Analytics engineer: postings listed per run'","Analytics engineer, 2026-12-31",94,94,same
+"page, chart 'Analytics engineer: postings listed per run'",55 points at another height than their number,0,0,same
+"page, chart 'Analytics engineer: postings listed per run'","Analytics engineer, days drawn",55,55,same
 "page, chart 'Analytics engineer: postings listed per run'",axis,2026-11-04 max 118 2026-12-31,2026-11-04 max 118 2026-12-31,same
 "page, chart 'Data analyst: postings listed per run'","Data analyst, 2026-11-04",296,296,same
 "page, chart 'Data analyst: postings listed per run'","Data analyst, 2026-11-05",302,302,same
@@ -415,6 +502,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Data analyst: postings listed per run'","Data analyst, 2026-12-29",223,223,same
 "page, chart 'Data analyst: postings listed per run'","Data analyst, 2026-12-30",223,223,same
 "page, chart 'Data analyst: postings listed per run'","Data analyst, 2026-12-31",223,223,same
+"page, chart 'Data analyst: postings listed per run'",55 points at another height than their number,0,0,same
+"page, chart 'Data analyst: postings listed per run'","Data analyst, days drawn",55,55,same
 "page, chart 'Data analyst: postings listed per run'",axis,2026-11-04 max 302 2026-12-31,2026-11-04 max 302 2026-12-31,same
 "page, chart 'ML engineer: postings listed per run'","ML engineer, 2026-11-04","1,544","1,544",same
 "page, chart 'ML engineer: postings listed per run'","ML engineer, 2026-11-05","1,535","1,535",same
@@ -471,6 +560,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'ML engineer: postings listed per run'","ML engineer, 2026-12-29","1,355","1,355",same
 "page, chart 'ML engineer: postings listed per run'","ML engineer, 2026-12-30","1,352","1,352",same
 "page, chart 'ML engineer: postings listed per run'","ML engineer, 2026-12-31","1,347","1,347",same
+"page, chart 'ML engineer: postings listed per run'",55 points at another height than their number,0,0,same
+"page, chart 'ML engineer: postings listed per run'","ML engineer, days drawn",55,55,same
 "page, chart 'ML engineer: postings listed per run'",axis,"2026-11-04 max 1,561 2026-12-31","2026-11-04 max 1,561 2026-12-31",same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",Engineering manager,240,240,same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",Engineering manager,"1,233","1,233",same
@@ -520,6 +611,31 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",Customer success,923,923,same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",IT support,94,94,same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",IT support,230,230,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Engineering manager, at a touch",$203k $240k $287k,$203k $240k $287k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","ML engineer, at a touch",$185k $222k $258k,$185k $223k $258k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Data scientist, at a touch",$172k $212k $255k,$172k $212k $255k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Product manager, at a touch",$180k $210k $245k,$180k $210k $245k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Software engineer, at a touch",$166k $202k $238k,$167k $202k $238k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Legal, at a touch",$147k $197k $245k,$147k $197k $245k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","DevOps / SRE, at a touch",$150k $185k $215k,$150k $185k $215k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Security, at a touch",$138k $185k $231k,$138k $185k $231k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Analytics engineer, at a touch",$159k $185k $208k,$159k $185k $208k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Data engineer, at a touch",$150k $182k $214k,$150k $183k $214k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Design, at a touch",$140k $182k $216k,$140k $182k $216k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Solutions engineer, at a touch",$143k $179k $215k,$143k $179k $215k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Marketing, at a touch",$137k $170k $205k,$137k $170k $205k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Other engineering, at a touch",$134k $170k $212k,$134k $170k $213k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Sales, at a touch",$125k $165k $230k,$125k $165k $230k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Hardware engineer, at a touch",$125k $160k $194k,$125k $160k $195k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Finance, at a touch",$116k $153k $197k,$116k $153k $197k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Operations, at a touch",$115k $152k $195k,$115k $153k $195k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","People / HR, at a touch",$114k $148k $180k,$114k $148k $180k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Data analyst, at a touch",$115k $143k $170k,$115k $143k $170k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","QA / test, at a touch",$118k $142k $171k,$118k $143k $171k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Other, at a touch",$85k $135k $189k,$85k $135k $189k,same
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","Customer success, at a touch",$82k $120k $158k,$83k $120k $158k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'","IT support, at a touch",$72k $94k $135k,$73k $94k $135k,DIFFERS
+"page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",72 marks at another place than their amount,0,0,same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",scale,$120k $180k $240k $300k,,fixed
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",25th-75th percentile,25,25,same
 "page, chart 'Annual USD salary, US roles: 25th-75th percentile, median marked'",25th-75th percentile,75,75,same
@@ -539,6 +655,15 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Annual USD salary by seniority'",Director,"2,882","2,882",same
 "page, chart 'Annual USD salary by seniority'",VP / exec,256,257,DIFFERS
 "page, chart 'Annual USD salary by seniority'",VP / exec,"1,445","1,445",same
+"page, chart 'Annual USD salary by seniority'","Intern, at a touch",$62k $76k $102k,$62k $76k $102k,same
+"page, chart 'Annual USD salary by seniority'","Junior, at a touch",$71k $100k $125k,$71k $100k $125k,same
+"page, chart 'Annual USD salary by seniority'","Mid, at a touch",$102k $140k $188k,$103k $140k $188k,DIFFERS
+"page, chart 'Annual USD salary by seniority'","Senior, at a touch",$143k $172k $207k,$143k $173k $207k,DIFFERS
+"page, chart 'Annual USD salary by seniority'","Manager, at a touch",$147k $175k $214k,$147k $175k $214k,same
+"page, chart 'Annual USD salary by seniority'","Staff / principal, at a touch",$185k $219k $255k,$185k $219k $255k,same
+"page, chart 'Annual USD salary by seniority'","Director, at a touch",$195k $230k $272k,$195k $230k $272k,same
+"page, chart 'Annual USD salary by seniority'","VP / exec, at a touch",$215k $256k $302k,$215k $257k $303k,DIFFERS
+"page, chart 'Annual USD salary by seniority'",24 marks at another place than their amount,0,0,same
 "page, chart 'Annual USD salary by seniority'",scale,$120k $180k $240k $300k,,fixed
 "page, chart 'Days open for closed roles'",0-7,29,29,same
 "page, chart 'Days open for closed roles'",8-14,19,19,same
@@ -546,6 +671,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Days open for closed roles'",31-60,20,20,same
 "page, chart 'Days open for closed roles'",61-90,0,0,same
 "page, chart 'Days open for closed roles'",91+,0,0,same
+"page, chart 'Days open for closed roles'","6 bars, another length than their number",0,0,same
+"page, chart 'Days open for closed roles'","6 bars, another number at a touch",0,0,same
 "page, chart 'Days open for closed roles'","Days open for closed roles (median 15 days, n=8,214)",15,15,same
 "page, chart 'Days open for closed roles'","Days open for closed roles (median 15 days, n=8,214)","8,214","8,214",same
 "page, chart 'Age of open roles by provider publish date'",0-7,"1,507","1,507",same
@@ -554,6 +681,8 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, chart 'Age of open roles by provider publish date'",31-60,"12,148","12,148",same
 "page, chart 'Age of open roles by provider publish date'",61-90,"8,804","8,804",same
 "page, chart 'Age of open roles by provider publish date'",91+,"24,334","24,334",same
+"page, chart 'Age of open roles by provider publish date'","6 bars, another length than their number",0,0,same
+"page, chart 'Age of open roles by provider publish date'","6 bars, another number at a touch",0,0,same
 "page, chart 'Age of open roles by provider publish date'","Age of open roles by provider publish date (median 66 days, n=61,397",66,66,same
 "page, chart 'Age of open roles by provider publish date'","Age of open roles by provider publish date (median 66 days, n=61,397","61,397","61,397",same
 "page, table 'postings listed per run'","2026-11-04, Postings listed","64,330","64,330",same
@@ -905,6 +1034,27 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, table 'Top 25 companies by open roles'","ATOMS Careers page, Open roles",305,305,same
 "page, table 'Top 25 companies by open roles'","ATOMS Careers page, US roles",236,236,same
 "page, table 'Top 25 companies by open roles'",Top 25 companies,25,25,same
+"page, tiles",open roles,there,there,same
+"page, tiles",companies,there,there,same
+"page, tiles",share in the US,there,there,same
+"page, tiles",US roles with salary,there,there,same
+"page, tiles",open data roles,there,there,same
+"page, tiles",daily runs,there,there,same
+"page, charts",listed per run,there,there,same
+"page, charts",new and closed,there,there,same
+"page, charts",role families,there,there,same
+"page, charts",job boards,there,there,same
+"page, charts",data roles,there,there,same
+"page, charts",data roles by level,there,there,same
+"page, charts",states,there,there,same
+"page, charts",pay by role,there,there,same
+"page, charts",pay by level,there,there,same
+"page, charts",days open,there,there,same
+"page, charts",age,there,there,same
+"page, charts",Data engineer,there,there,same
+"page, charts",Analytics engineer,there,there,same
+"page, charts",Data analyst,there,there,same
+"page, charts",ML engineer,there,there,same
 "page, text","at 1,500 US tech companies","1,500","1,448",DIFFERS
 "page, text",Latest run 2026-12-31,2026-12-31,2026-12-31,same
 "page, text",daily runs delivered 55 of 58,55,55,same
@@ -920,9 +1070,9 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, text",fewer than 20 salaries,fewer than 20 salaries,,fixed
 "page, text","lished range, annualised (hourly × 2,080) and converted at the ECB referenc","2,080",,not checked
 "page, text","over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",14,14,same
-"page, text","over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",1.7,1.7,same
+"page, text","over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",1.7,5.9,DIFFERS
 "page, text","over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",9.5,9.5,same
-"page, text","over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",6.9,6.9,same
+"page, text","over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",6.9,7.2,DIFFERS
 "page, text",07:41 UTC,07:41 UTC,,fixed
 "page, text",within 24 hours,within 24 hours,,fixed
 "page, text","up to 1,000 rows","up to 1,000 rows",,fixed
@@ -932,6 +1082,9 @@ table,"pay in other currencies (2,306 jobs), wrong amount in dollars",0,0,same
 "page, description","at 1,500 US tech companies","1,500","1,448",DIFFERS
 "page, og:description","at 1,500 US tech companies","1,500","1,448",DIFFERS
 "page, twitter:description","at 1,500 US tech companies","1,500","1,448",DIFFERS
+status.json,boards_gone,no such key,a key,DIFFERS
+status.json,boards_read,no such key,a key,DIFFERS
+status.json,companies_hiring,no such key,a key,DIFFERS
 status.json,first_run,2026-11-04,2026-11-04,same
 status.json,last_run,2026-12-31,2026-12-31,same
 status.json,last_status,published,published,same
@@ -956,6 +1109,9 @@ status.json,companies_tracked,1500,1500,same
 "status.json, schedule",missed,0,0,same
 "status.json, schedule",pending,0,0,same
 status.json,updated_at,2026-12-31T09:29:54+00:00,2026-12-31T09:29:54+00:00,same
+data/index.json,boards_gone,no such key,a key,DIFFERS
+data/index.json,boards_read,no such key,a key,DIFFERS
+data/index.json,companies_hiring,no such key,a key,DIFFERS
 data/index.json,first_run,2026-11-04,2026-11-04,same
 data/index.json,last_published,2026-12-31,2026-12-31,same
 data/index.json,jobs_tracked,61416,61416,same
@@ -973,6 +1129,9 @@ badge jobs-tracked,open roles,"61,416","61,416",same
 badge last-run,last run,2026-12-31 published,2026-12-31 published,same
 badge missed-runs,missed runs,3,3,same
 badge rows-today,listed today,"60,937","60,937",same
+summary/weekly_open_roles_by_family.csv,rows that stand there twice,0,0,same
+summary/data_roles_weekly.csv,rows that stand there twice,0,0,same
+summary/weekly_open_roles_by_state.csv,rows that stand there twice,0,0,same
 summary/weekly_open_roles_by_family.csv,"2026-11-02 analytics_engineer, open_roles",115,115,same
 summary/weekly_open_roles_by_family.csv,"2026-11-02 analytics_engineer, new_roles",4,4,same
 summary/weekly_open_roles_by_family.csv,"2026-11-02 analytics_engineer, closed_roles",3,3,same
@@ -2197,6 +2356,7 @@ summary/weekly_open_roles_by_state.csv,2026-12-28 WA,1675,1675,same
 summary/weekly_open_roles_by_state.csv,2026-12-28 WI,59,59,same
 summary/weekly_open_roles_by_state.csv,2026-12-28 WV,105,105,same
 summary/weekly_open_roles_by_state.csv,2026-12-28 WY,2,2,same
+summary/salary_bands.csv,rows that stand there twice,0,0,same
 summary/salary_bands.csv,"all all, postings_with_salary",63312,63312,same
 summary/salary_bands.csv,"all all, p25_usd",125500.0,125500,same
 summary/salary_bands.csv,"all all, median_usd",170000.0,170000,same
@@ -3292,6 +3452,7 @@ summary/salary_bands.csv,"solutions_engineer vp_exec, p25_usd",249500.0,249500,s
 summary/salary_bands.csv,"solutions_engineer vp_exec, median_usd",277500.0,277500,same
 summary/salary_bands.csv,"solutions_engineer vp_exec, p75_usd",305250.0,305250,same
 summary/salary_bands.csv,"solutions_engineer vp_exec, share_with_salary",0.7143,0.7143,same
+summary/days_open_bands.csv,rows that stand there twice,0,0,same
 summary/days_open_bands.csv,"all 0-7, closed_postings",2375,2375,same
 summary/days_open_bands.csv,"all 0-7, share",0.2891,0.2891,same
 summary/days_open_bands.csv,"all 0-7, median_days_open",15.0,15.0,same
@@ -3742,6 +3903,7 @@ summary/days_open_bands.csv,"solutions_engineer 61-90, median_days_open",16.0,16
 summary/days_open_bands.csv,"solutions_engineer 91+, closed_postings",0,0,same
 summary/days_open_bands.csv,"solutions_engineer 91+, share",0.0,0.0000,same
 summary/days_open_bands.csv,"solutions_engineer 91+, median_days_open",16.0,16.0,same
+summary/data_roles_current.csv,rows that stand there twice,0,0,same
 summary/data_roles_current.csv,"analytics_engineer director hybrid, open_roles",1,1,same
 summary/data_roles_current.csv,"analytics_engineer director hybrid, with_salary",0,0,same
 summary/data_roles_current.csv,"analytics_engineer director hybrid, median_salary_usd",,,same
@@ -3997,6 +4159,7 @@ summary/data_roles_current.csv,"ml_engineer staff_principal remote, median_salar
 summary/data_roles_current.csv,"ml_engineer staff_principal unknown, open_roles",27,27,same
 summary/data_roles_current.csv,"ml_engineer staff_principal unknown, with_salary",8,8,same
 summary/data_roles_current.csv,"ml_engineer staff_principal unknown, median_salary_usd",262250.0,262250,same
+summary/top_companies_open_roles.csv,rows that stand there twice,0,0,same
 summary/top_companies_open_roles.csv,"SpaceX, open_postings",3680,3680,same
 summary/top_companies_open_roles.csv,"SpaceX, open_us_postings",3657,3657,same
 summary/top_companies_open_roles.csv,"Anduril Industries, open_postings",2640,2640,same
@@ -4197,6 +4360,7 @@ summary/top_companies_open_roles.csv,"OneTrust, open_postings",114,114,same
 summary/top_companies_open_roles.csv,"OneTrust, open_us_postings",66,66,same
 summary/top_companies_open_roles.csv,"Glean, open_postings",112,112,same
 summary/top_companies_open_roles.csv,"Glean, open_us_postings",91,91,same
+summary/providers.csv,rows that stand there twice,0,0,same
 summary/providers.csv,"ashby, companies",669,669,same
 summary/providers.csv,"ashby, open_postings",16881,16881,same
 summary/providers.csv,"ashby, open_us_postings",14244,14244,same
@@ -4206,10 +4370,12 @@ summary/providers.csv,"greenhouse, open_us_postings",34927,34927,same
 summary/providers.csv,"lever, companies",52,52,same
 summary/providers.csv,"lever, open_postings",2104,2104,same
 summary/providers.csv,"lever, open_us_postings",1892,1892,same
+summary/remote_mix.csv,rows that stand there twice,0,0,same
 summary/remote_mix.csv,"onsite, open_roles",35322,35322,same
 summary/remote_mix.csv,"hybrid, open_roles",14603,14603,same
 summary/remote_mix.csv,"remote, open_roles",9133,9133,same
 summary/remote_mix.csv,"unknown, open_roles",2358,2358,same
+summary/changes_today.csv,rows that stand there twice,0,0,same
 summary/changes_today.csv,"new_total, count",300,300,same
 summary/changes_today.csv,"closed_total, count",496,496,same
 summary/changes_today.csv,"most_new SpaceX, count",46,46,same
@@ -4219,6 +4385,8 @@ summary/changes_today.csv,"most_closed SpaceX, count",32,32,same
 summary/changes_today.csv,"most_closed Esri, count",15,15,same
 summary/changes_today.csv,"salary_changed, count",42,42,same
 summary/changes_today.csv,"title_changed, count",46,46,same
+summary/open_roles.json,boards_gone,no such key,a key,DIFFERS
+summary/open_roles.json,companies_hiring,no such key,a key,DIFFERS
 summary/open_roles.json,run_date,2026-12-31,2026-12-31,same
 summary/open_roles.json,open_roles,61416,61416,same
 summary/open_roles.json,listed_today,60937,60937,same
@@ -4241,10 +4409,125 @@ summary/quality.json,salaries_held_back,69,69,same
 summary/quality.json,country_unknown,1375,1375,same
 summary/quality.json,role_other,12126,12126,same
 summary/quality.json,companies_with_postings,1444,1444,same
-"README, dictionary",posting_key,001d38d84cc2895602c69c77368e9d03,001d38d84cc2895602c69c77368e9d03,same
+summary/sample_postings.csv,rows,5,5,same
+summary/sample_postings.csv,"SpaceX, company_name",SpaceX,SpaceX,same
+summary/sample_postings.csv,"SpaceX, title",Sr. ML Infrastructure Engineer,Sr. ML Infrastructure Engineer,same
+summary/sample_postings.csv,"SpaceX, role_family",ml_engineer,ml_engineer,same
+summary/sample_postings.csv,"SpaceX, location","Palo Alto, CA","Palo Alto, CA",same
+summary/sample_postings.csv,"SpaceX, remote_type",onsite,onsite,same
+summary/sample_postings.csv,"SpaceX, salary_min_usd_annual",180000.0,180000.0,same
+summary/sample_postings.csv,"SpaceX, salary_max_usd_annual",330000.0,330000.0,same
+summary/sample_postings.csv,"SpaceX, first_seen",2026-11-30,2026-11-30,same
+summary/sample_postings.csv,"SpaceX, job_url",https://boards.greenhouse.io/spacex/jobs/8946087002?gh_jid=8946087002,https://boards.greenhouse.io/spacex/jobs/8946087002?gh_jid=8946087002,same
+summary/sample_postings.csv,"Anduril Industries, company_name",Anduril Industries,Anduril Industries,same
+summary/sample_postings.csv,"Anduril Industries, title",AI Engineer,AI Engineer,same
+summary/sample_postings.csv,"Anduril Industries, role_family",ml_engineer,ml_engineer,same
+summary/sample_postings.csv,"Anduril Industries, location","Costa Mesa, CA","Costa Mesa, CA",same
+summary/sample_postings.csv,"Anduril Industries, remote_type",onsite,onsite,same
+summary/sample_postings.csv,"Anduril Industries, salary_min_usd_annual",220000.0,220000.0,same
+summary/sample_postings.csv,"Anduril Industries, salary_max_usd_annual",292000.0,292000.0,same
+summary/sample_postings.csv,"Anduril Industries, first_seen",2026-12-11,2026-12-11,same
+summary/sample_postings.csv,"Anduril Industries, job_url",https://boards.greenhouse.io/andurilindustries/jobs/5323334007?gh_jid=5323334007,https://boards.greenhouse.io/andurilindustries/jobs/5323334007?gh_jid=5323334007,same
+summary/sample_postings.csv,"OpenAI, company_name",OpenAI,OpenAI,same
+summary/sample_postings.csv,"OpenAI, title","Machine Learning Engineer, Monetization AI/ML","Machine Learning Engineer, Monetization AI/ML",same
+summary/sample_postings.csv,"OpenAI, role_family",ml_engineer,ml_engineer,same
+summary/sample_postings.csv,"OpenAI, location","San Francisco, CA","San Francisco, CA",same
+summary/sample_postings.csv,"OpenAI, remote_type",onsite,onsite,same
+summary/sample_postings.csv,"OpenAI, salary_min_usd_annual",381000.0,381000.0,same
+summary/sample_postings.csv,"OpenAI, salary_max_usd_annual",555000.0,555000.0,same
+summary/sample_postings.csv,"OpenAI, first_seen",2026-11-04,2026-11-04,same
+summary/sample_postings.csv,"OpenAI, job_url",https://jobs.ashbyhq.com/openai/80f9f564-d789-47bc-91c3-3babf5a1a33d,https://jobs.ashbyhq.com/openai/80f9f564-d789-47bc-91c3-3babf5a1a33d,same
+summary/sample_postings.csv,"Anthropic, company_name",Anthropic,Anthropic,same
+summary/sample_postings.csv,"Anthropic, title","ML/Research Engineer, Safeguards","ML/Research Engineer, Safeguards",same
+summary/sample_postings.csv,"Anthropic, role_family",ml_engineer,ml_engineer,same
+summary/sample_postings.csv,"Anthropic, location","San Francisco, CA","San Francisco, CA",same
+summary/sample_postings.csv,"Anthropic, remote_type",hybrid,hybrid,same
+summary/sample_postings.csv,"Anthropic, salary_min_usd_annual",350000.0,350000.0,same
+summary/sample_postings.csv,"Anthropic, salary_max_usd_annual",500000.0,500000.0,same
+summary/sample_postings.csv,"Anthropic, first_seen",2026-11-04,2026-11-04,same
+summary/sample_postings.csv,"Anthropic, job_url",https://job-boards.greenhouse.io/anthropic/jobs/4949336008,https://job-boards.greenhouse.io/anthropic/jobs/4949336008,same
+summary/sample_postings.csv,"Databricks, company_name",Databricks,Databricks,same
+summary/sample_postings.csv,"Databricks, title",AI Engineer – Forward Deployed Engineering (AI FDE),AI Engineer – Forward Deployed Engineering (AI FDE),same
+summary/sample_postings.csv,"Databricks, role_family",ml_engineer,ml_engineer,same
+summary/sample_postings.csv,"Databricks, location",United States,United States,same
+summary/sample_postings.csv,"Databricks, remote_type",unknown,unknown,same
+summary/sample_postings.csv,"Databricks, salary_min_usd_annual",182000.0,182000.0,same
+summary/sample_postings.csv,"Databricks, salary_max_usd_annual",250208.0,250208.0,same
+summary/sample_postings.csv,"Databricks, first_seen",2026-12-15,2026-12-15,same
+summary/sample_postings.csv,"Databricks, job_url",https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002,https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002,same
+summary/example_posting.json,posting_key,001d38d84cc2895602c69c77368e9d03,001d38d84cc2895602c69c77368e9d03,same
+summary/example_posting.json,provider,greenhouse,greenhouse,same
+summary/example_posting.json,board,spacex,spacex,same
+summary/example_posting.json,company_id,c12f2c9978352e68245fc9c25bf9d15e,c12f2c9978352e68245fc9c25bf9d15e,same
+summary/example_posting.json,company_name,SpaceX,SpaceX,same
+summary/example_posting.json,posting_id,8958643002,8958643002,same
+summary/example_posting.json,title,Product Growth Lead (Starlink),Product Growth Lead (Starlink),same
+summary/example_posting.json,role_family,marketing,marketing,same
+summary/example_posting.json,seniority,senior,senior,same
+summary/example_posting.json,seniority_source,title,title,same
+summary/example_posting.json,department,Starlink Consumer,Starlink Consumer,same
+summary/example_posting.json,location_raw,"Redmond, WA","Redmond, WA",same
+summary/example_posting.json,country_code,US,US,same
+summary/example_posting.json,state_code,WA,WA,same
+summary/example_posting.json,city,Redmond,Redmond,same
+summary/example_posting.json,remote_type,onsite,onsite,same
+summary/example_posting.json,employment_type,unknown,unknown,same
+summary/example_posting.json,salary_min,82000.0,82000.0,same
+summary/example_posting.json,salary_max,120000.0,120000.0,same
+summary/example_posting.json,salary_currency,USD,USD,same
+summary/example_posting.json,salary_period,year,year,same
+summary/example_posting.json,salary_min_annual,82000.0,82000.0,same
+summary/example_posting.json,salary_max_annual,120000.0,120000.0,same
+summary/example_posting.json,salary_min_usd_annual,82000.0,82000.0,same
+summary/example_posting.json,salary_max_usd_annual,120000.0,120000.0,same
+summary/example_posting.json,salary_source,description,description,same
+summary/example_posting.json,fx_rate_date,2026-11-23,2026-11-23,same
+summary/example_posting.json,job_url,https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002,https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002,same
+summary/example_posting.json,published_at,2026-11-23 16:32:36+00:00,2026-11-23 16:32:36+00:00,same
+summary/example_posting.json,first_seen,2026-11-23,2026-11-23,same
+summary/example_posting.json,last_seen,2026-12-31,2026-12-31,same
+summary/example_posting.json,closed_on,None,None,same
+summary/example_posting.json,close_confirmed_on,None,None,same
+summary/example_posting.json,is_open,True,True,same
+summary/example_posting.json,days_open,39,39,same
+summary/example_posting.json,left_censored,False,False,same
+summary/example_posting.json,version_count,2,2,same
+summary/example_posting.json,taxonomy_version,2026-12-29,2026-12-29,same
+summary/example_posting.json,board_gone_on,None,None,same
+"README, real rows","SpaceX, company",SpaceX,SpaceX,same
+"README, real rows","SpaceX, title",Sr. ML Infrastructure Engineer,Sr. ML Infrastructure Engineer,same
+"README, real rows","SpaceX, place","Palo Alto, CA","Palo Alto, CA",same
+"README, real rows","SpaceX, work type",On-site,On-site,same
+"README, real rows","SpaceX, pay","$180,000 to $330,000","$180,000 to $330,000",same
+"README, real rows","SpaceX, first seen",2026-11-30,2026-11-30,same
+"README, real rows","Anduril Industries, company",Anduril Industries,Anduril Industries,same
+"README, real rows","Anduril Industries, title",AI Engineer,AI Engineer,same
+"README, real rows","Anduril Industries, place","Costa Mesa, CA","Costa Mesa, CA",same
+"README, real rows","Anduril Industries, work type",On-site,On-site,same
+"README, real rows","Anduril Industries, pay","$220,000 to $292,000","$220,000 to $292,000",same
+"README, real rows","Anduril Industries, first seen",2026-12-11,2026-12-11,same
+"README, real rows","OpenAI, company",OpenAI,OpenAI,same
+"README, real rows","OpenAI, title","Machine Learning Engineer, Monetization AI/ML","Machine Learning Engineer, Monetization AI/ML",same
+"README, real rows","OpenAI, place","San Francisco, CA","San Francisco, CA",same
+"README, real rows","OpenAI, work type",On-site,On-site,same
+"README, real rows","OpenAI, pay","$381,000 to $555,000","$381,000 to $555,000",same
+"README, real rows","OpenAI, first seen",2026-11-04,2026-11-04,same
+"README, real rows","Anthropic, company",Anthropic,Anthropic,same
+"README, real rows","Anthropic, title","ML/Research Engineer, Safeguards","ML/Research Engineer, Safeguards",same
+"README, real rows","Anthropic, place","San Francisco, CA","San Francisco, CA",same
+"README, real rows","Anthropic, work type",Hybrid,Hybrid,same
+"README, real rows","Anthropic, pay","$350,000 to $500,000","$350,000 to $500,000",same
+"README, real rows","Anthropic, first seen",2026-11-04,2026-11-04,same
+"README, real rows","Databricks, company",Databricks,Databricks,same
+"README, real rows","Databricks, title",AI Engineer – Forward Deployed Engineering (AI…,AI Engineer – Forward Deployed Engineering (AI…,same
+"README, real rows","Databricks, place",United States,United States,same
+"README, real rows","Databricks, work type",Not stated,Not stated,same
+"README, real rows","Databricks, pay","$182,000 to $250,208","$182,000 to $250,208",same
+"README, real rows","Databricks, first seen",2026-12-15,2026-12-15,same
+"README, dictionary",posting_key,`001d38d84cc2…`,`001d38d84cc2…`,same
 "README, dictionary",provider,greenhouse,greenhouse,same
 "README, dictionary",board,spacex,spacex,same
-"README, dictionary",company_id,c12f2c9978352e68245fc9c25bf9d15e,c12f2c9978352e68245fc9c25bf9d15e,same
+"README, dictionary",company_id,`c12f2c997835…`,`c12f2c997835…`,same
 "README, dictionary",company_name,SpaceX,SpaceX,same
 "README, dictionary",posting_id,8958643002,8958643002,same
 "README, dictionary",title,Product Growth Lead (Starlink),Product Growth Lead (Starlink),same
@@ -4258,43 +4541,29 @@ summary/quality.json,companies_with_postings,1444,1444,same
 "README, dictionary",city,Redmond,Redmond,same
 "README, dictionary",remote_type,onsite,onsite,same
 "README, dictionary",employment_type,unknown,unknown,same
-"README, dictionary",salary_min,82000.0,82000.0,same
-"README, dictionary",salary_max,120000.0,120000.0,same
+"README, dictionary",salary_min,82000,82000,same
+"README, dictionary",salary_max,120000,120000,same
 "README, dictionary",salary_currency,USD,USD,same
 "README, dictionary",salary_period,year,year,same
-"README, dictionary",salary_min_annual,82000.0,82000.0,same
-"README, dictionary",salary_max_annual,120000.0,120000.0,same
-"README, dictionary",salary_min_usd_annual,82000.0,82000.0,same
-"README, dictionary",salary_max_usd_annual,120000.0,120000.0,same
+"README, dictionary",salary_min_annual,82000,82000,same
+"README, dictionary",salary_max_annual,120000,120000,same
+"README, dictionary",salary_min_usd_annual,82000,82000,same
+"README, dictionary",salary_max_usd_annual,120000,120000,same
 "README, dictionary",salary_source,description,description,same
 "README, dictionary",fx_rate_date,2026-11-23,2026-11-23,same
-"README, dictionary",job_url,https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002,https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002,same
+"README, dictionary",job_url,[link](https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002),[link](https://boards.greenhouse.io/spacex/jobs/8958643002?gh_jid=8958643002),same
 "README, dictionary",published_at,2026-11-23 16:32:36+00:00,2026-11-23 16:32:36+00:00,same
 "README, dictionary",first_seen,2026-11-23,2026-11-23,same
 "README, dictionary",last_seen,2026-12-31,2026-12-31,same
-"README, dictionary",closed_on,None,None,same
-"README, dictionary",close_confirmed_on,None,None,same
-"README, dictionary",is_open,True,True,same
+"README, dictionary",closed_on,empty while the job is open,empty while the job is open,same
+"README, dictionary",close_confirmed_on,empty while the job is open,empty while the job is open,same
+"README, dictionary",is_open,true,true,same
 "README, dictionary",days_open,39,39,same
-"README, dictionary",left_censored,False,False,same
+"README, dictionary",left_censored,false,false,same
 "README, dictionary",version_count,2,2,same
 "README, dictionary",taxonomy_version,2026-12-29,2026-12-29,same
-"README, dictionary",board_gone_on,None,None,same
-"README, real rows",company,SpaceX,SpaceX,same
-"README, real rows","SpaceX, pay","$180,000 to $330,000","$180,000 to $330,000",same
-"README, real rows","SpaceX, first seen",2026-11-30,2026-11-30,same
-"README, real rows",company,Anduril Industries,Anduril Industries,same
-"README, real rows","Anduril Industries, pay","$220,000 to $292,000","$220,000 to $292,000",same
-"README, real rows","Anduril Industries, first seen",2026-12-11,2026-12-11,same
-"README, real rows",company,OpenAI,OpenAI,same
-"README, real rows","OpenAI, pay","$381,000 to $555,000","$381,000 to $555,000",same
-"README, real rows","OpenAI, first seen",2026-11-04,2026-11-04,same
-"README, real rows",company,Anthropic,Anthropic,same
-"README, real rows","Anthropic, pay","$350,000 to $500,000","$350,000 to $500,000",same
-"README, real rows","Anthropic, first seen",2026-11-04,2026-11-04,same
-"README, real rows",company,Databricks,Databricks,same
-"README, real rows","Databricks, pay","$182,000 to $250,208","$182,000 to $250,208",same
-"README, real rows","Databricks, first seen",2026-12-15,2026-12-15,same
+"README, dictionary",board_gone_on,empty,empty,same
+"README, dictionary",fields of the table,39,39,same
 "README, real rows",SpaceX: the best paid data role of one of the companies with the most open roles,True,True,same
 "README, real rows",Anduril Industries: the best paid data role of one of the companies with the most open roles,True,True,same
 "README, real rows",OpenAI: the best paid data role of one of the companies with the most open roles,True,True,same
@@ -4376,9 +4645,9 @@ README.md,within 48 hours,within 48 hours,,fixed
 README.md,daily runs delivered so far: 55 of 58,55,55,same
 README.md,daily runs delivered so far: 55 of 58,58,58,same
 README.md,"over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",14,14,same
-README.md,"over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",1.7,1.7,same
+README.md,"over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",1.7,5.9,DIFFERS
 README.md,"over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",9.5,9.5,same
-README.md,"over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",6.9,6.9,same
+README.md,"over the last 14 days, 1.7 to 9.5 hours late (median 6.9 hours)",6.9,7.2,DIFFERS
 README.md,run was on 2026-12-31,2026-12-31,2026-12-31,same
 README.md,07:41 UTC,07:41 UTC,,fixed
 README.md,run of 2026-12-31,2026-12-31,2026-12-31,same
@@ -4409,6 +4678,13 @@ docs/dataset-card.md,"the 1,500 were chosen by a documented rule","1,500","1,500
 docs/dataset-card.md,within 24 hours,within 24 hours,,fixed
 docs/dataset-card.md,CC BY-NC 4.0,CC BY-NC 4.0,,fixed
 docs/dataset-card.md,Noncommercial License 1.0.0,Noncommercial License 1.0.0,,fixed
+assets,hero.svg,there,there,same
+assets,hero-square.svg,there,there,same
+assets,pipeline.svg,there,there,same
+assets,maintenance-loop.svg,there,there,same
+assets,data-roles.svg,there,there,same
+assets,dbt-lineage.svg,there,there,same
+assets,dashboard.png,there,there,same
 data-roles.svg,"Data engineer, open",383,383,same
 data-roles.svg,"Data engineer, pay",$190k,$190k,same
 data-roles.svg,"Analytics engineer, open",94,94,same
@@ -4476,21 +4752,19 @@ hero.svg,"at 1,500 US tech companies","1,500","1,448",DIFFERS
 hero.svg,checked every day · latest run 2026-12-31,2026,,not checked
 hero.svg,hecked every day · latest run 2026-12-31,12,,not checked
 hero.svg,ked every day · latest run 2026-12-31,31,,not checked
-maintenance-loop.svg,"1,461 of 1,500 job boards read","1,461","1,461",same
-maintenance-loop.svg,"1,461 of 1,500 job boards read","1,500","1,465",DIFFERS
 maintenance-loop.svg,the latest 14 of 64; 2 held or failed so far,14,14,same
 maintenance-loop.svg,the latest 14 of 64; 2 held or failed so far,64,64,same
 maintenance-loop.svg,the latest 14 of 64; 2 held or failed so far,2,2,same
+maintenance-loop.svg,"text of docs/incidents.md: One job ad wrote its salary as ""140.000.00"".","One job ad wrote its salary as ""140.000.00"".",,not checked
+maintenance-loop.svg,text of docs/incidents.md: The salary reader did not expect that format and stopped the,The salary reader did not expect that format and stopped the whole first run.,,not checked
+maintenance-loop.svg,text of docs/incidents.md: One odd ad can only skip itself and can never stop a run aga,One odd ad can only skip itself and can never stop a run again.,,not checked
+maintenance-loop.svg,text of docs/incidents.md: A test guards it.,A test guards it.,,not checked
+maintenance-loop.svg,"1,461 of 1,500 job boards read","1,461","1,461",same
+maintenance-loop.svg,"1,461 of 1,500 job boards read","1,500","1,465",DIFFERS
 maintenance-loop.svg,run (2026-12-31,2026-12-31,2026-12-31,same
-maintenance-loop.svg,"re per pipeline run, . Incident 2026-11-04: One job ad wrote its salary",2026,,not checked
-maintenance-loop.svg,"r pipeline run, . Incident 2026-11-04: One job ad wrote its salary as",11,,not checked
-maintenance-loop.svg,"ipeline run, . Incident 2026-11-04: One job ad wrote its salary as ""1",04,,not checked
-maintenance-loop.svg,"4: One job ad wrote its salary as ""140.000.00"". The salary reader did not exp",140.000,,not checked
-maintenance-loop.svg,"ob ad wrote its salary as ""140.000.00"". The salary reader did not expect",00,,not checked
 maintenance-loop.svg,"64 runs so far, 2 held or failed",64,64,same
 maintenance-loop.svg,"64 runs so far, 2 held or failed",2,2,same
-maintenance-loop.svg,"One job ad wrote its salary as ""140.000.00"".",140.000,,not checked
-maintenance-loop.svg,"ob ad wrote its salary as ""140.000.00"".",00,,not checked
+maintenance-loop.svg,"text of docs/incidents.md: One job ad wrote its salary as ""140.000.00"".","One job ad wrote its salary as ""140.000.00"".",,not checked
 maintenance-loop.svg,"1,461 of 1,500","1,461","1,461",same
 maintenance-loop.svg,"1,461 of 1,500","1,500","1,465",DIFFERS
 maintenance-loop.svg,· 2026-12-31,2026-12-31,2026-12-31,same
@@ -4499,4 +4773,6 @@ pipeline.svg,"1,500 job boards, about 10 minutes, once",10,10,same
 pipeline.svg,3 job boards,3,3,same
 pipeline.svg,"1,500 boards · about 10 min","1,500","1,461",DIFFERS
 pipeline.svg,"1,500 boards · about 10 min",10,10,same
-dashboard.png,"a picture of the page, made on Mondays",,,not checked
+dashboard.png,"a picture of the page, made on Mondays: no program reads it here",,,not checked
+social-preview.png,the picture of a link to the repository: no program reads it here,,,not checked
+media,the video shows the numbers of the day on which it was made,,,not checked
