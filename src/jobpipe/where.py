@@ -196,7 +196,11 @@ _LANGUAGES = frozenset({"german", "spanish", "french", "dutch", "polish", "irish
 
 @lru_cache(maxsize=200_000)
 def _spans(sentence: str) -> tuple[Span, ...]:
-    known = {m.end(): (m.start(), NAMES[m[0].lower()]) for m in _WORDS.finditer(sentence)}
+    known = {  # "I" with a dot matches "i", and its small letter is none of ours
+        m.end(): (m.start(), code)
+        for m in _WORDS.finditer(sentence)
+        if (code := NAMES.get(m[0].lower()))
+    }
     towns = _towns(sentence, known)
     found = [(start, end, code) for end, (start, code) in known.items() if code]
     found += [(start, start + len(code.split(":")[-1]), code) for start, code in towns]
@@ -290,20 +294,23 @@ def sentences(description: str | None) -> list[str]:
     text = _FLAG.sub(_country_of, text)
     text = _POINT.sub(lambda m: _POINTS[m[1]], _SPACE.sub(" ", text))
     out: list[str] = []
-    heading = ""
+    heading, room = "", 0  # the lines below a heading that may belong to it
     for line in text.split("\n"):
         clean = " ".join(line.split())
         if len(clean) < 2:
             continue
-        if heading and len(clean) < 60 and not may_say_where(clean):
+        if heading and (len(clean) <= 3 or (room and len(clean) < 60 and not may_say_where(clean))):
             out.append(f"{heading}: {clean}")  # "We hire in:", and below it "TX"
+            room -= len(clean) > 3
             continue
         kept = _SHORT.sub("\\1\x01", clean)
         out += [s for part in _END.split(kept) if (s := part.replace("\x01", ".").strip())]
         if _HEADS_A_LIST.search(clean):
-            heading = clean.rstrip(" :.")
+            heading, room = clean.rstrip(" :."), 3 if clean.endswith((":", "in", "of")) else 1
         elif len(clean) >= 60 or not names(clean):
             heading = ""
+        else:
+            room = 0
     return out
 
 
@@ -1095,8 +1102,8 @@ def _only_papers(s: str, named: tuple[str, ...]) -> bool:
 
 
 _DIGITS = re.compile(
-    r"(?<!utc)(?<!gmt)(?<![\d+-])\d+(?![\d,.]*\s?(?:\w+\s)?(?:states|countries|miles?|mi|km|provinces"
-    r"|cities|hours?|minutes?|mins?)\b)(?!\d)"
+    r"((?:utc|gmt)\s?[+-]?\s?\d+|\d[\d,.]*\+?\s?(?:-\s?\d+\s?)?(?:(?!per\b)\w+\s)?"
+    r"(?:states|countries|provinces|cities|miles?|mi|km|hours?|minutes?|mins?)\b)|\d+"
 )
 
 
@@ -1104,7 +1111,7 @@ def fingerprint(board: str, sentence: str) -> str:
     """Twelve characters for a sentence of a board, all of it. Digits do not count, so that "3
     days" and "4 days", or the pay of the next job, need no second reading; but "50 states" and
     "38 states", "20 miles" and "UTC+2" say another thing than their like."""
-    form = _DIGITS.sub("#", " ".join(sentence.lower().split()))
+    form = _DIGITS.sub(lambda m: m[1] or "#", " ".join(sentence.lower().split()))
     return hashlib.sha256(f"{board}\n{form}".encode()).hexdigest()[:12]
 
 
