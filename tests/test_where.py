@@ -225,8 +225,11 @@ def test_a_sentence_whose_end_nobody_has_seen_is_never_harmless() -> None:
     assert mark("The role is based in the US, where we build good tools") == "?=US"
 
 
-def test_a_sentence_with_an_address_is_never_kept() -> None:
-    assert not where.may_say_where("Write to jane@acme.example if you live in Texas.")
+def test_no_address_is_kept_and_its_sentence_is() -> None:
+    ad = "<p>Write to jane.doe+jobs@acme.example.com if you live in Texas. We meet @ home.</p>"
+    kept = where.sentences(ad)
+    assert kept == ["Write to if you live in Texas.", "We meet @ home."]
+    assert where.marks(BOARD, kept)
     assert where.may_say_where("You must live in Texas.")
     assert not where.may_say_where("You will build great software.")
 
@@ -290,6 +293,59 @@ def test_a_long_sentence_costs_no_time() -> None:
         where.sentences(f"<p>{text}</p>")
         where.may_say_where(text)
     assert time.monotonic() - start < 5
+
+
+@pytest.mark.parametrize("joint", [*"-./&()'’", "a-", "a.", "(a", "- ", "a/b "])
+def test_a_ruled_line_costs_no_time(joint: str) -> None:
+    """Dots and dashes that lead from a word to the next one: with two ways to cut them, one such
+    line held up the whole run for hours."""
+    import time
+
+    start = time.process_time()
+    for head in (
+        "This role ",
+        "You ",
+        "Hiring ",
+        "Must be ",
+        "Not able ",
+        "Authorized ",
+        "Any ",
+        "",
+    ):
+        for tail in ("", "Remote", "Texas"):
+            where.mark(BOARD, head + joint * 300 + tail)
+    assert time.process_time() - start < 5
+
+
+@pytest.mark.parametrize(
+    "piece", ["<", "<p ", "&lt;", "<!--", '<a href="', "<p>", "&amp;", "U.S. "]
+)
+def test_broken_markup_costs_no_time(piece: str) -> None:
+    import time
+
+    start = time.process_time()
+    where.sentences(piece * 30_000)
+    assert time.process_time() - start < 5
+
+
+def test_a_line_break_in_the_source_of_a_page_cuts_no_sentence() -> None:
+    assert where.sentences("<p>You must live in\nUtah.</p>\n<p>Pay</p>") == [
+        "You must live in Utah.",
+        "Pay",
+    ]
+    assert where.sentences("Remote, US\nPay: good") == ["Remote, US", "Pay: good"]
+
+
+def test_a_sign_for_less_than_swallows_nothing() -> None:
+    ad = "<p>Travel: <10% of the time</p><p>You live in Utah.</p><p>Size > 5</p>"
+    assert where.sentences(ad) == ["Travel: <10% of the time", "You live in Utah.", "Size > 5"]
+
+
+def test_an_ad_that_cannot_be_read_to_its_end_is_an_error() -> None:
+    assert where.sentences("<style>p {}</style>You live in Utah.") == ["You live in Utah."]
+    for ad in ("Remote. <script>You must live in Utah.", "a" * (where.MAX_AD + 1)):
+        with pytest.raises(ValueError, match="without an end|characters"):
+            where.sentences(ad)
 
 
 @pytest.mark.parametrize(

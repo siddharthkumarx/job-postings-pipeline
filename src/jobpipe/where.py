@@ -37,6 +37,7 @@ from jobpipe.geo import COUNTRIES, NON_US_CITIES, US_CITIES, US_STATES
 RULES = 1  # goes up with every change that can change a mark
 MAX_MARKS = 40
 MAX_SENTENCE = 700
+MAX_AD = 500_000  # the longest of 10,124 ads had 20,274 letters of text
 
 # ---------------------------------------------------------------- names of places
 
@@ -228,12 +229,13 @@ def _without_names(sentence: str, blank: str) -> str:
 
 # ---------------------------------------------------------------- the text, cut into sentences
 
-_SCRIPT = re.compile(r"(?is)<(script|style)\b.*?</\1>")
+_SCRIPT = re.compile(r"(?is)<(script|style)\b.*?(</\1>|\Z)")
 _BREAK = re.compile(
-    r"(?i)<(?:br|/?(?:p|div|li|ul|ol|h\d|tr|td|th|table|section|blockquote))\b[^>]*>"
+    r"(?i)<(?:br|/?(?:p|div|li|ul|ol|h\d|tr|td|th|table|section|blockquote))\b[^<>]*>"
 )
-_TAG = re.compile(r"<[^>]+>")
+_TAG = re.compile(r"<[/!?A-Za-z][^<>]*>")  # "travel <10%, team >5" is no tag
 _SPACE = re.compile(r"[^\S\n]+|[\u200b\ufeff]+")
+_ADDRESS = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")  # it can name a person
 _SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "•": "\n"})
 _SHORT = re.compile(
     r"(?i)\b(U\.S\.A|U\.S|U\.K|D\.C|Inc|Ltd|Co|Corp|e\.g|i\.e|etc|vs|St|No|approx|incl|a\.m|p\.m"
@@ -242,15 +244,27 @@ _SHORT = re.compile(
 _END = re.compile(r"(?<=[.!?;])\s+(?=[A-Z\"'(*\d])")
 
 
+def _no_script(found: re.Match[str]) -> str:
+    if not found[2]:
+        raise ValueError("a script without an end: what stands behind it would be lost")
+    return " "
+
+
 def sentences(description: str | None) -> list[str]:
-    """The lines and sentences of an ad, HTML or plain, escaped once or twice."""
+    """The lines and sentences of an ad, HTML or plain, escaped once or twice, without its mail
+    addresses. An ad that is too long, or broken so that a part of it would be lost, is an error:
+    nobody has read it."""
     if not description:
         return []
-    text = html.unescape(description) if "&lt;" in description else description
-    if not _TAG.search(text):
-        text = text.replace("\n", "<br>")
-    text = _TAG.sub("", _BREAK.sub("\n", _SCRIPT.sub(" ", text)))
-    text = _SPACE.sub(" ", html.unescape(text).translate(_SAME))
+    if len(description) > MAX_AD:
+        raise ValueError(f"an ad of {len(description)} characters")
+    escaped = "&lt;" in description and not _TAG.search(description)  # Greenhouse sends it so
+    text = html.unescape(description) if escaped else description
+    if _TAG.search(text):
+        text = text.replace("\n", " ")  # what it is in HTML; in a plain text it ends a line
+    text = _TAG.sub("", _BREAK.sub("\n", _SCRIPT.sub(_no_script, text)))
+    text = _ADDRESS.sub(" ", html.unescape(text).translate(_SAME))
+    text = _SPACE.sub(" ", text)
     out: list[str] = []
     for line in text.split("\n"):
         clean = " ".join(line.split())
@@ -274,11 +288,8 @@ _NET = re.compile(
 
 
 def may_say_where(sentence: str) -> bool:
-    """False for a sentence that needs no second look. A sentence with an address in it is left
-    out: it can name a person."""
-    return "@" not in sentence and bool(
-        _NET.search(sentence) or _STATES.search(sentence) or names(sentence)
-    )
+    """False for a sentence that needs no second look."""
+    return bool(_NET.search(sentence) or _STATES.search(sentence) or names(sentence))
 
 
 # ---------------------------------------------------------------- which sentences count
@@ -298,7 +309,30 @@ _IS_AT = (
     r"|domiciled|remote(?:ly)?|work(?:s|ing)?\s+(?:remote(?:ly)?|from|in|within|out\s+of|on-?site"
     r"|hybrid))"
 )
-_GAP = r"(?:\W+[\w'’&./()-]+)"
+
+
+# Words between two parts of a pattern. Every text can be cut into them in one way only: written
+# as "gap, word, gap, word" with a dash in both, a line such as "This role ------------" in some
+# old form took hours, and with it the whole day. "in-house" and "his/her" are one word here, or
+# two where the second one is what the pattern looks for.
+def _word(joint: str) -> str:
+    return rf"\w++(?:[{joint}]++\w++)*+"
+
+
+def _up_to(n: int) -> str:
+    """A gap, and at most ``n`` words with the gaps behind them."""
+    joint = "'’&./()-"
+    word = rf"\W++{_word(joint)}"
+    return (
+        rf"(?:(?:{word}){{0,{n - 1}}}?\W++(?:\w++[{joint}]++)*?"
+        rf"|(?:{word}){{{n}}}\W++)"
+    )
+
+
+_FOUR_WORDS = (  # at most four, at the head of a line
+    rf"\W*+(?:(?:{_word("/&'’-")}\W++){{0,3}}?(?:\w++[/&'’-]++)*?"
+    rf"|(?:{_word("/&'’-")}\W++){{4}})"
+)
 
 # A first look: any word that can have to do with where one works.
 _FIRST = re.compile(
@@ -420,20 +454,20 @@ _FILL = re.compile(
 # A sentence that states where the person for this job lives, works from or may be hired.
 _STATES_IT = re.compile(
     rf"""
-    \b{_PERSON}\b{_GAP}{{0,9}}?\W+(?:{_IS_AT}|from|outside|in\s+(?:the|one|any|our|other|these|those
+    \b{_PERSON}\b{_up_to(9)}(?:{_IS_AT}|from|outside|in\s+(?:the|one|any|our|other|these|those
       |this|either|certain|select|specific|a|an|\W*[A-Z]))\b
-  | \b{_JOB}\b{_GAP}{{0,12}}?\W+(?:remote(?:ly)?|based|located|open|available|hybrid|on-?site|onsite
+  | \b{_JOB}\b{_up_to(12)}(?:remote(?:ly)?|based|located|open|available|hybrid|on-?site|onsite
       |in-?person|in-?office|office-?based|home-?based|field-?based|approved|eligible|restricted
       |limited|from|sits?|performed|within|requires?|can\s+be)\b
-  | ^\W*(?:[\w/&'’-]+\W+){{0,4}}?(?:locations?|location\s+requirements?|based|located|remote
+  | ^{_FOUR_WORDS}(?:locations?|location\s+requirements?|based|located|remote
       |remotely|hybrid|on-?site|onsite|in-?office|in-?person|reside|residency|live|lives|must|open
       |geograph\w*|territor(?:y|ies)|regions?|states?|countries|country|where|residents?)\b
   | \b(?:hir(?:e|es|ing)|recruit(?:ing)?|employ|onboard|accept(?:ing|ed)?|consider(?:ing|ed)?)\b
-      {_GAP}{{0,7}}?\W+(?:in|from|within|across|outside|based|located|remote(?:ly)?|states?
+      {_up_to(7)}(?:in|from|within|across|outside|based|located|remote(?:ly)?|states?
       |countries|residing|living)\b
   | \b(?:prefer(?:red|ence|ences|ably)?|ideal(?:ly)?|strongly|priority)\b
   | \b(?:must|need\s+to|needs\s+to|required\s+to|have\s+to|able\s+to|willing(?:ness)?\s+to
-      |expected\s+to|open\s+to|happy\s+to|comfortable)\b{_GAP}{{0,5}}?\W+(?:based|located|resid\w+
+      |expected\s+to|open\s+to|happy\s+to|comfortable)\b{_up_to(5)}(?:based|located|resid\w+
       |live|living|sit|relocat\w+|commut\w+|office|on-?site|onsite|in-?person|hybrid|within
       |work(?:ing)?\s+(?:from|in|within|out))\b
   | \b(?:relocat\w*|commut(?:e|ing|able|er)|domiciled|proximity|vicinity|airport
@@ -442,11 +476,11 @@ _STATES_IT = re.compile(
       |kilomet\w+|minutes?|mins?|hours?|office|offices|hub|hubs|hq|headquarters|airport|metro|city
       |cities|area|location|locations|site)\b
   | \b(?:not|un)\s*(?:able|currently|open|hiring|available|eligible|considering|accepting)\b
-      {_GAP}{{0,8}}?\W+(?:in|from|to\s+(?:hire|employ|consider|accept|residents?))\b
+      {_up_to(8)}(?:in|from|to\s+(?:hire|employ|consider|accept|residents?))\b
   | \b(?:only|except(?:ion|ions|ing|ed)?|exclud(?:e|es|ing|ed)|exclusions?|excluding|exclusively
       |limited\s+to|restricted\s+to|outside(?:\s+of)?|other\s+than)\b
   | \b(?:authori[sz]ed|authori[sz]ation|eligible|eligibility|right|legally|permitted|permit|visas?)
-      \b{_GAP}{{0,6}}?\W+(?:work|employment|works)\b
+      \b{_up_to(6)}(?:work|employment|works)\b
   | \b(?:citizens?|citizenship|permanent\s+residen\w+|green\s+card)\b
   | \b(?:days?|x|times)\s*(?:a|per|each|/|in|on-?site|in-?office|from)\s*(?:the\s+)?(?:week|office
       |site|hub|month)\b | \b\d\s*(?:-|to)?\s*\d?\s*days?\b
@@ -459,7 +493,7 @@ _STATES_IT = re.compile(
       |regions|cities|metros?|hubs?|areas|jurisdictions|state|country|time\s?zones?)\b
   | \btime\s?-?zones?\b | -based\s+(?:role|position|job|candidates?|applicants?|remote|opportunity
       |opening|only|employees?|individuals?|hire|hires|talent|person|contractors?|folks)
-  | \bany(?:where)?\b{_GAP}{{0,4}}?\W+(?:in|within|across|country|state|location)\b
+  | \bany(?:where)?\b{_up_to(4)}(?:in|within|across|country|state|location)\b
     """,
     _X,
 )
@@ -536,9 +570,9 @@ _ASKS = re.compile(
 )
 # "Where: remote, worldwide": a line that names the whole world.
 _WHOLE_WORLD = re.compile(
-    r"\W*(?:(?:job|work|role)\s+)?(?:locations?\b\W*)?(?:(?:100\s?%|fully|open)\s+)?"
-    r"(?:remote(?:ly)?\b)?\W*(?:from\s+)?(?:global(?:ly)?|worldwide|international(?:ly)?"
-    r"|anywhere(?:\s+in\s+the\s+world)?)\b\W*(?:remote\b)?\W*",
+    r"\W*+(?:(?:job|work|role)\s+)?(?:locations?\b\W*+)?(?:(?:100\s?%|fully|open)\s+)?"
+    r"(?:remote(?:ly)?\b)?\W*+(?:from\s+)?(?:global(?:ly)?|worldwide|international(?:ly)?"
+    r"|anywhere(?:\s+in\s+the\s+world)?)\b\W*+(?:remote\b)?\W*+",
     re.IGNORECASE,
 )
 # The pay for this job in another country: "France | Remote: salary range".
