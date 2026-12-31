@@ -716,7 +716,7 @@ def render(
 {_downloads(files.get("months", []))}
 <p>Free for non-commercial use under <a href="{REPO_URL}/blob/main/LICENSE-DATA.md">CC BY-NC 4.0</a>, with attribution to SteadyData. Every column is explained in the <a href="{REPO_URL}#data-dictionary">data dictionary</a>.{docs}</p></div></section></div>
 <section id="about" class="wrap" aria-labelledby="h-about"><h2 id="h-about">About the data</h2>
-<div class="panel"><p>Source: the official public job-board APIs of Greenhouse, Lever and Ashby, one request per board per day plus a spot check and a few second tries. Kept are title, company, department, place, remote or not, pay, dates and the link to the ad. The text of an ad is read in memory only, to find pay and remote hints, and is never stored. Personal data is never stored.</p>
+<div class="panel"><p>Source: the official public job-board APIs of Greenhouse, Lever and Ashby, one request per board per day plus a spot check and a few second tries. Kept are title, company, department, place, remote or not, pay, dates and the link to the ad. The text of an ad is read in memory only, to find pay, remote work and years of experience, and is never stored. Personal data is never stored.</p>
 <p>Checks: every run reads some jobs, drawn by lot, a second time from another official address and compares title and place. A run that looks wrong is held back, and the last good data stays up.</p>
 {late_note_text}
 <p>Opt-out: email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> and a company's postings are removed within 24 hours.</p></div></section>
