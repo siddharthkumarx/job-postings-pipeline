@@ -11,6 +11,7 @@ is a list of short marks, one for each sentence that can speak of where one live
 * ``~US``               the right to work there, or its citizenship, is asked for;
 * ``-0123456789ab=US``  a line that holds nothing but names of places;
 * ``+0123456789ab=US``  a wish ("Austin preferred"), not a condition;
+* ``$0123456789ab=CA``  the pay for this job in these countries: it may be open there too;
 * ``?0123456789ab=US``  not understood: a person has to read it. ``!`` instead of ``?``: with a
   word such as "only", "except", "hybrid" or "time zone" in it, or a name that no list knows.
 
@@ -131,7 +132,7 @@ _CAPITALS = {
 }  # fmt: skip
 _CAPS = re.compile(
     r"\b(?:U\.S\.A?\.?|USA|US|U\.K\.?|UK|EU|UAE|EMEA|APAC|APJ|LATAM|AMER|NAM|NAMER|ANZ|DACH|MENA"
-    r"|NYC|SF|LA|DC)\b"
+    r"|NYC|SF|LA|DC)\b(?!\$)"  # "US$500" is an amount
 )
 _STATE = (
     r"(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI"
@@ -499,6 +500,48 @@ _PLAIN = re.compile(
     """,
     _X,
 )
+# Words that name no place of ours and can still shut somebody out: a home in a time zone, a job
+# that its own tags call hybrid, an office in a town that no list knows. They always ask for a
+# reader.
+_ZONE = (
+    r"(?:\btime\s?-?zones?\b|\b(?:eastern|central|mountain|pacific)\s+(?:standard\s+|daylight\s+)?"
+    r"time\b|(?-i:\b(?:UTC|GMT)\b|\b(?:[ECMP][SD]?T|CES?T|BST|IST|SGT|AES?T)\b))"
+)
+_ASKS = re.compile(
+    rf"""
+    \b(?:based|located|situated|resid\w+|live|lives|living|sit|sits|sitting|home|must\s+be\s+in
+      |candidates?|applicants?|people|hiring|remote(?:ly)?\s+(?:in|within|from))\b
+      [^.;]{{0,70}}?{_ZONE}
+  | {_ZONE}\s*(?:/\s*\w+\s*)?(?:based|only|residents?|required|requirements?|restrictions?)\b
+  | \b(?:remote|location)\b\W{{1,5}}(?:\w+\W+){{0,2}}?{_ZONE}
+  | \#\s?li[-_\s]?(?:hybrid|on-?site|(?:in-?)?office)\b
+  | \bhybrid\W+(?:(?:or|and)\s+)?(?:remote|on-?site|in-?office|work(?:ing|place|er|ers)?|role
+      |position|job|schedule|policy|basis|set-?up|employees|options?|opportunit\w+
+      |arrangements?|permitted|pursuant|expectations?|requirements?|office)\b
+  | \b(?:remote|on-?site|in-?office|office|work|location|position|role|job|setting|schedule|prefer)
+      \W+(?:(?:or|and|is|a|be|for)\s+)?hybrid\b(?!\W+(?:cloud|multi|cust|cms|deliv|app|clien))
+  | \blocation-based\s+(?:requirements?|restrictions?|expectations?|eligib\w+)\b
+  | \bwork(?:s|ed|ing)?\s+(?:\w+\s+){{0,2}}?(?:remotely\s+or\s+)?on-?site\s+(?:at\s+our|in\s+our)\b
+  | \bremote(?:ly)?\s+or\s+on-?site\b
+  | \b(?:based|located|work(?:s|ing)?|report(?:s|ing)?|on-?site|in-?person)\s+
+      (?:\w+\s+){{0,2}}?(?:out\s+of|at|in|from)\s+(?:our|the)\s+(?-i:[A-Z])[\w.,' -]{{2,50}}?
+      \b(?:offices?|headquarters|hq|facility|plant|site|lab|campus|hub|factory|warehouse)\b
+    """,
+    _X,
+)
+# "Remote-Global", "Location: Remote (Worldwide)": a line that names the whole world.
+_WHOLE_WORLD = re.compile(
+    r"\W*(?:(?:job|work|role)\s+)?(?:locations?\b\W*)?(?:(?:100\s?%|fully|open)\s+)?"
+    r"(?:remote(?:ly)?\b)?\W*(?:from\s+)?(?:global(?:ly)?|worldwide|international(?:ly)?"
+    r"|anywhere(?:\s+in\s+the\s+world)?)\b\W*(?:remote\b)?\W*",
+    re.IGNORECASE,
+)
+# The pay for this job in another country: "Canada | Remote - Anticipated Base Salary Range".
+_PAY_FOR = re.compile(
+    r"\b(?:remote|candidates?|applicants?|locations?|based|residents?|hires?|employees|team\s?members?"
+    r"|outside|range|salary|pay|compensation)\b",
+    re.IGNORECASE,
+)
 _LABEL = re.compile(
     rf"""
     ^\W*(?:\w+\s+){{0,2}}?locations?(?:\s*/\s*\w+|\s+\w+){{0,2}}\s*[:|-]
@@ -644,6 +687,7 @@ _STRANGER = re.compile(
     r"(?:(?:the|our|downtown|greater)\s+)?(?-i:[A-Z][a-z]+)",
     re.IGNORECASE,
 )
+_REMOTE_TAG = re.compile(r"#\s?li[-_\s]?remote\b", re.IGNORECASE)
 _YOU_THERE = re.compile(r"\b(?:you|expected|role|position)\b", re.IGNORECASE)
 
 
@@ -858,9 +902,16 @@ def mark(board: str, sentence: str) -> str | None:
     areas = "|".join(named)
     if named and _only_names(s):
         return f"-{fingerprint(board, s)}={areas}"
+    if _WHOLE_WORLD.fullmatch(s):
+        return f"-{fingerprint(board, s)}=W"
     if _only_papers(s, named):
         return f"~{areas}"
     if (not named and not _NAMELESS.search(s)) or not _counts(s, named) or _IF_NEAR.search(s):
+        if _ASKS.search(s) and not _REMOTE_TAG.search(s):
+            return f"!{fingerprint(board, s)}={areas}"
+        lands = [code for code in named if re.fullmatch(r"[A-Z]{2}", code)]
+        if lands and _PAY.search(s) and _PAY_FOR.search(s) and not _PERK.search(s):
+            return f"${fingerprint(board, s)}={'|'.join(lands)}"
         return None
     whole = _whole(s, named)
     if whole:
