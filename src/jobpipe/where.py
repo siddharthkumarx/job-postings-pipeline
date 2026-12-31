@@ -30,6 +30,7 @@ import html
 import re
 from collections.abc import Iterable
 from functools import lru_cache
+from itertools import pairwise
 
 from jobpipe.geo import COUNTRIES, NON_US_CITIES, US_CITIES, US_STATES
 
@@ -487,7 +488,8 @@ _PLAIN = re.compile(
   | \bapplications?\s+(?:only\s+)?(?:from|for)\s+(?:candidates|applicants|those|people|individuals
       |residents|anyone)\b
   | \bhir(?:e|ing)\s+(?:\w+\s+){{0,3}}?{_IN_A_NAME}(?![\w]) | \bhire\b[^.;]{{0,60}}\bwherever\b
-  | \bhiring\s+(?:an?|our|for\s+an?)\s+(?:(?!to\b|who\b|that\b)[\w/&,().-]+\s+){{1,9}}?
+  | \b(?:hiring|seeking|looking\s+for|searching\s+for)\s+(?:an?|our|for\s+an?)\s+
+      (?:(?!to\b|who\b|that\b|with\b)[\w/&,().-]+\s+){{1,9}}?
       (?:based\s+)?{_IN_A_NAME}(?![\w])
   | \b(?:looking\s+for|seeking)\b[^.;]{{0,160}}\b{_IN_A_NAME}(?:\s+\w+)?\s+area\b
   | \b(?:to\s+be|being)\s+(?:based\s+|located\s+)?{_IN_A_NAME}(?![\w])
@@ -520,6 +522,9 @@ _ASKS = re.compile(
       |arrangements?|permitted|pursuant|expectations?|requirements?|office)\b
   | \b(?:remote|on-?site|in-?office|office|work|location|position|role|job|setting|schedule|prefer)
       \W+(?:(?:or|and|is|a|be|for)\s+)?hybrid\b(?!\W+(?:cloud|multi|cust|cms|deliv|app|clien))
+  | \b(?:arrangement|type|model|mode|style|workplace|format|status)s?\s*[:|–-]\s*hybrid\b
+  | \bwork(?:s|ing)?\s+(?:\w+\s+){{0,3}}?in[-\s]person\s+(?:from|in|at|out\s+of)\b
+  | \bon[-\s]?site\b[^.;]{{0,60}}?\b(?:daily\s+basis|(?:every|each)\s+day|\d\s*(?:-\s*\d\s*)?days)\b
   | \blocation-based\s+(?:requirements?|restrictions?|expectations?|eligib\w+)\b
   | \bwork(?:s|ed|ing)?\s+(?:\w+\s+){{0,2}}?(?:remotely\s+or\s+)?on-?site\s+(?:at\s+our|in\s+our)\b
   | \bremote(?:ly)?\s+or\s+on-?site\b
@@ -529,14 +534,14 @@ _ASKS = re.compile(
     """,
     _X,
 )
-# "Remote-Global", "Location: Remote (Worldwide)": a line that names the whole world.
+# "Where: remote, worldwide": a line that names the whole world.
 _WHOLE_WORLD = re.compile(
     r"\W*(?:(?:job|work|role)\s+)?(?:locations?\b\W*)?(?:(?:100\s?%|fully|open)\s+)?"
     r"(?:remote(?:ly)?\b)?\W*(?:from\s+)?(?:global(?:ly)?|worldwide|international(?:ly)?"
     r"|anywhere(?:\s+in\s+the\s+world)?)\b\W*(?:remote\b)?\W*",
     re.IGNORECASE,
 )
-# The pay for this job in another country: "Canada | Remote - Anticipated Base Salary Range".
+# The pay for this job in another country: "France | Remote: salary range".
 _PAY_FOR = re.compile(
     r"\b(?:remote|candidates?|applicants?|locations?|based|residents?|hires?|employees|team\s?members?"
     r"|outside|range|salary|pay|compensation)\b",
@@ -664,10 +669,31 @@ _HARD = re.compile(
     r"|\d\s*(?:\+|-\s*\d)?\s*(?:days|x)\b|hybrid|in-?office|on-?site|in-?person)\b",
     re.IGNORECASE,
 )
+# One wish and nothing beside it. Between two names of its list; from its word to the first name
+# ("a preference for applicants who live in"); from the last name to its word ("Utah and Ohio are
+# strongly preferred"); and what may stand before such names.
 _HARD_WISH = re.compile(
     r"\b(?:certain|select|some)\s+states"
     r"|\bopen\s+to\s+(?:candidates|applicants)\s+(?:based|located|living)\s+(?:in|on)\s+the\s+"
     r"(?:east|west)|;",
+    re.IGNORECASE,
+)
+_IN_A_LIST = re.compile(  # no bracket and no dash: "Texas (Austin preferred)" are two parts
+    r"(?:[\s,/&.)'’]|\b(?:and|or|the|areas?|region|metros?|metropolitan|greater|nearby)\b)*",
+    re.IGNORECASE,
+)
+_TO_THE_NAMES = re.compile(
+    r"\W{0,3}(?:(?!(?:and|but|also|or|if|while|though|although)\b)[\w'’/-]+:?\s+){0,14}\(?",
+    re.IGNORECASE,
+)
+_FROM_THE_NAMES = re.compile(
+    r"[\s)-]*(?:(?:based|areas?|region|metro|candidates?|applicants?|locations?|is|are|be|a|big|strong"
+    r"|strongly|highly|slightly)\s+)*",
+    re.IGNORECASE,
+)
+_UP_TO_NAMES = re.compile(
+    r"\b(?:(?:based|located|living|residing|being|candidates?|applicants?)\s+)*"
+    r"(?:(?:in|near|from|on|within|or)\s+){0,3}(?:the\s+)?(?:greater\s+)?$",
     re.IGNORECASE,
 )
 # Words that can turn a sentence whose names look right: "anywhere, also outside the US", "in
@@ -688,6 +714,7 @@ _STRANGER = re.compile(
     re.IGNORECASE,
 )
 _REMOTE_TAG = re.compile(r"#\s?li[-_\s]?remote\b", re.IGNORECASE)
+_OFFICE_TAG = re.compile(r"#\s?li[-_\s]?(?:on-?site|(?:in-?)?office)\b", re.IGNORECASE)
 _YOU_THERE = re.compile(r"\b(?:you|expected|role|position)\b", re.IGNORECASE)
 
 
@@ -701,6 +728,23 @@ def _only_names(sentence: str) -> bool:
         and not _VERB.search(sentence)
         and len(_FILL.sub("", _without_names(sentence, ""))) <= 2
     )
+
+
+_LETTERS = re.compile(r"[^\W\d_]")
+_NOT_A_PLACE = re.compile(
+    r"\b(?:tiers?|zones?|ote|pay|salary|ranges?|base|offices?|hubs?|employees|benefits|holidays|covers?"
+    r"|about|why|teams?|entit(?:y|ies)|laws?|act|travel\w*|knowledge|licen[sc]\w*|experience|expenses?"
+    r"|customers?|engineers|operations|regulated|pto|with|fluen\w*|languages?)\b|[$£€]\s?\d",
+    re.IGNORECASE,
+)
+
+
+def _mostly_names(sentence: str) -> bool:
+    """A short line of places with a word that nobody foresaw: "Leeds, York or Hull (Team)"."""
+    if len(sentence) >= 120 or _VERB.search(sentence) or _NOT_A_PLACE.search(sentence):
+        return False
+    rest = len(_LETTERS.findall(_FILL.sub("", _without_names(sentence, " "))))
+    return rest <= 0.45 * len(_LETTERS.findall(sentence))
 
 
 def _about_something_else(s: str) -> bool:
@@ -801,13 +845,16 @@ _SAYS_WHERE = re.compile(
 )
 
 
-# "in the US in the following states: TX", "in the United States and reside in Ohio"
+# "in the US, only in these states: TX", "in the United States and reside in Ohio"
 _THEN = re.compile(
     r"(?:\W|\b(?:and|in|within|states?|the|following|resid(?:e|es|ing)|one|of|these|only|located"
     r"|based|currently|be|candidates)\b)*",
     re.IGNORECASE,
 )
 _COMMA = re.compile(r"[\s,(]*")
+
+
+_AROUND = re.compile(r"\b(?:greater|area)\b", re.IGNORECASE)
 
 
 def _home(code: str) -> str:
@@ -817,8 +864,8 @@ def _home(code: str) -> str:
 
 def _settled(s: str) -> tuple[str, ...] | None:
     """The areas of a sentence that was understood to the last word. A country beside parts of it
-    is dropped where the words say that the parts are meant ("Ontario, Canada", "in the US in the
-    following states"); None where they do not ("California or anywhere in the US")."""
+    is dropped where the words say that the parts are meant ("Ontario, Canada", "in the US and
+    located in Utah"); None where they do not ("California or anywhere in the US")."""
     spans = _spans(s)
     codes = {code for _, _, code in spans}
     drop: set[str] = {"US"} & codes if "Z:Lower 48" in codes else set()
@@ -862,6 +909,8 @@ def _whole(s: str, named: tuple[str, ...]) -> tuple[str, tuple[str, ...]] | None
     it asks for the right to work."""
     if not named or len(s) > 420 or _HEADING.match(s) or s.count("[") != s.count("]"):
         return None  # "Based in: [OPEN - Europe" is a form that nobody filled in
+    if _AROUND.search(s) and any(code[2:3] == "-" for code in named):
+        return None  # "in the Washington, DC area" reaches into Maryland and Virginia
     for word in _WORD.findall(_without_names(s, " ")):
         if word.strip(".-") and not {word.lower(), word.strip(".-'’").lower()} & _KNOWN:
             return None
@@ -871,6 +920,27 @@ def _whole(s: str, named: tuple[str, ...]) -> tuple[str, tuple[str, ...]] | None
         return None
     areas = _settled(s)
     return ("=", areas) if areas else None
+
+
+def _only_a_wish(s: str) -> bool:
+    """One list of names and a wish for them, and no other word about a home: "Boston preferred",
+    and not "based in the Midwest, ideally near Chicago" or "open to Europe, with London
+    preferred"."""
+    spans = _spans(s)
+    first, last = spans[0][0], max(end for _, end, _ in spans)
+    if len({code for _, _, code in spans}) > 4 or _HARD_WISH.search(s):
+        return False
+    if any(not _IN_A_LIST.fullmatch(s[a[1] : b[0]]) for a, b in pairwise(spans)):
+        return False
+    for word in _WISH.finditer(s):
+        if _TO_THE_NAMES.fullmatch(s, word.end(), first):
+            rest = f"{s[: word.start()]} | {s[last:]}"
+        elif _FROM_THE_NAMES.fullmatch(s, last, word.start()):
+            rest = f"{_UP_TO_NAMES.sub('', s[:first])} | {s[word.end() :]}"
+        else:
+            continue
+        return not any(other.search(rest) for other in (_LIVES, _TWIST, _STRANGER))
+    return False
 
 
 def _only_papers(s: str, named: tuple[str, ...]) -> bool:
@@ -901,26 +971,29 @@ def mark(board: str, sentence: str) -> str | None:
     named = names(s)
     areas = "|".join(named)
     if named and _only_names(s):
-        return f"-{fingerprint(board, s)}={areas}"
+        kind = "-" if not _WISH.search(s) else "+" if _only_a_wish(s) else "!"
+        return f"{kind}{fingerprint(board, s)}={areas}"
     if _WHOLE_WORLD.fullmatch(s):
         return f"-{fingerprint(board, s)}=W"
     if _only_papers(s, named):
         return f"~{areas}"
     if (not named and not _NAMELESS.search(s)) or not _counts(s, named) or _IF_NEAR.search(s):
-        if _ASKS.search(s) and not _REMOTE_TAG.search(s):
+        if _ASKS.search(s) and (_OFFICE_TAG.search(s) or not _REMOTE_TAG.search(s)):
             return f"!{fingerprint(board, s)}={areas}"
         lands = [code for code in named if re.fullmatch(r"[A-Z]{2}", code)]
-        if lands and _PAY.search(s) and _PAY_FOR.search(s) and not _PERK.search(s):
+        for_them = _PAY_FOR.search(s) or len(s) < 80  # "France: 50,000 to 60,000 EUR"
+        if lands and _PAY.search(s) and for_them and not _PERK.search(s):
             return f"${fingerprint(board, s)}={'|'.join(lands)}"
-        return None
+        return f"-{fingerprint(board, s)}={areas}" if named and _mostly_names(s) else None
     whole = _whole(s, named)
     if whole:
         return whole[0] + "|".join(whole[1])
     hard = _HARD.search(s) or len(sentence) > MAX_SENTENCE  # nobody here has seen its end
-    wish = bool(named) and len(named) <= 4 and _WISH.search(s) and not _HARD_WISH.search(s)
-    rest = _without_names(s, " ")  # the "west" of "West Coast" is part of a name
-    turn = _TWIST.search(rest) or _STRANGER.search(rest)
-    kind = "!" if hard else "+" if wish else "!" if turn else "?"
+    if hard or (named and _WISH.search(s)):
+        kind = "+" if not hard and _only_a_wish(s) else "!"
+    else:
+        rest = _without_names(s, " ")  # the "west" of "West Coast" is part of a name
+        kind = "!" if _TWIST.search(rest) or _STRANGER.search(rest) else "?"
     return f"{kind}{fingerprint(board, s)}={areas}"
 
 
