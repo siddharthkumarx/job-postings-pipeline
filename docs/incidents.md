@@ -2,6 +2,26 @@
 
 What broke, the impact, and the fix, newest first. Every entry has the same fields. The two "In plain words" lines are what the README shows, so keep them short and free of jargon. The other fields are for engineers.
 
+### 2026-12-31 · The page said 1,500 companies and meant job boards
+
+- **Run / check:** daily runs 2026-11-04 to 2026-12-31; found by `scripts/recount.py`, which counts every public number a second time
+- **In plain words:** The first line of the page spoke of open roles at 1,500 US tech companies. That is the number of job boards on our list. On 31 December, 1,446 companies had an open role. The number of open roles was right.
+- **Fix in plain words:** The page now counts the companies that have an open role. Every other number was counted again as well, and labels that said more than was counted were corrected.
+- **Symptom:** 72 public numbers did not agree with their label on 2026-12-31: 30 times the number of tracked boards (27 times "1,500") where 1,446 companies, 1,465 boards or 1,461 reads were meant, 15 amounts that were $1k too low, 3 times "0" for new or closed roles of the first runs, and 24 counts that 73 titles with odd spaces had moved, 22 of them weekly counts off by 1 or 2.
+- **Root cause:** The number of tracked boards was used for four different things. Python rounds a half to the even number ($182.5k to $182k). No-break spaces in a title hid words from the title rules.
+- **Fix:** D-032 (`jobpipe.plain`, `companies_hiring`), D-030 for the titles.
+- **Follow-up:** `tests/test_recount.py` recounts a page of the test days and changes one digit at a time; `tests/test_site.py` and `tests/test_day.py` hold the labels.
+
+### 2026-12-31 · About one job in twenty stood in the wrong group
+
+- **Run / check:** daily runs 2026-11-04 to 2026-12-31; found by reading 300 open roles drawn by lot (`checks/results/jobs-audit-0101/roles-300.csv`)
+- **In plain words:** Security guards were counted with information security, and some lawyers, IT engineers and chip engineers stood in the wrong group. On 31 December that was 2,808 of 61,416 open roles. The total of open roles was right.
+- **Fix in plain words:** The rules that read a job title were repaired, and every day since the start was read again. Every role that left its old group was read by eye.
+- **Symptom:** Of 300 roles, 24 had the wrong job family, 4 the wrong level and 11 a wrong or missing place outside the remote jobs.
+- **Root cause:** Rules that look for one word ("security", "hardware", "manager" next to "engineering") without the words around it.
+- **Fix:** D-030, taxonomy `2026-12-31`; names of 84 companies in D-031.
+- **Follow-up:** `tests/test_titles.py` and `tests/test_geo.py` hold titles and places of the 300. 8 wrong places stay open and are listed in `checks/results/jobs-audit-0101/summary.md`.
+
 ### 2026-12-29 · Half of the "software engineers" had no word of software in their title
 
 - **Run / check:** daily runs 2026-11-04 to 2026-12-28; found by reading rows of the published table one by one

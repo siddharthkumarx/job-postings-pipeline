@@ -302,7 +302,7 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **Places.** What boards write after the state no longer hides it: "Red Oak, TX.", "Dublin, CA (HQ)", "Meridian, ID 83642", "Arvada, CO - US". "US | Illinois | Chicago" is read. Of several cities the first one named counts, not the first one of our table, as the contract says for the country. "New York City", "NYC" and "New York" are one city, "Washington DC" is Washington.
 - **Remote.** A title with "(Remote)", "- Remote" or "REMOTE" at its end is remote when the board says nothing itself, before the ad text is asked and before a named city makes it on-site (`remote_type_source = title`). "Remote Sensing", "Remote Vehicle Assistance", "Remote-Eligible" and "Hybrid-Remote" are not.
 - **Spaces.** 73 titles held no-break or other spaces that the rules do not see. They are plain spaces now.
-- **Effect on all 99,370 roles (61,416 open):** family 4,475 (2,809), level 1,333 (829), place 1,667 (1,044), remote or not 201 (124). The number of open roles stays 61,416. Software engineer 6,513 to 6,741, other engineering 7,220 to 6,793, hardware 4,258 to 3,833, security 1,949 to 1,654, engineering manager 1,071 to 1,266, data engineer 383 to 393, ML engineer 1,354 to 1,416.
+- **Effect on all 99,370 roles (61,416 open):** family 4,473 (2,808), level 1,331 (828), place 1,668 (1,045), remote or not 201 (124). The number of open roles stays 61,416. Software engineer 6,513 to 6,741, other engineering 7,220 to 6,793, hardware 4,258 to 3,833, security 1,949 to 1,654, engineering manager 1,071 to 1,266, data engineer 383 to 393, ML engineer 1,354 to 1,416.
 - **Two roles change more.** A board gave the number of one job to another. Whether it is another job is decided with the family (D-023), so one role is now a new one, and one is no longer two.
 - **Places of remote jobs** have a decision of their own (D-029). A place text with the word "remote" is read as before, and a test holds that.
 - **Known and left:** cities outside the US that are not in our list ("Milano"), 482 open roles with a place text and no country, "SOC Engineer" and "Security Specialist" (the title does not say which kind), managers of sales and demand (no level for them).
@@ -314,3 +314,23 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **Picking and showing are two names.** Boards are compared by the name as the source gives it (`listed_name`), so a better name to show never changes which companies are tracked.
 - **Two boards, one company.** Tenstorrent and Rithum have two boards each in the list. The company counts once.
 - **Not judged:** "SpaceXSI" (the board `xai`, gone since 9 December), "Air" and "Everpure" (the board `purestorage`) are the names that the boards give.
+
+## D-032 A label says what was counted (2026-12-31)
+
+- **How it was found.** `scripts/recount.py` counts every public number again from the stored daily files, by a way of its own: it imports nothing of this project. On the page of 2026-12-31 and its README, card, pictures and files, 72 numbers did not agree with their label. The totals of open, new and closed roles did.
+- **Companies.** "61,416 open roles at 1,500 US tech companies" named the job boards on our list. 1,446 companies had an open role that day, 1,465 of the 1,500 boards still existed and 1,461 were read. Each place now says which of them it means. New key `companies_hiring` in `status.json`, `runs.jsonl` and `open_roles.json`; all old keys stay.
+- **Halves are rounded up.** Python rounds $182.5k to $182k and $183.5k to $184k. 15 amounts were $1k too low. One function does it now for every place (`jobpipe.plain`).
+- **Dates, not "today".** The page stays the same until the next published run, so it names the day of its numbers.
+- **One name, one thing.** The pay of data roles said "US" next to numbers of all countries; both are named now, and `data_roles_current.csv` has a column of its own for US pay. New and closed roles of the first runs are "–", not 0: nobody can know them. Ages of roles are cut off by the start of our own history, and the page says so.
+- **What the page did not say, and says now:** how many ads repeat company, title and place of another one (they are not merged: 847 of 61,416), that some ads are open applications, that part-time pay is turned into a full year, and that the publish date can be a later edit.
+- **A buyer on a phone.** No column is hidden: the text of a cell wraps. Bars of one chart share one scale. Lists longer than 10 are folded and the fold says how many there are.
+- **Rejected:** counting companies by board. Tenstorrent and Rithum have two boards each and would count twice.
+
+## D-033 What a run could not see is said in one sentence (2026-12-31)
+
+- **Problem.** On a bad day the page looked like on a good one. A missed day made the next day's new roles look like a jump, a provider that did not answer left its old roles without a word, and a held run left the page of the day before without a sign.
+- **Now.** `jobpipe.day` counts for the newest run which boards were read, not read, doubted (D-025), gone (D-023) or back, and how the open roles got from the run before to this one. The daily run writes it to `public/summary/day.json`; the page and the README say it in the same sentences, at the top when it changes how the numbers read (from 1 % of the boards, or 10 % more or fewer open roles). On a normal day there is one line that adds up: open before + new − closed = open now.
+- **No number that nobody counted.** A first run shows no new roles, the first two no closed ones, and after a gap the sentence says for how many days the number stands. When the numbers do not add up, the page says that.
+- **Held, failed and late runs.** The page is not published again on such a day, so it cannot say it by itself. It always names its day and when the next run is due. A script of a few lines compares that with the reader's clock, and 2 hours after the due time it says that the run is late or was held back. Without scripts the line with the dates stands there. The README is written on such days and names the run.
+- **No gate changes.** The limits that hold a run (D-012, D-023, D-025) are what they were.
+- **Rejected:** publishing the page again on a held day. It needs the monthly files of the last good run, which are not in git (D-026), so a mistake there could take the downloads away on the very day something is wrong.
