@@ -409,6 +409,10 @@ class ParsedLocation:
     remote_text: str | None  # "remote" / "hybrid" when the location string says so
 
 
+# Names of a state that are as often the city.
+_STATE_OR_CITY = ("new york", "washington", "la")
+
+
 def _city_and_state(core: str, names: dict[str, str]) -> tuple[str | None, str | None]:
     """ "Austin, TX" -> ("Austin", "TX"); a state on its own has no city."""
     if m := _STATE_SUFFIX.match(core):
@@ -416,6 +420,10 @@ def _city_and_state(core: str, names: dict[str, str]) -> tuple[str | None, str |
         code = st if st in US_STATES else US_STATE_NAMES.get(st.lower())
         if code:
             city = m.group("city").strip()
+            if names and st.lower() in _STATE_OR_CITY:  # "San Francisco, New York": two cities
+                if city.lower() in NON_US_CITIES and code == "NY":  # "London, New York"
+                    return "New York", code
+                code = US_CITIES.get(city.lower(), code)
             return names.get(city.lower(), city), code
     return None, US_STATE_NAMES.get(core.lower())
 

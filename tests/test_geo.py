@@ -108,6 +108,17 @@ def test_a_code_is_read_with_its_city(country: str, places: list[str]) -> None:
         # Of several cities the first one named, not the first one of our table.
         ("San Francisco, New York City", "CA", "San Francisco"),
         ("Seattle, San Francisco", "WA", "Seattle"),
+        # The state is the one of the city that is named first.
+        ("San Francisco, New York", "CA", "San Francisco"),
+        ("Chicago, New York", "IL", "Chicago"),
+        ("Washington DC, New York or San Francisco", "DC", "Washington"),
+        ("NYC, LA", "NY", "New York"),
+        ("Albany, New York", "NY", "Albany"),
+        ("Vancouver, Washington", "WA", "Vancouver"),
+        ("New York, New York", "NY", "New York"),
+        ("Shreveport, LA", "LA", "Shreveport"),
+        # A city abroad and a city here, and the board says the US.
+        ("London, New York", "NY", "New York"),
         ("South San Francisco", "CA", "South San Francisco"),
     ],
 )
@@ -122,6 +133,7 @@ def test_the_place_that_the_board_wrote_is_read(
     ("text", "state", "city"),
     [
         ("Remote - San Francisco, New York City", "NY", "New York"),
+        ("Remote - San Francisco, New York", "NY", "San Francisco"),
         ("Remote - Washington DC", "DC", "Washington Dc"),
         ("Remote - New York City, NY", "NY", "New York City"),
         ("Dublin, CA (Remote)", "CA", "Dublin"),
