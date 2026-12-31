@@ -134,16 +134,24 @@ def board_runs_table(runs: list[BoardRun]) -> pa.Table:
 
 def remote_places_table(postings: list[Posting], heard: Heard) -> pa.Table:
     """All places of the board and the marks of the ad, for each job that looks remote. An ad
-    with more marks than MAX_MARKS is left out like one that could not be read."""
+    with more marks than MAX_MARKS is left out like one that could not be read, and so is one
+    that breaks a rule; when more than a few do, the rules are broken, and there is no table."""
     rows = []
+    failed: list[Exception] = []
     for p in postings:
         sentences = heard.get((p.provider, p.board, p.posting_id))
         if sentences is None:
             continue
-        found = marks(f"{p.provider}/{p.board}", sentences)
+        try:
+            found = marks(f"{p.provider}/{p.board}", sentences)
+        except Exception as exc:
+            failed.append(exc)
+            continue
         if len(found) <= MAX_MARKS:
             key = {"provider": p.provider, "board": p.board, "posting_id": p.posting_id}
             rows.append(key | {"places": p.locations_all, "marks": found})
+    if len(failed) > 1 + len(heard) // 100:
+        raise failed[0]
     return pa.Table.from_pylist(rows, schema=REMOTE_PLACES_SCHEMA)
 
 

@@ -6,6 +6,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from jobpipe import ingest
+from jobpipe.geo import US_STATES
 from jobpipe.http import HostPolicy, PoliteClient
 from jobpipe.where import fingerprint
 
@@ -237,6 +238,41 @@ def test_an_ad_with_too_many_marks_counts_as_not_read(
 ) -> None:
     monkeypatch.setattr(ingest, "MAX_MARKS", 1)
     assert _remote_run(tmp_path)["remote_places"] == {"ads_heard": 3, "rows": 1}
+
+
+def test_one_ad_that_breaks_a_rule_costs_only_itself(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = ingest.marks
+
+    def fails_for_one(board: str, found: list[str]) -> list[str]:
+        if board == "lever/beta":
+            raise KeyError("a letter that no rule knows")
+        return real(board, found)
+
+    monkeypatch.setattr(ingest, "marks", fails_for_one)
+    assert _remote_run(tmp_path)["remote_places"] == {"ads_heard": 3, "rows": 2}
+
+
+@pytest.mark.parametrize(
+    "places",
+    [
+        [f"Remote - {state}" for state in US_STATES.values()],  # a posting keeps 25 of them
+        ["Remote - US", "x" * 201],
+        ["Remote - US", "c/o Jane Roe, 12 Elm Street"],
+        ["Remote - US", "Austin, call 512 555 0100"],
+        ["Remote - US", "jane@acme.example"],
+    ],
+)
+def test_a_job_whose_places_cannot_all_be_told_counts_as_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, places: list[str]
+) -> None:
+    job = REMOTE["lever"][0]  # type: ignore[index]
+    categories = {"location": places[0], "allLocations": places}
+    monkeypatch.setitem(REMOTE, "lever", [job | {"categories": categories}])
+    m = _remote_run(tmp_path)
+    assert m["postings"] == 5
+    assert m["remote_places"] == {"ads_heard": 2, "rows": 2}
 
 
 def test_an_ad_that_is_broken_counts_as_not_read(

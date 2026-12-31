@@ -33,6 +33,7 @@ from functools import lru_cache
 from itertools import pairwise
 
 from jobpipe.geo import COUNTRIES, NON_US_CITIES, US_CITIES, US_STATES
+from jobpipe.second_look import asks_for_a_reader
 
 RULES = 1  # goes up with every change that can change a mark
 MAX_MARKS = 40
@@ -231,17 +232,39 @@ def _without_names(sentence: str, blank: str) -> str:
 
 _SCRIPT = re.compile(r"(?is)<(script|style)\b.*?(</\1>|\Z)")
 _BREAK = re.compile(
-    r"(?i)<(?:br|/?(?:p|div|li|ul|ol|h\d|tr|td|th|table|section|blockquote))\b[^<>]*>"
+    r"(?i)<(?:br|/?(?:p|div|li|ul|ol|dl|dt|dd|h\d|tr|td|th|table|section|blockquote))\b[^<>]*>"
 )
 _TAG = re.compile(r"<[/!?A-Za-z][^<>]*>")  # "travel <10%, team >5" is no tag
 _SPACE = re.compile(r"[^\S\n]+|[\u200b\ufeff]+")
 _ADDRESS = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")  # it can name a person
-_SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "•": "\n"})
+_SAME = str.maketrans(
+    {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "•": "\n"}
+    | dict.fromkeys("\u2010\u2011\u2012\u2212", "-")
+    | {"\u00ad": "", "İ": "I", "ı": "i", "ſ": "s", "\u212a": "K", "\u212b": "Å"}
+)
+_FLAG = re.compile("[\U0001f1e6-\U0001f1ff]{2}")  # two letters that a screen shows as one flag
+_FLAGS = {code: name.title() for name, code in reversed(COUNTRIES.items()) if "(" not in name}
+_POINT = re.compile(r"\b([NSW])\.?\s+(?=(?:Carolina|Dakota|Virginia)\b)")
+_POINTS = {"N": "North ", "S": "South ", "W": "West "}
 _SHORT = re.compile(
     r"(?i)\b(U\.S\.A|U\.S|U\.K|D\.C|Inc|Ltd|Co|Corp|e\.g|i\.e|etc|vs|St|No|approx|incl|a\.m|p\.m"
     r"|Dr|Mr|Ms|Mrs|Mt|Ft)\."
 )
 _END = re.compile(r"(?<=[.!?;])\s+(?=[A-Z\"'(*\d])")
+
+
+_HEADS_A_LIST = re.compile(
+    r"^(?=.{4,70}$)(?:\W*(?:\w+\s+){0,2}locations?\W*$"
+    r"|.*\b(?:locations?|where|hir(?:e|ing)|open|resid\w+|live|states|countries|regions?|exclud\w+"
+    r"|not in|remote(?:ly)?|based|eligible|people|candidates|restrictions?)\b.*:\s*$"
+    r"|.*\b(?:not|people|residents|open|live|based|hire|remotely)\s+(?:in|of|from)$)",
+    re.IGNORECASE,
+)
+
+
+def _country_of(flag: re.Match[str]) -> str:
+    code = "".join(chr(ord(letter) - 0x1F1A5) for letter in flag[0])
+    return f" {_FLAGS.get(code, code)} "
 
 
 def _no_script(found: re.Match[str]) -> str:
@@ -264,13 +287,23 @@ def sentences(description: str | None) -> list[str]:
         text = text.replace("\n", " ")  # what it is in HTML; in a plain text it ends a line
     text = _TAG.sub("", _BREAK.sub("\n", _SCRIPT.sub(_no_script, text)))
     text = _ADDRESS.sub(" ", html.unescape(text).translate(_SAME))
-    text = _SPACE.sub(" ", text)
+    text = _FLAG.sub(_country_of, text)
+    text = _POINT.sub(lambda m: _POINTS[m[1]], _SPACE.sub(" ", text))
     out: list[str] = []
+    heading = ""
     for line in text.split("\n"):
         clean = " ".join(line.split())
-        if len(clean) >= 3:
-            kept = _SHORT.sub("\\1\x01", clean)
-            out += [s for part in _END.split(kept) if (s := part.replace("\x01", ".").strip())]
+        if len(clean) < 2:
+            continue
+        if heading and len(clean) < 60 and not may_say_where(clean):
+            out.append(f"{heading}: {clean}")  # "We hire in:", and below it "TX"
+            continue
+        kept = _SHORT.sub("\\1\x01", clean)
+        out += [s for part in _END.split(kept) if (s := part.replace("\x01", ".").strip())]
+        if _HEADS_A_LIST.search(clean):
+            heading = clean.rstrip(" :.")
+        elif len(clean) >= 60 or not names(clean):
+            heading = ""
     return out
 
 
@@ -283,13 +316,23 @@ _NET = re.compile(
     r"|time ?zones?|hours|[ECMP][SD]?T|GMT|UTC|CES?T|BST|IST|states?|country|countries|region\w*"
     r"|province\w*|territor\w*|cit(?:y|ies)|area|metro|within|outside|employer of record|eor"
     r"|payroll|hire|hiring|jurisdiction\w*|local|nationwide|national|global\w*|international\w*"
-    r"|worldwide|continental)\b"
+    r"|worldwide|continental|proximity|airport|geographic\w*|conus|stateside|domestic|abroad"
+    r"|dmv|dfw|socal|norcal|nova|pnw|rtp|msp|uki|gcc|cee|carolinas|dakotas|mason-dixon|building"
+    r"|overseas|soil|tele(?:work|commut)\w*|wfh|rto|badge|locals?|attendance|presence|coast|hubs?"
+    r"|plant|studio|labs?|sits?|sitting|overlap\w*|settled|stationed|sites?|in the bay|out of state"
+    r"|exclud\w*|except|(?:mon|tues|wednes|thurs|fri)days?|days? (?:a|per) week|home"
+    r"|(?:people|someone|somebody|anyone|candidates?|applicants?|persons?|folks|role|job|position)"
+    r" (?:is |are )?(?:in|from|near|on|around|of|for)|move to|texans?|californians?|new yorkers?)\b"
+    r"|remote|\(country\)"
 )
+
+
+_CODE_ALONE = re.compile(rf"(?<![\w&/-]){_STATE}(?![\w&])")
 
 
 def may_say_where(sentence: str) -> bool:
     """False for a sentence that needs no second look."""
-    return bool(_NET.search(sentence) or _STATES.search(sentence) or names(sentence))
+    return bool(_NET.search(sentence) or _CODE_ALONE.search(sentence) or names(sentence))
 
 
 # ---------------------------------------------------------------- which sentences count
@@ -682,12 +725,14 @@ _NOTICE = re.compile(
     r"|depending\s+on|pursuant\s+to)\b",
     re.IGNORECASE,
 )
-# "If you live near our office, you come in three days a week" closes no place to anybody.
+# "If you live near our office, you come in three days a week" closes no place to anybody;
+# "Employees must live near our office" does.
 _IF_NEAR = re.compile(
-    r"^\W*(?:if\s+you|for\s+(?:those|folks|employees|people|candidates|anyone|team\s?members)|those"
-    r"|folks|employees|team\s?members|when\s+you)\b[^.]{0,80}\b(?:near|close|around|live\s+in"
-    r"|based\s+in|located\s+in|located\s+near|in\s+(?:our|the))\b[^.]{0,90}\b(?:office|hub|hq"
-    r"|headquarters|co-?working)",
+    r"^(?!.*\b(?:only|must\s+(?:live|reside|be\s+(?:based|located))|is\s+(?:a\s+must|required))\b)\W*(?:if\s+you|when\s+you"
+    r"|for\s+(?:those|folks|employees|people|candidates|anyone|team\s?members)"
+    r"|(?:those|folks|employees|team\s?members)\s+(?:who|that|living|located|based))\b[^.]{0,80}"
+    r"\b(?:near|close|around|live\s+in|based\s+in|located\s+in|located\s+near|in\s+(?:our|the))\b"
+    r"[^.]{0,90}\b(?:office|hub|hq|headquarters|co-?working)",
     re.IGNORECASE,
 )
 _WISH = re.compile(
@@ -760,7 +805,7 @@ def _only_names(sentence: str) -> bool:
     return (
         len(sentence) < 120
         and not _VERB.search(sentence)
-        and len(_FILL.sub("", _without_names(sentence, ""))) <= 2
+        and not _FILL.sub("", _without_names(sentence, ""))
     )
 
 
@@ -865,7 +910,8 @@ _NOT_PAPERS = re.compile(
     r"\b(?:located|based|resid(?:e|es|ing|ence|ency)|live|lives|living|remote(?:ly)?|hybrid"
     r"|on-?site|in-?office|in-?person|offices?|commut\w+|relocat\w+|states\s*:|following\s+(?:states"
     r"|countries|locations)|hir(?:e|ing)\s+(?:in|from|within)|time\s?-?zones?|open\s+to|territory"
-    r"|region|only\s+(?:in|from|within)|outside|performed)\b",
+    r"|region|only\s+(?:in|from|within)|outside|performed|homes?|states|payroll|address|presence"
+    r"|visits?|come\s+in|get\s+to|daily|weekly|(?:days|times)\s+a\s+week|every\s+(?:day|week))\b",
     re.IGNORECASE,
 )
 _PERMANENT = re.compile(r"\bpermanent\W+residen(?:ts?|cy|ce)\b", re.IGNORECASE)
@@ -889,6 +935,25 @@ _COMMA = re.compile(r"[\s,(]*")
 
 
 _AROUND = re.compile(r"\b(?:greater|area)\b", re.IGNORECASE)
+
+
+_FOREIGN = re.compile(r"(?!US|CA$|R:|Z:|T:US|W$)")  # another country, or a part or a town of it
+
+
+_WASHINGTON_STATE = re.compile(r"\bWA\b|(?i:washington\s+state|state\s+of\s+washington)")
+
+
+def _two_meanings(s: str, named: tuple[str, ...]) -> bool:
+    """Washington beside Maryland or Virginia is the city; Georgia beside Armenia the country;
+    "CA, DE" or "IN, IL" can be states or countries."""
+    codes = set(named)
+    city = {"US-WA", "US-MD", "US-VA", "US-DC", "US-DE", "US-NY"}
+    if "US-WA" in codes and len(codes) > 1 and codes <= city and not _WASHINGTON_STATE.search(s):
+        return True
+    if "US-GA" in codes and any(_FOREIGN.match(code) for code in codes):
+        return True
+    lands = {"US-CA", "US-DE", "US-IN", "US-IL"}  # Canada, Germany, India, Israel
+    return len(codes) > 1 and codes <= lands and all(b - a == 2 for a, b, _ in _spans(s))
 
 
 def _home(code: str) -> str:
@@ -938,13 +1003,41 @@ def _lies_in(code: str, whole: str) -> bool:
     return False
 
 
+# Every word is known, and still the sentence is not about where the person for this job lives:
+# a question, a heading above something else; where the staff is; a second way out ("or remote");
+# the terms for people who live there ("must be full-time"); "US time"; one office of several.
+_NOT_WHOLE = re.compile(
+    r"\?|:\W*$|^\W*(?:please\s+)?note\b.*\bfor\b|\bworking\s+in\b.*\bmust\b"
+    r"|\bpeople\s+(?:who|you)\s+work\s+for\b|\bworking\s+for\b"
+    r"|\bor\s+(?:be\s+)?(?:(?:fully|100%|completely|entirely)\s+)?(?:remote(?:ly)?|anywhere)\b"
+    r"|\b(?:remote(?:ly)?|anywhere),?\s+or\b|\banywhere\s+and\b"
+    r"|\b(?:our|one\s+of|the)\s+(?:\w+\s+)?locations?\s+(?:in|at)\b"
+    r"|(?<!full)(?<!part)(?<!this)[\s-]time\b(?!\s+(?:employee|position|role|job|remote))"
+    r"|\b(?:may|might|could)\s+(?:only\s+)?be\s+(?:open|available)\b|\bas\s+an?\b|\bas\s+contract"
+    r"|\b(?:resid\w+|living|live|located|based)\b.*\b(?:must\s+be|are|will\s+be|hired)\s+"
+    r"(?:hired\s+)?(?:full|part|contract|permanent|employee)",
+    re.IGNORECASE,
+)
+
+
+_STAFF = re.compile(r"\b(?:employees|people|individuals|talent)\b", re.IGNORECASE)
+_FOR_YOU = re.compile(
+    r"\b(?:must|only|need|required?|should|open|hir(?:e|ing)|accepting|consider(?:ing)?|eligible)\b",
+    re.IGNORECASE,
+)
+
+
 def _whole(s: str, named: tuple[str, ...]) -> tuple[str, tuple[str, ...]] | None:
     """The areas of a sentence that was understood to the last word, behind "="; behind "~" where
     it asks for the right to work."""
     if not named or len(s) > 420 or _HEADING.match(s) or s.count("[") != s.count("]"):
         return None  # "Based in: [OPEN - Europe" is a form that nobody filled in
-    if _AROUND.search(s) and any(code[2:3] == "-" for code in named):
+    if _AROUND.search(s) and not all(code.startswith("T:") for code in named):
         return None  # "in the Washington, DC area" reaches into Maryland and Virginia
+    if _NOT_WHOLE.search(s) or _two_meanings(s, named):
+        return None
+    if _STAFF.search(s) and not _FOR_YOU.search(s):
+        return None  # "Our people live in Ohio and Utah"
     for word in _WORD.findall(_without_names(s, " ")):
         if word.strip(".-") and not {word.lower(), word.strip(".-'’").lower()} & _KNOWN:
             return None
@@ -954,6 +1047,17 @@ def _whole(s: str, named: tuple[str, ...]) -> tuple[str, tuple[str, ...]] | None
         return None
     areas = _settled(s)
     return ("=", areas) if areas else None
+
+
+_BESIDE_A_WISH = frozenset(
+    re.findall(
+        r"\S+",
+        """ideally preferred preferably preference strongly strong highly right now not required but
+    plus would great nice bonus if possible though although have has to with given also other city
+    metro cities nearby near close our hq office offices hub hubs us we team flexible flexibility
+    locations location ideal for the a""",
+    )
+) | {""}
 
 
 def _only_a_wish(s: str) -> bool:
@@ -973,7 +1077,9 @@ def _only_a_wish(s: str) -> bool:
             rest = f"{_UP_TO_NAMES.sub('', s[:first])} | {s[word.end() :]}"
         else:
             continue
-        return not any(other.search(rest) for other in (_LIVES, _TWIST, _STRANGER))
+        return not any(other.search(rest) for other in (_LIVES, _TWIST, _STRANGER)) and not (
+            {word.strip(".-'’").lower() for word in _WORD.findall(rest)} - _KNOWN - _BESIDE_A_WISH
+        )
     return False
 
 
@@ -988,11 +1094,22 @@ def _only_papers(s: str, named: tuple[str, ...]) -> bool:
     )
 
 
+_DIGITS = re.compile(
+    r"(?<!utc)(?<!gmt)(?<![\d+-])\d+(?![\d,.]*\s?(?:\w+\s)?(?:states|countries|miles?|mi|km|provinces"
+    r"|cities|hours?|minutes?|mins?)\b)(?!\d)"
+)
+
+
 def fingerprint(board: str, sentence: str) -> str:
-    """Twelve characters for a sentence of a board. Digits do not count, so that "3 days" and
-    "4 days", or the pay of the next job, need no second reading."""
-    form = re.sub(r"\d+", "#", " ".join(sentence.lower().split()))
+    """Twelve characters for a sentence of a board, all of it. Digits do not count, so that "3
+    days" and "4 days", or the pay of the next job, need no second reading; but "50 states" and
+    "38 states", "20 miles" and "UTC+2" say another thing than their like."""
+    form = _DIGITS.sub("#", " ".join(sentence.lower().split()))
     return hashlib.sha256(f"{board}\n{form}".encode()).hexdigest()[:12]
+
+
+_AN_OFFICE = re.compile(r"\b(?:hybrid|on-?site|in-?office|offices?|in[- ]person)\b", re.IGNORECASE)
+_RESIDENTS = re.compile(r"\bresid\w+|\bonly\b", re.IGNORECASE)
 
 
 @lru_cache(maxsize=200_000)
@@ -1004,31 +1121,37 @@ def mark(board: str, sentence: str) -> str | None:
     s = sentence[:MAX_SENTENCE]
     named = names(s)
     areas = "|".join(named)
+    asks = f"!{fingerprint(board, sentence)}={areas}"
     if named and _only_names(s):
-        kind = "-" if not _WISH.search(s) else "+" if _only_a_wish(s) else "!"
-        return f"{kind}{fingerprint(board, s)}={areas}"
+        if _AN_OFFICE.search(s) or len(sentence) > MAX_SENTENCE:
+            return asks
+        if _WISH.search(s) and not _only_a_wish(s):
+            return asks
+        return ("+" if _WISH.search(s) else "-") + asks[1:]
     if _WHOLE_WORLD.fullmatch(s):
-        return f"-{fingerprint(board, s)}=W"
+        return f"-{fingerprint(board, sentence)}=W"
     if _only_papers(s, named):
         return f"~{areas}"
     if (not named and not _NAMELESS.search(s)) or not _counts(s, named) or _IF_NEAR.search(s):
         if _ASKS.search(s) and (_OFFICE_TAG.search(s) or not _REMOTE_TAG.search(s)):
-            return f"!{fingerprint(board, s)}={areas}"
+            return asks
         lands = [code for code in named if re.fullmatch(r"[A-Z]{2}", code)]
         for_them = _PAY_FOR.search(s) or len(s) < 80  # "France: 50,000 to 60,000 EUR"
         if lands and _PAY.search(s) and for_them and not _PERK.search(s):
-            return f"${fingerprint(board, s)}={'|'.join(lands)}"
-        return f"-{fingerprint(board, s)}={areas}" if named and _mostly_names(s) else None
-    whole = _whole(s, named)
-    if whole:
-        return whole[0] + "|".join(whole[1])
+            whole = len(lands) == len(named) and not _RESIDENTS.search(s)
+            return f"${fingerprint(board, sentence)}={'|'.join(lands)}" if whole else asks
+        if named and _mostly_names(s):
+            return "-" + asks[1:]
+        if _IF_NEAR.search(s):
+            return None
+        return asks if asks_for_a_reader(s, _spans(s)) else None
+    if whole_ := _whole(s, named):
+        return whole_[0] + "|".join(whole_[1])
     hard = _HARD.search(s) or len(sentence) > MAX_SENTENCE  # nobody here has seen its end
     if hard or (named and _WISH.search(s)):
-        kind = "+" if not hard and _only_a_wish(s) else "!"
-    else:
-        rest = _without_names(s, " ")  # the "west" of "West Coast" is part of a name
-        kind = "!" if _TWIST.search(rest) or _STRANGER.search(rest) else "?"
-    return f"{kind}{fingerprint(board, s)}={areas}"
+        return asks if hard or not _only_a_wish(s) else "+" + asks[1:]
+    rest = _without_names(s, " ")  # the "west" of "West Coast" is part of a name
+    return asks if _TWIST.search(rest) or _STRANGER.search(rest) else "?" + asks[1:]
 
 
 def marks(board: str, found: Iterable[str]) -> list[str]:
