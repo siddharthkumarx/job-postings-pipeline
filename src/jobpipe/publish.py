@@ -241,7 +241,9 @@ def status(
     runs: list[dict[str, Any]], today: date | None = None, now: datetime | None = None
 ) -> dict[str, Any]:
     now = now or datetime.now(UTC)
-    today = today or now.date()
+    # Without a day of its own (release-hold, backfill, rebuild) a run closes no day: today's
+    # run can still come, so today counts from its first line in the log on or from midnight on.
+    today = today or now.date() - timedelta(days=1)
     # Per-slot on-time counts from the first trigger-dispatched run on (D-022); the
     # run-date counts below are not changed by them.
     on_time = schedule.accounting(runs, now)

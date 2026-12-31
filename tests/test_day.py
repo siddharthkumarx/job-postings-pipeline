@@ -7,7 +7,7 @@ import json
 import re
 import shutil
 import subprocess
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from html import unescape
 from pathlib import Path
 from typing import Any
@@ -181,6 +181,59 @@ def test_a_good_day_has_no_warning_and_adds_up() -> None:
     assert "3 job boards could not be read on 31 December." in text
 
 
+def line(day: str, status: str, **kw: Any) -> dict[str, Any]:
+    return {"run_date": day, "status": status, "kind": "daily"} | kw
+
+
+@pytest.mark.parametrize(
+    ("log", "facts", "said"),
+    [
+        (  # held for a jump: it stays out of the history, but there was a run
+            [line("2026-12-29", "published"), line("2026-12-30", "held")],
+            a_day(run_before="2026-12-29", days_without_a_run=["2026-12-30"]),
+            "The run of 30 December 2026 was held back, so the new and closed roles of "
+            "31 December are those of 2 days.",
+        ),
+        (  # broke off before it had stored anything
+            [line("2026-12-29", "published"), line("2026-12-30", "failed")],
+            a_day(run_before="2026-12-29", days_without_a_run=["2026-12-30"]),
+            "The run of 30 December 2026 did not finish, so the new and closed roles of "
+            "31 December are those of 2 days.",
+        ),
+        (  # one day without any run, one held
+            [line("2026-12-28", "published"), line("2026-12-30", "held")],
+            a_day(run_before="2026-12-28", days_without_a_run=["2026-12-29", "2026-12-30"]),
+            "There is no run of 29 December 2026 and the run of 30 December 2026 was held back, "
+            "so the new and closed roles of 31 December are those of 3 days.",
+        ),
+        (  # held for another reason: the next run loads it, and nobody has seen it before
+            [line("2026-12-29", "published"), line("2026-12-30", "failed"),
+             line("2026-12-30", "held")],
+            a_day(),
+            "The run of 30 December 2026 was held back and was never shown. What it read is "
+            "counted now: the new and closed roles of 31 December are those since 30 December.",
+        ),
+        (  # held first, released by the owner later: it was shown
+            [line("2026-12-29", "published"), line("2026-12-30", "held"),
+             line("2026-12-30", "published", kind="release-hold", dates_found=["2026-12-30"])],
+            a_day(),
+            "",
+        ),
+    ],
+)  # fmt: skip
+def test_a_held_day_before_this_one_is_named_for_what_it_was(
+    log: list[dict[str, Any]], facts: dict[str, Any], said: str
+) -> None:
+    text = visible(page(facts, [*log, line("2026-12-31", "published")]))
+    if not said:
+        assert "held back and" not in text and "There is no run of" not in text
+        return
+    assert text.count(said) == 1, text[:900]
+    assert text.index(said) < text.index("Overview Hiring trends")
+    if "held back," in said and "29" not in said:
+        assert "There is no run of 30 December" not in text
+
+
 def test_a_run_published_by_hand_after_a_hold_says_so() -> None:
     run = {"run_date": "2026-12-31", "status": "published", "kind": "release-hold",
            "hold_reasons": ["postings listed on lever changed -98.8%"]}  # fmt: skip
@@ -209,10 +262,13 @@ def test_the_page_says_which_day_its_numbers_are_and_what_an_old_one_means() -> 
     [
         ("2026-12-31T23:00:00Z", ""),
         ("2027-01-01T09:40:59Z", ""),  # the trigger has two hours, as in the run log
-        ("2027-01-01T09:41:00Z", "The run of 1 January is late or was held back. These are still "
-                                 "the numbers of 31 December."),
-        ("2027-01-04T06:00:00Z", "These numbers are 4 days old. The runs since 31 December are "
-                                 "late, failed or were held back."),
+        ("2027-01-01T09:41:00Z", "The run of 1 January is not in yet: it is late or was held "
+                                 "back. These are still the numbers of 31 December."),
+        # past midnight, but the run of 2 January is not due yet: still one run
+        ("2027-01-02T00:10:00Z", "The run of 1 January is not in yet: it is late or was held "
+                                 "back. These are still the numbers of 31 December."),
+        ("2027-01-04T06:00:00Z", "The last 3 runs are not in: each is late, failed or was held "
+                                 "back. These are still the numbers of 31 December."),
     ],
 )  # fmt: skip
 def test_the_readers_clock_tells_a_late_or_held_run(clock: str, said: str) -> None:
@@ -237,13 +293,13 @@ def test_the_readers_clock_tells_a_late_or_held_run(clock: str, said: str) -> No
 @pytest.mark.parametrize(
     ("last_run", "how", "said"),
     [
-        ("2027-01-01", "held", "The run of 2027-01-01 was held back because its numbers looked "
-                               "wrong. The numbers here are those of 2026-12-31."),
+        ("2027-01-01", "held", "The run of 2027-01-01 was held back by the checks. The numbers "
+                               "here are those of 2026-12-31."),
         ("2027-01-01", "failed", "The run of 2027-01-01 did not finish. The numbers here are "
                                  "those of 2026-12-31."),
         ("2027-01-03", "held", "No run has been published since 2026-12-31; the last one, of "
-                               "2027-01-03, was held back because its numbers looked wrong. The "
-                               "numbers here are those of 2026-12-31."),
+                               "2027-01-03, was held back by the checks. The numbers here are "
+                               "those of 2026-12-31."),
         ("2026-12-31", "published", ""),
     ],
 )  # fmt: skip
@@ -256,6 +312,26 @@ def test_the_readme_of_a_held_day_names_it(
     assert "Numbers of 2026-12-31: **60,000 open roles**" in text
     # nothing else may call the published day the latest run: on a held day it is not
     assert "atest run" not in text
+
+
+def test_a_damaged_day_file_does_not_stop_the_readme(tmp_path: Path) -> None:
+    good = rendered(tmp_path, a_day(run_before="2026-12-29"))
+    assert "There is no run of 30 December 2026" in good
+    root = tmp_path / "repo"
+    for broken in ('{"run_date": "2026-12-3', "", "[]"):
+        (root / "public" / "summary" / "day.json").write_text(broken)
+        assert load(root).day == {} and load(root).notes == []
+
+
+def test_a_day_is_not_lost_before_it_is_over() -> None:
+    log = [line("2026-12-30", "published"), line("2026-12-31", "published")]
+    at_night = datetime(2027, 1, 1, 2, 0, tzinfo=UTC)
+    st = publish.status(log, now=at_night)  # as release-hold and backfill call it
+    assert (st["days_running"], st["runs_published"], st["missed_runs"]) == (2, 2, 0)
+    st = publish.status([*log, line("2027-01-01", "held")], now=at_night)
+    assert (st["days_running"], st["missed_runs"]) == (3, 1)
+    st = publish.status(log, now=at_night + timedelta(days=1))  # the 1st is over, nothing came
+    assert (st["days_running"], st["missed_runs"]) == (3, 1)
 
 
 # ---- the first runs, from the boards to the page ----------------------------------------------
@@ -315,7 +391,7 @@ def test_a_gap_in_the_runs_is_named_and_drawn_as_a_gap(first_days: dict[int, Any
         "There is no run of 29, 30, 31 October and 1 November 2026, so the new and closed roles "
         "of 2 November are those of 5 days."
     ) in text
-    assert "There is no run of 29, 30, 31 October and 1 November 2026: the new and" in text
+    assert "There are no numbers of 29, 30, 31 October and 1 November 2026: the new and" in text
     # by the calendar: 26, 27, 28 October and 2 November stand at 0, 1/7, 2/7 and 1
     svg = html.split("Postings listed per run</figcaption>")[1].split("</svg>")[0]
     xs = [float(x) for x in re.findall(r'<circle[^>]*cx="([\d.]+)"', svg)]

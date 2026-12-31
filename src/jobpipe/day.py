@@ -130,13 +130,50 @@ def balance(f: dict[str, Any]) -> str:
 KEEP = ("new", "closed")  # shown even when they are 0
 
 
-def notes(f: dict[str, Any], last: dict[str, Any] | None = None) -> list[Note]:
-    """What a reader must know about the newest run, the weightiest first. ``last`` is its line
-    in the run log."""
+def what_became(runs: list[dict[str, Any]]) -> dict[str, str]:
+    """published, held or failed for each run date of the run log, by its best attempt. A day
+    that the owner released later counts as published."""
+    worth = {"published": 2, "held": 1}
+    out: dict[str, str] = {}
+    for r in runs:
+        new = str(r.get("status"))
+        days = [str(r["run_date"]), *(r.get("dates_found") or [] if new == "published" else [])]
+        for d in days:
+            if d not in out or worth.get(new, 0) > worth.get(out[d], 0):
+                out[d] = new
+    return out
+
+
+def _was(state: str, days: list[date]) -> str:
+    runs = f"the run{'s' if len(days) > 1 else ''} of {days_listed(days)}"
+    if state == "held":
+        return f"{runs} {'were' if len(days) > 1 else 'was'} held back"
+    if state == "failed":
+        return f"{runs} did not finish"
+    return f"there is no run of {days_listed(days)}"
+
+
+def _by_state(days: list[date], became: dict[str, str]) -> list[tuple[str, list[date]]]:
+    states = [became.get(str(d), "") for d in days]
+    states = ["" if s not in ("held", "failed") else s for s in states]
+    return [
+        (s, [d for d, x in zip(days, states, strict=True) if x == s])
+        for s in ("", "failed", "held")
+        if s in states
+    ]
+
+
+def notes(f: dict[str, Any], runs: list[dict[str, Any]] | None = None) -> list[Note]:
+    """What a reader must know about the newest run, the weightiest first. ``runs`` is the run
+    log: it knows whether a day without numbers was missed, held back or failed."""
     if not f:
         return []
     d = _day(f["run_date"])
     on = day_month(d)
+    log = [r for r in runs or [] if str(r.get("run_date")) <= f["run_date"]]
+    this = [r for r in log if r.get("status") == "published" and r["run_date"] == f["run_date"]]
+    last = this[-1] if this else {}
+    became = what_became(log)
     out: list[Note] = []
 
     if f["run_before"] is None:
@@ -152,11 +189,27 @@ def notes(f: dict[str, Any], last: dict[str, Any] | None = None) -> list[Note]:
     gap = (d - prev).days
     if gap > 1:
         missing = [prev + timedelta(days=k) for k in range(1, gap)]
-        out.append(Note(f"There is no run of {days_listed(missing)}, so the new and closed roles "
-                        f"of {on} are those of {gap} days.", big=True))  # fmt: skip
+        why = " and ".join(_was(s, days) for s, days in _by_state(missing, became))
+        out.append(Note(f"{why[0].upper()}{why[1:]}, so the new and closed roles of {on} are "
+                        f"those of {gap} days.", big=True))  # fmt: skip
+    # Days that no reader has seen before today: their run was held or broke off after it had
+    # read the boards, and this one loaded what it had stored (pipeline.load_unpublished).
+    shown = max((x for x, s in became.items() if s == "published" and x < f["run_date"]),
+                default="")  # fmt: skip
+    without = set(f.get("days_without_a_run") or [])
+    unseen = [_day(x) for x, s in sorted(became.items())
+              if shown and shown < x < f["run_date"] and s != "published" and x not in without
+              and x <= f["run_before"]]  # fmt: skip
+    if unseen:
+        why = " and ".join(_was(s, days) for s, days in _by_state(unseen, became))
+        many = len(unseen) > 1
+        out.append(Note(f"{why[0].upper()}{why[1:]} and {'were' if many else 'was'} never shown. "
+                        f"What {'they' if many else 'it'} read is counted now: the new and "
+                        f"closed roles of {on} are those since {day_month(prev)}.",
+                        big=True))  # fmt: skip
 
     before, now = f["open_before"], f["open"]
-    held = (last or {}).get("kind") == "release-hold" and bool((last or {}).get("hold_reasons"))
+    held = last.get("kind") == "release-hold" and bool(last.get("hold_reasons"))
     if before and abs(now - before) / before >= BIG_CHANGE:
         word = "more" if now > before else "fewer"
         share = half_up(abs(now - before) / before * 100)
@@ -224,7 +277,7 @@ def not_published(status: dict[str, Any]) -> str:
     if not last or not good or last <= good:
         return ""
     held = status.get("last_status") == "held"
-    why = "was held back because its numbers looked wrong" if held else "did not finish"
+    why = "was held back by the checks" if held else "did not finish"
     if (_day(last) - _day(good)).days == 1:
         return f"The run of {last} {why}. The numbers here are those of {good}."
     return (f"No run has been published since {good}; the last one, of {last}, {why}. "
