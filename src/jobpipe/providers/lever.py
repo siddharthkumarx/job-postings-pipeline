@@ -84,3 +84,12 @@ class Lever:
                 parts.append(f"{item.get('text') or ''} {item.get('content') or ''}")
         parts.append(str(job.get("additionalPlain") or job.get("additional") or ""))
         return fields, " ".join(p for p in parts if p)
+
+    def whole_ad(self, job: dict[str, Any]) -> str:
+        body = [job.get("opening"), job.get("descriptionBody")]
+        parts = body if any(body) else [job.get("description") or job.get("descriptionPlain")]
+        for item in job.get("lists") or []:
+            if isinstance(item, dict):
+                parts += [item.get("text"), item.get("content")]
+        parts += [job.get("additional") or job.get("additionalPlain"), job.get("salaryDescription")]
+        return "<br>".join(str(p) for p in parts if p)

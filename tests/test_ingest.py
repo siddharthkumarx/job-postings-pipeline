@@ -116,3 +116,121 @@ def test_parse_failure_fails_the_board_not_the_run(
     m = ingest.run(date(2026, 11, 4), boards_csv=boards, data_dir=tmp_path, client=client)
     assert m["board_status"] == {"greenhouse:error": 1, "lever:ok": 1}
     assert m["postings"] == 1
+
+
+REMOTE = {
+    "greenhouse": {
+        "jobs": [
+            {
+                "id": 7,
+                "title": "Support Engineer",
+                "absolute_url": "https://boards.greenhouse.io/acme/jobs/7",
+                "location": {"name": "Remote - US"},
+                "offices": [{"id": 1, "name": "Austin", "location": "Austin, TX"}],
+                "content": "&lt;p&gt;Hello.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Applicants must live in "
+                "Texas.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Ask jane@acme.com in Ohio&lt;/p&gt;",
+            },
+            {
+                "id": 8,
+                "title": "Office Manager",
+                "absolute_url": "https://boards.greenhouse.io/acme/jobs/8",
+                "location": {"name": "Austin, TX"},
+                "content": "&lt;p&gt;Applicants must live in Texas.&lt;/p&gt;",
+            },
+            {
+                "id": 9,
+                "title": "Support Engineer, nights",
+                "absolute_url": "https://boards.greenhouse.io/acme/jobs/9",
+                "location": {"name": "Remote"},
+                "content": "",
+            },
+        ]
+    },
+    "lever": [
+        {
+            "id": "abc",
+            "text": "Analytics Engineer",
+            "hostedUrl": "https://jobs.lever.co/beta/abc",
+            "categories": {"location": "Remote - US", "allLocations": ["Remote - US", "Toronto"]},
+            "workplaceType": "remote",
+            "descriptionBody": "<div>What you do.</div>",
+            "descriptionPlain": "What you do.",
+            "lists": [{"text": "You", "content": "<li>Applicants must live in Ohio</li>"}],
+            "additional": "<div>The job calls for U.S. citizenship.</div>",
+        }
+    ],
+    "ashby": {
+        "jobs": [
+            {
+                "id": "u",
+                "title": "Designer",
+                "location": "Berlin",
+                "secondaryLocations": [{"location": "Remote - Spain"}],
+                "isRemote": True,
+                "workplaceType": "Remote",
+                "jobUrl": "https://jobs.ashbyhq.com/gamma/u",
+                "descriptionHtml": "<p>The role is only open to people living in Germany.</p>",
+                "descriptionPlain": "One line that has lost its breaks",
+            }
+        ]
+    },
+}
+
+
+def _remote_run(tmp_path: Path) -> dict[str, object]:
+    boards = tmp_path / "boards.csv"
+    boards.write_text(
+        "provider,board,company\ngreenhouse,acme,Acme\nlever,beta,Beta\nashby,gamma,Gamma\n"
+    )
+
+    def answer(req: httpx.Request) -> httpx.Response:
+        name = {"boards-api.greenhouse.io": "greenhouse", "api.lever.co": "lever"}
+        return httpx.Response(200, json=REMOTE[name.get(req.url.host, "ashby")])
+
+    async def nosleep(_: float) -> None:
+        return None
+
+    client = PoliteClient(
+        transport=httpx.MockTransport(answer),
+        default_policy=HostPolicy(concurrency=2, min_interval_s=0),
+        sleep=nosleep,
+    )
+    return ingest.run(date(2026, 12, 31), boards_csv=boards, data_dir=tmp_path, client=client)
+
+
+def test_remote_ads_leave_marks_and_places_and_no_sentence(tmp_path: Path) -> None:
+    m = _remote_run(tmp_path)
+    assert m["postings"] == 5
+    assert m["remote_places"] == {"ads_heard": 3, "rows": 3}
+    path = ingest.partition_path(tmp_path, "remote_places", date(2026, 12, 31))
+    rows = {r["posting_id"]: r for r in pq.read_table(path).to_pylist()}
+    # Job 8 is not remote; job 9 has no text, so nobody can say what its ad says.
+    assert {i: (r["places"], r["marks"]) for i, r in rows.items()} == {
+        "7": (["Remote - US", "Austin, TX"], ["=US-TX"]),
+        "abc": (["Remote - US", "Toronto"], ["=US-OH", "~US"]),
+        "u": (["Berlin", "Remote - Spain"], ["=DE"]),
+    }
+    blob = repr(rows) + repr(pq.read_table(ingest.partition_path(
+        tmp_path, "postings", date(2026, 12, 31))).to_pylist())  # fmt: skip
+    for forbidden in ("must", "only open", "citizenship", "What you do", "jane"):
+        assert forbidden not in blob
+
+
+def test_marks_that_fail_cost_the_marks_and_not_the_day(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_: object) -> list[str]:
+        raise ValueError("a bug in the rules")
+
+    monkeypatch.setattr(ingest, "marks", broken)
+    m = _remote_run(tmp_path)
+    assert m["postings"] == 5
+    assert m["remote_places"] == {"error": "ValueError: a bug in the rules"}
+    assert not ingest.partition_path(tmp_path, "remote_places", date(2026, 12, 31)).exists()
+
+
+def test_an_ad_with_too_many_marks_counts_as_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ingest, "MAX_MARKS", 1)
+    assert _remote_run(tmp_path)["remote_places"] == {"ads_heard": 3, "rows": 2}

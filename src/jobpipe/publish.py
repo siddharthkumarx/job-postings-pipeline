@@ -161,6 +161,56 @@ def site_files(duckdb_path: Path, public_dir: Path, site_dir: Path) -> dict[str,
     return index
 
 
+def remote_places(
+    duckdb_path: Path, public_dir: Path, bronze_dir: Path, site_dir: Path
+) -> dict[str, Any] | None:
+    """``remote_places.parquet``: for each open remote job that its board listed today, all places
+    of the board and the marks of the ad (docs/decisions.md D-029). None when today's boards were
+    not read by this run (a backfill): then no file is better than one of another day."""
+    st = json.loads((public_dir / "status.json").read_text())
+    day = date.fromisoformat(st["last_published"])
+    source = bronze_dir / "remote_places" / f"run_date={day}" / "part-0.parquet"
+    if not source.exists():
+        return None
+    out_dir = site_dir / "data"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "remote_places.parquet"
+    con = _connect(duckdb_path)
+    try:
+        rules = con.execute(
+            "select value::varchar from parquet_kv_metadata(?) where key::varchar = 'rules'",
+            [str(source)],
+        ).fetchone()
+        # dates come from date objects and paths from our own data dir, not user input
+        jobs = (
+            "select j.posting_key, p.places, p.marks from gold.fct_job_postings j "  # noqa: S608
+            f"join '{source}' p using (provider, board, posting_id) "
+            f"where j.is_open and j.remote_type = 'remote' and j.last_seen = date '{day}' "
+            "order by j.posting_key"
+        )
+        con.execute(
+            f"copy ({jobs}) to '{path}' "
+            f"(format parquet, compression zstd, kv_metadata {{as_of: '{day}'}})"
+        )
+        row = con.execute(f"select count(*) from '{path}'").fetchone()  # noqa: S608
+    finally:
+        con.close()
+    body = path.read_bytes()
+    index = {
+        "as_of": day.isoformat(),
+        "rows": row[0] if row else 0,
+        "rules": int(rules[0]) if rules else 0,
+        "license": "CC BY-NC 4.0",
+        "file": {
+            "name": path.name,
+            "size": len(body),
+            "sha256": hashlib.sha256(body).hexdigest(),
+        },
+    }
+    (out_dir / "remote_places.json").write_text(json.dumps(index, indent=2) + "\n")
+    return index
+
+
 def hf_upload(files: list[Path], repo_id: str | None = None) -> str:
     token = os.environ.get("HF_TOKEN", "").strip()
     if not token:

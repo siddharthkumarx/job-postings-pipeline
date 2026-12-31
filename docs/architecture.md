@@ -39,6 +39,7 @@ ECB reference rates ─► bronze fx Parquet
 |---|---|---|---|
 | bronze postings | `data/bronze/postings/run_date=D/part-0.parquet`; Release `bronze-YYYY-MM`, asset `postings_D.parquet` | one row per posting per run | `jobpipe.ingest` |
 | bronze board log | `data/bronze/board_runs/run_date=D/part-0.parquet`; asset `board_runs_D.parquet` | one row per board per run (status, jobs, latency) | `jobpipe.ingest` |
+| bronze remote places | `data/bronze/remote_places/run_date=D/part-0.parquet`; not stored on Releases, only the run of the day uses it | one row per posting that looks remote: all places of its board, marks of its ad (D-029) | `jobpipe.ingest` |
 | bronze manifest | `data/bronze/manifests/run_date=D.json`; asset `manifest_D.json` | counts, HTTP stats, duration | `jobpipe.ingest` |
 | bronze fx | `data/bronze/fx/ecb_eurofxref.parquet`; asset `fx_D.parquet` | one row per currency per ECB business day | `jobpipe.fx` |
 | silver | `dbt/models/staging/` | posting × run date, parsed | dbt |
@@ -67,7 +68,7 @@ any name, email or phone number.
 4. **catch up** (only when a snapshot was restored; a rebuild already has every day): download the bronze of every unpublished day since the snapshot (held runs, or runs that failed after storing bronze), once each, oldest first (`pipeline.load_unpublished`). An incomplete or damaged day is left out and reported.
 5. **dbt build**: `dbt build --vars '{run_from: F, run_to: D}'`, where F is the oldest day loaded in step 4 (or D). Incremental models delete and re-insert the run dates in range; history and marts recompute from silver, so a run after a hold ends with the same tables as clean days.
 6. **guards**: row-count change vs the last good run, null rates on key columns, share of boards fetched OK. A failure marks the run **held**.
-7. **publish** (only if not held): build the public tables, summary CSVs, `status.json`, dbt docs and dashboard in a folder aside, upload the monthly dataset asset (and Hugging Face, when it is switched on), then put the folder in place in one step.
+7. **publish** (only if not held): build the public tables, summary CSVs, `status.json`, dbt docs and dashboard in a folder aside, upload the monthly dataset asset (and Hugging Face, when it is switched on), then put the folder in place in one step. The site's `data/` folder also gets the monthly files with their `index.json` (D-026) and `remote_places.parquet` with its `remote_places.json` (D-029).
 8. **persist**: append to `public/runs.jsonl` (always), commit `public/` (`jobpipe.deliver`), upload `history.tar` (only when published, so state is always the last good build). Its `state.json` lists every bronze date it holds, held days included, so no day is loaded twice. A day without any postings (every board failed) is not listed, because it leaves no rows in silver to validate.
 9. **alert**: a run that failed, was held or could not be pushed opens or updates a GitHub issue labelled `pipeline-alert`. A published run with something to look at keeps one issue labelled `pipeline-notes` (D-024).
 
@@ -126,6 +127,7 @@ Seeds (schema `ref`): `role_taxonomy`, `seniority_rules`. Custom generic tests:
 | `jobpipe.http` | polite async client (per-host limits, retries, Retry-After, blocks) |
 | `jobpipe.providers.*` | one adapter per provider: URL, params, allowlisted fields |
 | `jobpipe.extract` | in-memory description analysis (salary, remote, seniority, sha256) |
+| `jobpipe.where` | in-memory reading of a remote ad: which places it names and how (marks, never a sentence; D-029) |
 | `jobpipe.models` | Pydantic `Posting` / `BoardRun`, Parquet schema |
 | `jobpipe.ingest` | fetch all boards → bronze Parquet + manifest |
 | `jobpipe.fx` | ECB reference rates → bronze fx |

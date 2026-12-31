@@ -309,6 +309,14 @@ def _finish(
         except Exception as exc:  # a copy of the dataset: never worth a lost day
             log.warning("files for the dashboard's address: %s: %s", type(exc).__name__, exc)
             shutil.rmtree(where.site_dir / "data", ignore_errors=True)
+        try:
+            publish.remote_places(
+                paths.duckdb, where.public_dir, paths.data_dir / "bronze", where.site_dir
+            )
+        except Exception as exc:  # an extra file: its readers stop when it is not there
+            log.warning("remote places: %s: %s", type(exc).__name__, exc)
+            for name in ("remote_places.parquet", "remote_places.json"):
+                (where.site_dir / "data" / name).unlink(missing_ok=True)
         _put_in_place(where.site_dir, paths.site_dir)
         _put_in_place(where.public_dir, paths.public_dir)
     return Outcome(status, entry)

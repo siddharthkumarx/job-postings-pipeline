@@ -1,0 +1,237 @@
+"""The marks of an ad (jobpipe.where): what they say, and that no sentence gets out."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from jobpipe import where
+
+BOARD = "greenhouse/acme"
+
+
+def mark(sentence: str) -> str:
+    """The mark without its fingerprint; "" for none."""
+    return re.sub(r"[0-9a-f]{12}", "", where.mark(BOARD, sentence) or "", count=1)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "expected"),
+    [
+        # understood to the last word
+        ("The role is based anywhere in Canada or the United States.", "=CA|US"),
+        ("Employees must be based in the U.S.", "=US"),
+        ("*Employees must be located in France or the UK*", "=FR|GB"),
+        ("Applicants must live in one of the following states: NV, CO, or UT.",
+         "=US-NV|US-CO|US-UT"),
+        ("We are only accepting applications from people living in the following states: Ohio, "
+         "New York, West Virginia, Washington.", "=US-OH|US-NY|US-WV|US-WA"),
+        ("The job is only open to employees residing in the following U.S. states: OR, FL, WA.",
+         "=US-OR|US-FL|US-WA"),
+        ("Applicants must be located in the US and reside in Oregon.", "=US-OR"),
+        ("The position is open to applicants living in Ontario or Alberta, Canada.",
+         "=CA-Ontario|CA-Alberta"),
+        ("Applicants must live in OK, AR, or LA.", "=US-OK|US-AR|US-LA"),
+        ("The job is based in Brisbane, Australia.", "=T:AU:brisbane"),
+        ("Employees must be located in Quincy, MA.", "=T:US-MA:?"),
+        ("Employees must live within the continental United States", "=Z:Lower 48"),
+        ("For this position we are hiring remote employees throughout Canada or the continental "
+         "US.", "=CA|Z:Lower 48"),
+        ("Employees must live full time in Utah, Idaho, or Maine.", "=US-UT|US-ID|US-ME"),
+        # the right to work is no place to live
+        ("Employees must be legally authorized to work in Canada or the United States.", "~CA|US"),
+        ("You need to be authorized to work for every employer in the U.S.", "~US"),
+        ("The job calls for U.S. citizenship.", "~US"),
+        ("Every applicant has to be a U.S. Person.", "~US"),
+        ("This position requires U.S. citizenship and residence in Texas or Ohio, and nowhere "
+         "else.", "!=US|US-TX|US-OH"),
+        ("You need to be authorized to work in the US and to live in Texas.", "!=US|US-TX"),
+        # nothing but names
+        ("Columbus, OH; and Indianapolis, IN.", "-=T:US-OH:columbus|T:US-IN:indianapolis"),
+        ("United Kingdom", "-=GB"),
+        ("Remote - Canada", "-=CA"),
+        # a wish
+        ("Denver-based applicants are preferred.", "+=T:US-CO:denver"),
+        ("The team has a strong preference for applicants in Texas.", "+=US-TX"),
+        ("East Coast applicants preferred right now", "+=Z:East Coast"),
+        # somebody has to read these
+        ("Applicants must be based in Nevada or anywhere in the US.", "!=US-NV|US"),
+        ("Please note that we cannot hire in Hawaii this year.", "!=US-HI"),
+        ("We do not consider applicants residing in Alaska (AK) or Iowa (IA).", "!=US-AK|US-IA"),
+        ("To be considered you must live in the open sales territory.", "!="),
+        ("Live within 45 minutes of a large airport", "!="),
+        ("A hybrid role with two days a week in our Denver office.", "!=T:US-CO:denver"),
+        ("The position is open to applicants based in Ireland or the US - West Coast.",
+         "?=IE|US|Z:West Coast"),
+        ("The role can be done remotely across EMEA (United Kingdom, Germany, Middle East).",
+         "?=R:EMEA|GB|DE|R:Middle East"),
+        ("For Colorado based applicants", "?=US-CO"),
+        # plain words count whatever else the sentence speaks of
+        ("Benefits: work from anywhere in the UK, with two offsites a year", "?=GB"),
+        ("The pay for this in-person role in Chicago is $90,000.", "!=T:US-IL:chicago"),
+        ("We're hiring a Support Lead on the West Coast of the US.", "?=Z:West Coast|US"),
+        ("We are only able to accept applications from those based in Portugal.", "!=PT"),
+        ("Our pay is broad because we hire across Spain and Italy.", "?=ES|IT"),
+        ("We look for one person to be in the Denver area for visits.", "?=T:US-CO:denver"),
+        # a form that nobody filled in
+        ("Based in: [OPEN - Europe", "?=R:Europe"),
+    ],
+)  # fmt: skip
+def test_a_sentence_that_says_where(sentence: str, expected: str) -> None:
+    assert mark(sentence) == expected
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "We have offices in San Francisco, New York and London.",
+        "Acme is headquartered in Toronto and backed by leading investors.",
+        "For applicants based in Canada, the salary range for this job is $140,000 - $160,000.",
+        "Under the San Francisco Fair Chance Ordinance we consider applicants with arrest records.",
+        "If you live in California, please read our privacy notice.",
+        "Work with customers across Germany, Austria and Switzerland.",
+        "Travel to customer sites in Texas once a quarter.",
+        "401(k) with a company match for US employees",
+        "Health savings account with contributions for eligible plans (US only)",
+        "There is no relocation assistance for this job.",
+        "If you live near our Denver office, you are expected to come in three days a week.",
+        "You have run hybrid cloud environments before",
+        "Reply to every request within 24 hours of receipt.",
+        "Fluent German and French are required for this job.",
+        "Win new customers across Spain and find business opportunities in Italy.",
+        "Five years of experience in data engineering",
+        "",
+    ],
+)
+def test_a_sentence_that_says_nothing_about_it(sentence: str) -> None:
+    assert mark(sentence) == ""
+
+
+def test_us_is_a_country_in_capitals_only() -> None:
+    assert where.names("Come and join us in la la land, or in the US or LA.") == (
+        "US", "T:US-CA:los angeles",
+    )  # fmt: skip
+    assert where.names("WE WANT YOU TO JOIN US") == ("US",)  # a heading: a person will see it
+
+
+@pytest.mark.parametrize(
+    ("text", "names"),
+    [
+        ("New York, NY", ("T:US-NY:new york",)),
+        ("New York or New Jersey", ("US-NY", "US-NJ")),
+        ("Columbus, GA and Portland, ME", ("T:US-GA:columbus", "T:US-ME:?")),
+        ("ON, BC or Alberta", ("CA-Ontario", "CA-BritishColumbia", "CA-Alberta")),
+        ("Arlington, VA", ("T:US-VA:arlington, va",)),
+        ("Texas, CA and Ohio", ("US-TX", "US-CA", "US-OH")),
+        ("Washington, D.C., Maryland", ("US-DC", "US-MD")),
+        ("New Mexico and Mexico", ("US-NM", "MX")),
+    ],
+)
+def test_names(text: str, names: tuple[str, ...]) -> None:
+    assert where.names(text) == names
+
+
+def test_the_text_is_cut_into_lines_and_sentences() -> None:
+    ad = (
+        "&lt;p&gt;We are Acme Inc. in the U.S. and&amp;nbsp;grow. You must live in Ohio!&lt;/p&gt;"
+        "&lt;ul&gt;&lt;li&gt;Lead a team&lt;/li&gt;&lt;li&gt;Remote (US)&lt;/li&gt;&lt;/ul&gt;"
+        "&lt;style&gt;p {color: red}&lt;/style&gt;"
+    )
+    assert where.sentences(ad) == [
+        "We are Acme Inc. in the U.S. and grow.", "You must live in Ohio!", "Lead a team",
+        "Remote (US)",
+    ]  # fmt: skip
+    assert where.sentences("One line\nWork from Texas. Or not.") == [
+        "One line", "Work from Texas.", "Or not.",
+    ]  # fmt: skip
+    assert where.sentences(None) == where.sentences("") == where.sentences("<p> </p>") == []
+
+
+def test_a_sentence_whose_end_nobody_has_seen_is_never_harmless() -> None:
+    long = "The role is based in the US" + ", where we build good tools" * 40 + ", but not in Ohio."
+    assert len(long) > where.MAX_SENTENCE
+    assert mark(long) == "!=US"
+    assert mark("The role is based in the US, where we build good tools") == "?=US"
+
+
+def test_a_sentence_with_an_address_is_never_kept() -> None:
+    assert not where.may_say_where("Write to jane@acme.example if you live in Texas.")
+    assert where.may_say_where("You must live in Texas.")
+    assert not where.may_say_where("You will build great software.")
+
+
+def test_the_fingerprint_knows_the_board_and_not_the_numbers() -> None:
+    three, four = ("In our office 3 days a week.", "In our  office 4 days a week.")
+    assert where.fingerprint(BOARD, three) == where.fingerprint(BOARD, four)
+    assert where.fingerprint(BOARD, three) != where.fingerprint("lever/acme", three)
+    assert re.fullmatch(r"[0-9a-f]{12}", where.fingerprint(BOARD, three))
+
+
+SECRET = "Only quokkas from Perth may apply, zebras from Kenya must not, says Jane Doe of Acme."
+CODES = (
+    set(where.NAMES.values())
+    | set(where._CAPITALS.values())
+    | {f"US-{state}" for state in where.US_STATES}
+    | {f"T:US-{state}:{name}" for state in where.US_STATES for name in (*where.NAMES, "?")}
+)
+
+
+def test_no_word_of_a_sentence_gets_out() -> None:
+    (only,) = where.marks(BOARD, [SECRET, SECRET])
+    assert re.fullmatch(r"[?!+-][0-9a-f]{12}=T:AU:perth\|KE", only)
+    for sentence in (
+        "Employees must be based in Berlin or Texas",
+        "Hybrid in Toronto",
+        "Remote, UK only",
+        "You must live near our office and report to Jane Doe, MD, or to John Roe, PA.",
+        "Based in Smallville, KS or Remote; ask for Jane Q. Doe, CA",
+    ):
+        (m,) = where.marks(BOARD, [sentence])
+        head = re.match(r"[=~]|[?!+-][0-9a-f]{12}=", m)
+        assert head
+        assert set(m[head.end() :].split("|")) <= CODES, m
+
+
+@pytest.mark.parametrize(
+    ("text", "codes"),
+    [
+        ("Jane Doe, MD", ("T:US-MD:?",)),
+        ("Jane Doe, PA and John Roe, MA", ("T:US-PA:?", "T:US-MA:?")),
+        ("Smallville, KS", ("T:US-KS:?",)),
+    ],
+)
+def test_a_name_that_no_list_knows_is_not_told(text: str, codes: tuple[str, ...]) -> None:
+    assert where.names(text) == codes
+
+
+def test_nothing_is_remembered() -> None:
+    where.marks(BOARD, [SECRET])
+    where.forget()
+    assert where.mark.cache_info().currsize == where._spans.cache_info().currsize == 0
+
+
+def test_a_long_sentence_costs_no_time() -> None:
+    import time
+
+    start = time.monotonic()
+    for text in ("a " * 5_000, "remote " * 3_000, "Texas, " * 3_000, "must be able to " * 2_000):
+        where.mark(BOARD, text)
+        where.sentences(f"<p>{text}</p>")
+        where.may_say_where(text)
+    assert time.monotonic() - start < 5
+
+
+@pytest.mark.parametrize(
+    ("title", "places", "workplace", "expected"),
+    [
+        ("Engineer", ["New York", "Remote - US"], None, True),
+        ("Engineer (Remote)", ["New York"], None, True),
+        ("Engineer", ["Ohio"], "Remote", True),
+        ("Engineer", ["Anywhere"], None, True),
+        ("Engineer", ["Ohio"], "OnSite", False),
+        ("Engineer", [], None, False),
+    ],
+)
+def test_looks_remote(title: str, places: list[str], workplace: str | None, expected: bool) -> None:
+    assert where.looks_remote(title, places, workplace) is expected

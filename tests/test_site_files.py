@@ -12,7 +12,7 @@ import duckdb
 import httpx
 import pytest
 
-from jobpipe import fixtures, pipeline, publish, state
+from jobpipe import fixtures, ingest, pipeline, publish, state, where
 from tests.test_pipeline import _paths, env  # noqa: F401 - a fixture
 from tests.test_state import FakeGitHub
 
@@ -102,3 +102,81 @@ def test_the_files_are_never_worth_a_lost_day(
     paths = _runs(tmp_path, env, DAYS[:1])
     assert (paths.site_dir / "index.html").is_file()
     assert not (paths.site_dir / "data").exists()
+
+
+AD = ["Applicants must live in Texas or Ohio.", "We build tools for designers in London."]
+
+
+def _with_ads(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The remote job of the fixtures (u-2) gets an ad, as `ingest.run` hears it."""
+    without = ingest.run
+
+    def run(run_date: date, *, boards_csv: Path, data_dir: Path) -> dict[str, Any]:
+        out = without(run_date, boards_csv=boards_csv, data_dir=data_dir)
+        listed = [
+            p.model_copy(update={"locations_all": ["London, United Kingdom", "Remote - US"]})
+            for p in fixtures.postings_for(run_date)
+        ]
+        heard = {("ashby", "gamma-ai", "u-2"): AD, ("ashby", "gamma-ai", "gone"): AD}
+        ingest._atomic_write_table(
+            ingest.remote_places_table(listed, heard),
+            ingest.partition_path(data_dir, "remote_places", run_date),
+        )
+        return out
+
+    monkeypatch.setattr(ingest, "run", run)
+
+
+def test_a_remote_job_comes_with_all_its_places_and_the_marks_of_its_ad(
+    tmp_path: Path,
+    env: tuple[FakeGitHub, Path],  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _with_ads(monkeypatch)
+    data = _runs(tmp_path, env, DAYS[:2]).site_dir / "data"
+    index = json.loads((data / "remote_places.json").read_text())
+    body = (data / "remote_places.parquet").read_bytes()
+    assert index["file"] == {
+        "name": "remote_places.parquet",
+        "size": len(body),
+        "sha256": hashlib.sha256(body).hexdigest(),
+    }
+    assert (index["as_of"], index["rows"]) == (DAYS[1].isoformat(), 1)
+    assert index["rules"] == where.RULES
+    rows = duckdb.sql(f"select * from '{data / 'remote_places.parquet'}'")
+    assert rows.columns == ["posting_key", "places", "marks"]
+    ((key, places, marks),) = rows.fetchall()
+    jobs = data / json.loads((data / "index.json").read_text())["files"][0]["name"]
+    title = duckdb.sql(f"select title from '{jobs}' where posting_key = '{key}'").fetchall()
+    assert title == [("Staff Product Designer",)], "the key is the one of the job table"
+    assert places == ["London, United Kingdom", "Remote - US"]
+    assert marks == ["=US-TX|US-OH"]
+    # The job table and its index are as they were: other readers stand on them.
+    assert "remote_places" not in (data / "index.json").read_text()
+
+
+def test_no_ads_read_on_the_day_means_no_file(
+    tmp_path: Path,
+    env: tuple[FakeGitHub, Path],  # noqa: F811
+) -> None:
+    paths = _runs(tmp_path, env, DAYS[:1])
+    assert not list((paths.site_dir / "data").glob("remote_places*"))
+
+
+def test_the_remote_places_are_never_worth_a_lost_day(
+    tmp_path: Path,
+    env: tuple[FakeGitHub, Path],  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _with_ads(monkeypatch)
+    write = Path.write_text
+
+    def full(self: Path, *args: Any, **kw: Any) -> int:
+        if self.name == "remote_places.json":
+            raise OSError("disk full")
+        return write(self, *args, **kw)
+
+    monkeypatch.setattr(Path, "write_text", full)
+    data = _runs(tmp_path, env, DAYS[:1]).site_dir / "data"
+    assert (data / "index.json").is_file(), "the job table stays"
+    assert not list(data.glob("remote_places*")), "half a file is no file"
