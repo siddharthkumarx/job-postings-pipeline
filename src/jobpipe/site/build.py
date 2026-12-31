@@ -39,6 +39,10 @@ MARK = (
     '5 0 2.5 2.5 0 1 1-5 0"/><path fill="#5FE8D6" fill-rule="evenodd" d="M10.4 50a6.6 6.6 0 1 0 '
     '13.2 0 6.6 6.6 0 1 0-13.2 0m4.1 0a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0"/></svg>'
 )
+LEVEL_NOTE = (
+    "The level comes from the title, or else from the years of experience that the ad asks for."
+    " Without either it counts as Mid."
+)
 DATA_ROLES = ["data_engineer", "analytics_engineer", "data_analyst", "ml_engineer"]
 LABELS = {
     "software_engineer": "Software engineer",
@@ -492,8 +496,7 @@ def render(
             [(label(s), float(n), c.fmt_int(n)) for s, n in d["data_seniority"]],
             caption="Open data roles by level",
         )
-        + '<p class="section-note">The level comes from the title. A title that names none counts as'
-        " Mid.</p></div>"
+        + f'<p class="section-note">{LEVEL_NOTE}</p></div>'
         '<div class="panel">'
         + c.hbars(
             [(s, float(n), c.fmt_int(n)) for s, n in d["data_states"]],
@@ -564,7 +567,7 @@ def render(
         " currencies are converted at the ECB rate of the day the role was first seen. A quarter"
         " of the salaries is below the lower quarter, a quarter above the upper one. Closed roles"
         " count here, so a median can differ from the one under Data roles. Groups with fewer than"
-        " 20 salaries are left out.</p></div></div>"
+        f" 20 salaries are left out. {LEVEL_NOTE}</p></div></div>"
     )
 
     bands = d["days_bands"]

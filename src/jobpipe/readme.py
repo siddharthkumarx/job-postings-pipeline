@@ -90,7 +90,8 @@ PLAIN_MEANINGS = {
     "posting_id": "The job board's own ID for the posting",
     "title": "Job title as the company wrote it",
     "role_family": "Role type worked out from the title (e.g. data engineer)",
-    "seniority": "Level worked out from the title (intern to VP)",
+    "seniority": "Level (intern to VP) from the title, or else from the years of experience the ad "
+    "asks for; mid without either",
     "seniority_source": "Where the level came from: the title, the job ad text, or a default",
     "department": "Department or team as published",
     "location_raw": "Main location as the company wrote it",

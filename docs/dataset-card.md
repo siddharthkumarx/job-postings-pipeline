@@ -42,7 +42,7 @@ Open jobs on 1,465 US tech job boards, collected every day from the public Green
 | `posting_id` | text | The job board's own ID for the posting |
 | `title` | text | Job title as the company wrote it |
 | `role_family` | text | Role type worked out from the title (e.g. data engineer) |
-| `seniority` | text | Level worked out from the title (intern to VP) |
+| `seniority` | text | Level (intern to VP) from the title, or else from the years of experience the ad asks for; mid without either |
 | `seniority_source` | text | Where the level came from: the title, the job ad text, or a default |
 | `department` | text | Department or team as published |
 | `location_raw` | text | Main location as the company wrote it |
@@ -89,7 +89,7 @@ The full contract (types, keys, guarantees, versioning policy) is in [docs/data-
 - Salary is present only when the company publishes it (in the posting data or the description). It is shown as a full year's amount: an hour counts 2,080 times, for part-time jobs too.
 - Each ad counts as one role. The same job advertised twice, or on two job boards of one company, counts twice, and so does an ad that only collects applications for later.
 - Days open are known exactly only for postings first seen after the pipeline started; earlier postings are flagged `left_censored`.
-- Role family and seniority come from title rules and can be wrong for unusual titles.
+- The role family comes from the words of the title. The level comes from the title, or else from the years of experience the ad asks for; without either it is `mid`. Both can be wrong for unusual titles.
 
 ## Personal data and opt-out
 

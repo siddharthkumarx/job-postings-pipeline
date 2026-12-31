@@ -52,7 +52,7 @@ The full contract (types, keys, guarantees, versioning policy) is in [docs/data-
 - Salary is present only when the company publishes it (in the posting data or the description). It is shown as a full year's amount: an hour counts 2,080 times, for part-time jobs too.
 - Each ad counts as one role. The same job advertised twice, or on two job boards of one company, counts twice, and so does an ad that only collects applications for later.
 - Days open are known exactly only for postings first seen after the pipeline started; earlier postings are flagged `left_censored`.
-- Role family and seniority come from title rules and can be wrong for unusual titles.
+- The role family comes from the words of the title. The level comes from the title, or else from the years of experience the ad asks for; without either it is `mid`. Both can be wrong for unusual titles.
 
 ## Personal data and opt-out
 

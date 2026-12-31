@@ -223,6 +223,14 @@ def test_long_lists_are_folded_and_say_how_much_they_hold() -> None:
     assert all(f"Company {n:02d}" in html and f"family_{n:02d}" in html for n in range(24))
 
 
+def test_the_page_says_where_a_level_comes_from() -> None:
+    """Of the 61,416 open roles of 2026-12-31, 16,045 had their level from the ad text and 11,650
+    had none; the page said that every level comes from the title."""
+    text = words(build.render(_data(), {}))
+    assert "The level comes from the title." not in text
+    assert text.count("or else from the years of experience that the ad asks for") == 2
+
+
 def test_short_forms_are_written_out() -> None:
     text = words(build.render(_data(), {}))
     for short in ("DE ·", "MLE", " cos", "p25", "p75", "n="):

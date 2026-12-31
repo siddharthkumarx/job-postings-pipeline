@@ -119,7 +119,7 @@ One row per job posting ever seen. Real values are from the run of 2026-12-31.
 | `posting_id` | text | The job board's own ID for the posting | 8958643002 |
 | `title` | text | Job title as the company wrote it | Product Growth Lead (Starlink) |
 | `role_family` | text | Role type worked out from the title (e.g. data engineer) | marketing |
-| `seniority` | text | Level worked out from the title (intern to VP) | senior |
+| `seniority` | text | Level (intern to VP) from the title, or else from the years of experience the ad asks for; mid without either | senior |
 | `seniority_source` | text | Where the level came from: the title, the job ad text, or a default | title |
 | `department` | text | Department or team as published | Starlink Consumer |
 | `location_raw` | text | Main location as the company wrote it | Redmond, WA |
