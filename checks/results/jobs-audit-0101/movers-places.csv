@@ -221,7 +221,7 @@ one name for a city,"NYC, NY; Pittsburgh, PA; Washington, DC","US, NY, NYC","US,
 one name for a city,"New York City, NY; San Francisco, CA | New York City, NY; Seattle, WA; Washington, DC","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, New York; San Francisco, California; Seattle, Washington","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, NY | Seattle, WA; San Francisco, CA | New York City, NY | Seattle, WA; Washington, DC","US, NY, New York City","US, NY, New York",1,1,0
-state and city filled in,US | Illinois | Chicago,"US, -, -","US, IL, Chicago",37,23,0
+state and city filled in,US | Illinois | Chicago,"US, -, -","US, IL, Chicago",38,24,0
 state and city filled in,"Brighton, CO - US","US, -, -","US, CO, Brighton",34,14,0
 state and city filled in,"Los Alamos, NM (LANL)","US, -, -","US, NM, Los Alamos",34,18,3
 state and city filled in,"Arvada, CO - US","US, -, -","US, CO, Arvada",30,13,0
