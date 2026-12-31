@@ -126,8 +126,7 @@ def ranges(
     )
     return (
         f'<figure class="chart"{room}><figcaption>{escape(caption)}</figcaption>'
-        f'<div class="range-axis" aria-hidden="true"><span class="bar-label"></span>'
-        f'<span class="range-ticks">{ticks}</span><span class="bar-value"></span></div>'
+        f'<div class="range-axis" aria-hidden="true"><span class="range-ticks">{ticks}</span></div>'
         f"{_folded(items, 'hbars ranges', first, what)}</figure>"
     )
 

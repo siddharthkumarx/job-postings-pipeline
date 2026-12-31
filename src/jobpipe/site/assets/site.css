@@ -86,12 +86,16 @@ figcaption { color: var(--ink); font-weight: 700; font-size: 0.98rem; margin-bot
 
 .hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 1rem; }
 /* one width for all values of a chart (--value, in the value's font size): the bars share one scale */
-.hbars li, .range-axis { display: grid; grid-template-columns: minmax(96px, 34%) 1fr calc(var(--value, 8ch) * 0.84); align-items: center; gap: 10px; }
+.hbars li { display: grid; grid-template-columns: minmax(96px, 34%) 1fr calc(var(--value, 8ch) * 0.84); align-items: center; gap: 10px; }
+/* a range needs the whole width: name and number on one line, the range under them */
+.hbars.ranges { gap: 11px; }
+.hbars.ranges li { grid-template-columns: 1fr auto; gap: 3px 8px; }
+.ranges .range-track { grid-row: 2; grid-column: 1 / -1; }
 .bar-label { font-size: 0.875rem; color: var(--body); overflow-wrap: anywhere; }
 .bar-track, .range-track { position: relative; height: 14px; }
 .bar { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
 .bar-value { font-size: 0.84rem; font-weight: 700; color: var(--ink); text-align: right; white-space: nowrap; }
-.bar-value .quiet { font-weight: 400; }
+.bar-value .quiet { font-weight: 400; margin-left: 3px; }
 .good { background: var(--good); }
 .look { background: var(--look); }
 .tag-look { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 0 7px; border-radius: 999px;
@@ -102,7 +106,7 @@ figcaption { color: var(--ink); font-weight: 700; font-size: 0.98rem; margin-bot
 .range { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; }
 .median { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--ink); border-radius: 2px; }
 .range-axis { margin-bottom: 8px; }
-.range-ticks { position: relative; height: 16px; font-size: 0.72rem; color: var(--muted); }
+.range-ticks { display: block; position: relative; height: 16px; font-size: 0.72rem; color: var(--muted); }
 .range-ticks span { position: absolute; transform: translateX(-50%); }
 
 .columns { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: end; height: 220px; }
@@ -168,8 +172,6 @@ footer p { margin: 0 0 10px; max-width: 90ch; }
   .hbars { gap: 11px; }
   .hbars li { grid-template-columns: 1fr auto; gap: 3px 8px; }
   .hbars .bar-track, .hbars .range-track { grid-row: 2; grid-column: 1 / -1; height: 12px; }
-  .range-axis { display: block; }
-  .range-ticks { display: block; }
   .columns { height: 180px; gap: 4px; }
   /* every column stays in sight: small, narrow cells */
   table { font-size: 0.76rem; }
