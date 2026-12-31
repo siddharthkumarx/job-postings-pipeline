@@ -388,6 +388,18 @@ _STATE_SUFFIX = re.compile(
     r"(?:,\s*(?:US|USA|United States))?$"
 )
 
+# What boards write after the state: "Red Oak, TX.", "Dublin, CA (HQ)", "Meridian, ID 83642",
+# "Arvada, CO - US", "Hayward, CA -  Onsite", "Washington, DC - Secret clearance required".
+_AFTER_STATE = re.compile(
+    r"\s*(?:\.|\([^)]*\)|\s\d{5}(?:-\d{4})?|,?\s+(?:USA?|United States)|\s+HQ"
+    r"|\s*[-–]\s*(?:USA?|hybrid|on-?site|[^,;]*clearance required))\s*$",
+    re.IGNORECASE,
+)
+_CITY_NAMES = {  # one city, one name
+    "new york city": "New York", "nyc": "New York", "washington dc": "Washington",
+    "washington, dc": "Washington",
+}  # fmt: skip
+
 
 @dataclass(frozen=True, slots=True)
 class ParsedLocation:
@@ -397,13 +409,37 @@ class ParsedLocation:
     remote_text: str | None  # "remote" / "hybrid" when the location string says so
 
 
+def _city_and_state(core: str, names: dict[str, str]) -> tuple[str | None, str | None]:
+    """ "Austin, TX" -> ("Austin", "TX"); a state on its own has no city."""
+    if m := _STATE_SUFFIX.match(core):
+        st = m.group("st").strip()
+        code = st if st in US_STATES else US_STATE_NAMES.get(st.lower())
+        if code:
+            city = m.group("city").strip()
+            return names.get(city.lower(), city), code
+    return None, US_STATE_NAMES.get(core.lower())
+
+
+def _without_tail(core: str) -> str:
+    for _ in range(3):
+        shorter = _AFTER_STATE.sub("", core).strip(" -–,")
+        if not shorter or shorter == core:
+            break
+        core = shorter
+    return core
+
+
 def parse_location(location: str | None, country_hint: str | None = None) -> ParsedLocation:
     """Primary location string → country / US state / city (+ remote words)."""
     text = (location or "").strip()
+    # The places of remote jobs have a decision of their own (D-029): read as they were.
+    remote = bool(_REMOTE_WORD.search(text))
+    if not remote:
+        text = text.replace("’", "'")
     remote_text = None
     if _HYBRID_WORD.search(text):
         remote_text = "hybrid"
-    elif _REMOTE_WORD.search(text):
+    elif remote:
         remote_text = "remote"
     parts = split_locations(text)
     first = parts[0] if parts else ""  # e.g. "-" or " / " split into nothing
@@ -418,35 +454,26 @@ def parse_location(location: str | None, country_hint: str | None = None) -> Par
         country = hint
     state = city = None
     if country == "US" and core:
-        m = _STATE_SUFFIX.match(core)
-        if m:
-            st = m.group("st").strip()
-            code = st if st in US_STATES else US_STATE_NAMES.get(st.lower())
-            if code:
-                state = code
-                city = m.group("city").strip()
+        names = {"nyc": "New York", "new york city": "New York"} if remote else _CITY_NAMES
+        city, state = _city_and_state(core, {} if remote else names)
+        if state is None and not remote:
+            short = _without_tail(core)
+            if short.lower() not in ("washington", "new york"):  # the state or the city?
+                city, state = _city_and_state(short, names)
+            if state is None and len(parts) == 3 and core.upper() in ("US", "USA"):
+                state = US_STATE_NAMES.get(parts[1].lower())  # "US | Illinois | Chicago"
+                city = parts[2] if state else None
         if state is None:
             low = core.lower()
-            if low in US_STATE_NAMES:
-                state = US_STATE_NAMES[low]
-            else:
-                for name, code in US_CITIES.items():
-                    if _word(name).search(low):
-                        state = code
-                        city = (
-                            name.split(",")[0].title()
-                            if name
-                            not in (
-                                "nyc",
-                                "bay area",
-                                "sf bay area",
-                                "silicon valley",
-                            )
-                            else None
-                        )
-                        if name in ("nyc", "new york city"):
-                            city = "New York"
-                        break
+            named = [n for n in US_CITIES if _word(n).search(low)]
+            if named and not remote:  # "San Francisco, New York": the first one named
+                first_city = _first_named(low, US_CITIES)
+                named = [first_city[0]] if first_city else named
+            if named:
+                name = named[0]
+                state = US_CITIES[name]
+                if name not in ("bay area", "sf bay area", "silicon valley"):
+                    city = names.get(name) or name.split(",")[0].title()
         if city and city.lower() in ("remote", "us", "usa", "united states", "anywhere"):
             city = None
     elif country and country not in ("US", NON_US_REGION_CODE) and core:

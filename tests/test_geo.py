@@ -82,3 +82,55 @@ def test_parse_location_separator_only(loc: str) -> None:
 )  # fmt: skip
 def test_a_code_is_read_with_its_city(country: str, places: list[str]) -> None:
     assert {p: parse_location(p).country_code for p in places} == dict.fromkeys(places, country)
+
+
+@pytest.mark.parametrize(
+    ("text", "state", "city"),
+    [
+        # What stands after the state hid the state and the city (D-030).
+        ("Red Oak, TX.", "TX", "Red Oak"),
+        ("Dublin, CA (HQ)", "CA", "Dublin"),
+        ("Meridian, ID 83642", "ID", "Meridian"),
+        ("Arvada, CO - US", "CO", "Arvada"),
+        ("Hayward, CA -  Onsite", "CA", "Hayward"),
+        ("Washington, DC - Top Secret clearance required", "DC", "Washington"),
+        ("Bellevue, NE - Top Secret clearance required", "NE", "Bellevue"),
+        ("US | Illinois | Chicago", "IL", "Chicago"),
+        ("Colorado, USA", "CO", None),
+        # New York alone is the city, as before.
+        ("New York - Hybrid", "NY", "New York"),
+        ("New York HQ", "NY", "New York"),
+        ("Washington - Hybrid", None, None),
+        # One city has one name.
+        ("New York City, NY", "NY", "New York"),
+        ("NYC, NY", "NY", "New York"),
+        ("Washington DC", "DC", "Washington"),
+        # Of several cities the first one named, not the first one of our table.
+        ("San Francisco, New York City", "CA", "San Francisco"),
+        ("Seattle, San Francisco", "WA", "Seattle"),
+        ("South San Francisco", "CA", "South San Francisco"),
+    ],
+)
+def test_the_place_that_the_board_wrote_is_read(
+    text: str, state: str | None, city: str | None
+) -> None:
+    p = parse_location(text, "US")
+    assert (p.country_code, p.state_code, p.city) == ("US", state, city)
+
+
+@pytest.mark.parametrize(
+    ("text", "state", "city"),
+    [
+        ("Remote - San Francisco, New York City", "NY", "New York"),
+        ("Remote - Washington DC", "DC", "Washington Dc"),
+        ("Remote - New York City, NY", "NY", "New York City"),
+        ("Dublin, CA (Remote)", "CA", "Dublin"),
+        ("Remote, Arvada, CO - US", None, None),
+    ],
+)
+def test_the_places_of_remote_jobs_are_read_as_before(
+    text: str, state: str | None, city: str | None
+) -> None:
+    """They have a decision of their own (D-029)."""
+    p = parse_location(text, "US")
+    assert (p.country_code, p.state_code, p.city) == ("US", state, city)
