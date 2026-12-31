@@ -131,6 +131,7 @@ title says remote,"Trust Global Partnership Manager, UK (Remote) [United Kingdom
 title says remote,"VP, Services Delivery (Remote) [Irvine, CA, United States]",onsite,remote,1,1
 title says remote,"VP, Services Operations (Remote) [Irvine, CA, United States]",onsite,remote,1,1
 title says remote,"Video Game Capture Artist - Remote (CONTRACT) [United States, San Diego, CA]",onsite,remote,1,0
+"a city is now read, so on-site","Allentown, Pennsylvania, United States of America",unknown,onsite,1,1
 "a city is now read, so on-site","Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Grangeville, ID 83530; Great Falls, MT 59406; Helena, MT 59601; Idaho Falls, ID 83404; Jackson, WY 83002; Kalispell, MT 59901; Kennewick, WA 99336; Lewiston, ID 83501; Meridian, ID 83642; Missoula, MT 59801; Phoenix, AZ 85048; Pocatello, ID 83209; Portland, OR 97224; Rapid City, SD 57709; Salem,",unknown,onsite,1,1
 "a city is now read, so on-site","Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Grangeville, ID 83530; Great Falls, MT 59406; Helena, MT 59601; Idaho Falls, ID 83404; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Pocatello, ID 83209; Portland, OR 97224; Seattle, WA 98028; Sheridan, WY 82801; Spokane, WA 99019; Whitefish, MT 59937",unknown,onsite,1,0
 "a city is now read, so on-site","Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Idaho Falls, ID 83404; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028",unknown,onsite,1,0
@@ -173,6 +174,7 @@ company name without the board label,ashby ambiencehealthcare,Ambiencehealthcare
 company name without the board label,ashby apollo-graphql,Apollo Graphql,Apollo GraphQL,12,9
 company name without the board label,ashby artafinance,Artafinance,Arta Finance,8,6
 company name without the board label,ashby aurorasolar,Aurorasolar,Aurora Solar,7,2
+company name without the board label,ashby avalanchefusion,Avalanchefusion,Avalanche Energy,17,10
 company name without the board label,ashby batoncorporation,Batoncorporation,Baton Corporation,19,12
 company name without the board label,ashby bettermoney,Bettermoney,Better Money,7,7
 company name without the board label,ashby betterup,Betterup,BetterUp,12,8
@@ -182,6 +184,7 @@ company name without the board label,ashby buspatrol,Buspatrol,BusPatrol,41,29
 company name without the board label,ashby butterflymx,Butterflymx,ButterflyMX,13,7
 company name without the board label,ashby chaidiscovery,Chaidiscovery,Chai Discovery,24,24
 company name without the board label,ashby chambercardio,Chambercardio,Chamber Cardio,17,7
+company name without the board label,ashby convex-dev,Convex Dev,Convex,12,8
 company name without the board label,ashby creditgenie,Creditgenie,Credit Genie,21,0
 company name without the board label,ashby duck-duck-go,Duck Duck Go,DuckDuckGo,15,7
 company name without the board label,ashby e2b,E2b,E2B,27,19
@@ -209,8 +212,11 @@ company name without the board label,ashby safetykit,Safetykit,SafetyKit,9,9
 company name without the board label,ashby sekai,Sek AI,Sekai,8,7
 company name without the board label,ashby sf-tensor,Sf Tensor,SF Tensor,7,7
 company name without the board label,ashby super.com,Super,Super.com,22,10
+company name without the board label,ashby tempo-xyz,Tempo Xyz,Tempo.xyz,18,10
 company name without the board label,ashby thebotcompany,Thebotcompany,The Bot Company,8,6
+company name without the board label,ashby tilthq,Tilthq,Tilt,37,24
 company name without the board label,ashby universalagi,Universalagi,Universal AGI,24,18
+company name without the board label,ashby usekernel,Usekernel,Kernel,20,17
 company name without the board label,ashby voltai.careers,Volt AI,Voltai,40,18
 company name without the board label,ashby wealth-com,Wealth Com,Wealth.com,24,14
 company name without the board label,ashby whitecircle,Whitecircle,White Circle,22,12

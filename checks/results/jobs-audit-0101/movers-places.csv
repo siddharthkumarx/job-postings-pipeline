@@ -4,6 +4,7 @@ first city named,"Hybrid - San Francisco, New York City, Austin","US, NY, New Yo
 first city named,"Hybrid - San Francisco, New York City","US, NY, New York","US, CA, San Francisco",19,16,0
 first city named,"Redwood City, CA, United States, San Francisco, CA, United States","US, CA, San Francisco","US, CA, Redwood City",16,5,0
 first city named,"Chantilly/Herndon, VA","US, VA, Herndon","US, VA, Chantilly",16,2,0
+first city named,"San Francisco, New York","US, NY, San Francisco","US, CA, San Francisco",14,14,1
 first city named,"San Francisco (CA),  Denver (CO), New York (NY)","US, NY, New York","US, CA, San Francisco",12,8,0
 first city named,"Cambridge, MA, Arlington, VA, Seattle, WA","US, WA, Seattle","US, MA, Cambridge",11,11,0
 first city named,"San Francisco, New York City","US, NY, New York","US, CA, San Francisco",10,6,0
@@ -11,6 +12,7 @@ first city named,"Alexandria, Virginia, United States, Battle Creek, Michigan, U
 first city named,"Pittsburgh, PA, Palo Alto, CA, Detroit, MI","US, CA, Palo Alto","US, PA, Pittsburgh",7,3,0
 first city named,South San Francisco - Hybrid,"US, CA, San Francisco","US, CA, South San Francisco",6,3,0
 first city named,"Onsite Hybrid - Palo Alto (CA), New York City (NY), or Phoenix (AZ)","US, NY, New York","US, CA, Palo Alto",6,6,4
+first city named,"Chicago, New York","US, NY, Chicago","US, IL, Chicago",6,4,0
 first city named,"San Francisco, NYC","US, NY, New York","US, CA, San Francisco",6,6,0
 first city named,"San Francisco, CA, New York, NY","US, NY, New York","US, CA, San Francisco",6,4,0
 first city named,"San Francisco, Boston, New York, Denver","US, NY, New York","US, CA, San Francisco",5,4,1
@@ -19,46 +21,48 @@ first city named,"Chicago, New York City","US, NY, New York","US, IL, Chicago",5
 first city named,Washington DC - Baltimore Area,"US, MD, Baltimore","US, DC, Washington",4,4,0
 first city named,"Boston, Massachusetts, United States, New York, New York, United States","US, NY, New York","US, MA, Boston",4,2,0
 first city named,"Colorado Springs, Washington DC, Dallas, Salt Lake City","US, TX, Dallas","US, DC, Washington",4,4,0
-first city named,"Los Angeles, San Francisco","US, CA, San Francisco","US, CA, Los Angeles",4,4,0
 first city named,"Seattle, San Francisco, New York","US, NY, New York","US, WA, Seattle",4,1,0
 first city named,"Louisville, CO USA","US, KY, Louisville","US, CO, Louisville",4,4,0
 first city named,"San Francisco, Seattle, New York City","US, NY, New York","US, CA, San Francisco",4,4,0
 first city named,"Mountain View, California, United States, San Francisco, California, United States","US, CA, San Francisco","US, CA, Mountain View",4,3,0
+first city named,"Los Angeles, San Francisco","US, CA, San Francisco","US, CA, Los Angeles",4,4,0
 first city named,South San Francisco - Onsite,"US, CA, San Francisco","US, CA, South San Francisco",4,2,0
 first city named,"San Francisco, Seattle, New York","US, NY, New York","US, CA, San Francisco",4,2,0
 first city named,"Hybrid - San Francisco, New York City, London","US, NY, New York","US, CA, San Francisco",3,1,0
 first city named,"Seattle, San Francisco","US, CA, San Francisco","US, WA, Seattle",3,1,0
 first city named,"Tallahassee, Orlando, Jacksonville, Miami and Tampa","US, FL, Miami","US, FL, Orlando",3,0,0
+first city named,"San Francisco, New York City, Seattle","US, NY, New York","US, CA, San Francisco",3,3,0
 first city named,"Seattle, San Francisco, New York, Chicago","US, NY, New York","US, WA, Seattle",3,1,0
 first city named,"Phoenix, Arizona, United States, San Francisco, California, United States","US, CA, San Francisco","US, AZ, Phoenix",3,0,0
-first city named,"San Francisco, New York City, Seattle","US, NY, New York","US, CA, San Francisco",3,3,0
+first city named,"Chicago, Austin","US, TX, Austin","US, IL, Chicago",3,1,0
 first city named,"Bronx, Manhattan, Queens, New York, Staten Island","US, NY, New York","US, NY, Manhattan",3,3,0
 first city named,"Chicago, Illinois, United States, New York, NY, United States, Redwood City, CA, United States, San Francisco, CA, United States, United States","US, NY, New York","US, IL, Chicago",3,2,0
-first city named,"Chicago, Austin","US, TX, Austin","US, IL, Chicago",3,1,0
 first city named,"San Francisco, CA, New York City, NY","US, NY, New York","US, CA, San Francisco",3,3,0
-first city named,"San Francisco, CA and New York, New York","US, NY, New York","US, CA, San Francisco",2,1,0
 first city named,"Boston, San Francisco","US, CA, San Francisco","US, MA, Boston",2,0,0
+first city named,"San Francisco, CA and New York, New York","US, NY, New York","US, CA, San Francisco",2,1,0
 first city named,"McLean, VA - TS/SCI clearance required","US, VA, Mclean","US, VA, McLean",2,1,0
 first city named,"Chicago, New York City, London","US, NY, New York","US, IL, Chicago",2,2,0
-first city named,"San Francisco, New York, London","US, NY, New York","US, CA, San Francisco",2,2,0
 first city named,"Chicago, New York, London","US, NY, New York","US, IL, Chicago",2,1,0
-first city named,Stamford/New York,"US, NY, New York","US, CT, Stamford",2,2,0
+first city named,"San Francisco, New York, London","US, NY, New York","US, CA, San Francisco",2,2,0
 first city named,"Battle Creek, Michigan, United States, Columbus, Ohio, United States, Dayton, Ohio, United States, Fort Belvoir, Virginia, United States, Hill AFB, Utah, United States, New Cumberland, Pennsylvania, United States, Philadelphia, Pennsylvania, United States, Richmond, Virginia, United States, Tracy, California, United States","US, PA, Philadelphia","US, OH, Columbus",2,0,0
 first city named,"Manhattan, New York, NY","US, NY, New York","US, NY, Manhattan",2,1,0
 first city named,"Seattle, San Francisco, New York City","US, NY, New York","US, WA, Seattle",2,0,0
+first city named,Stamford/New York,"US, NY, New York","US, CT, Stamford",2,2,0
 first city named,Chicago/Miami/New York City,"US, NY, New York","US, IL, Chicago",2,2,0
-first city named,"Hybrid (Boston, Seattle, NYC, SF Bay Area)","US, NY, New York","US, MA, Boston",2,2,1
 first city named,"Herndon, VA. Culpeper, VA. Richmond, VA.","US, VA, Richmond","US, VA, Herndon",2,1,0
-first city named,"Chicago/NYC (Hybrid, 3 days/week in-office)","US, NY, New York","US, IL, Chicago",2,2,0
+first city named,"Hybrid (Boston, Seattle, NYC, SF Bay Area)","US, NY, New York","US, MA, Boston",2,2,1
 first city named,"Seattle, New-York, San Francisco","US, CA, San Francisco","US, WA, Seattle",2,1,0
-first city named,"Austin, TX, United States, Chicago, Illinois, United States, New York, NY, United States, Redwood City, CA, United States, San Francisco, CA, United States, United States","US, NY, New York","US, TX, Austin",2,2,0
+first city named,"Chicago/NYC (Hybrid, 3 days/week in-office)","US, NY, New York","US, IL, Chicago",2,2,0
 first city named,Chicago/Miami/New York City/Frankfurt/Summa - Amsterdam,"US, NY, New York","US, IL, Chicago",2,2,0
 first city named,"Menlo Park, CA – Fremont, CA – San Francisco, CA - Austin, TX","US, CA, San Francisco","US, CA, Menlo Park",2,2,0
 first city named,"Stamford, CT and New York, NY","US, NY, New York","US, CT, Stamford",2,1,0
-first city named,"Washington DC, San Francisco, New York","US, NY, New York","US, DC, Washington",1,1,0
+first city named,"Austin, TX, United States, Chicago, Illinois, United States, New York, NY, United States, Redwood City, CA, United States, San Francisco, CA, United States, United States","US, NY, New York","US, TX, Austin",2,2,0
 first city named,"San Francisco, CA, New York City, NY, Seattle, WA","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"San Francisco, CA, Bellevue, WA, Sunnyvale, CA, New York, Livingston, NJ","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"San Francisco, CA, Washington, D.C., New York City, N.Y.","US, NY, New York","US, CA, San Francisco",1,0,0
+first city named,"Chicago, Illinois, United States, Redwood City, CA, United States","US, CA, Redwood City","US, IL, Chicago",1,0,0
+first city named,"Chicago, London, New York City","US, NY, New York","US, IL, Chicago",1,1,0
+first city named,"Washington DC, San Francisco, New York","US, NY, New York","US, DC, Washington",1,1,0
 first city named,"Phoenix, TX USA","US, AZ, Phoenix","US, TX, Phoenix",1,0,0
 first city named,"Los Angeles, Palo Alto, San Francisco, Toronto","US, CA, San Francisco","US, CA, Los Angeles",1,0,0
 first city named,"San Francisco, Chicago, New York City or Seattle","US, NY, New York","US, CA, San Francisco",1,1,0
@@ -69,17 +73,14 @@ first city named,"Denver, Colorado, United States, Los Angeles, California, Unit
 first city named,"Detroit, Michigan, United States, New York, New York, United States, Washington, District of Columbia, United States","US, NY, New York","US, MI, Detroit",1,1,0
 first city named,"CA - San Francisco, WA - Seattle, NY - New York City","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"Denver, San Diego, Los Angeles, San Francisco, Seattle, Portland","US, CA, San Francisco","US, CO, Denver",1,0,0
-first city named,"Chicago, Illinois, United States, Redwood City, CA, United States","US, CA, Redwood City","US, IL, Chicago",1,0,0
-first city named,"Chicago, London, New York City","US, NY, New York","US, IL, Chicago",1,1,0
-first city named,"Austin, TX, Chicago, IL, Los Angeles, CA, Seattle, WA, Boston, MA, Philadelphia, PA, New York Metro, New Jersey, Washington DC","US, NY, New York","US, TX, Austin",1,0,0
-first city named,"Seattle, New York City","US, NY, New York","US, WA, Seattle",1,0,0
-first city named,"Chicago, IL, Seattle, WA","US, WA, Seattle","US, IL, Chicago",1,1,0
-first city named,"Atlanta, Houston, Charlotte","US, TX, Houston","US, GA, Atlanta",1,1,0
+first city named,"Sunnyvale, CA/San Francisco, CA/Livingston, NJ/Manhattan, NY/ Dallas, TX","US, NY, Manhattan","US, CA, Sunnyvale",1,1,0
 first city named,"Chicago, NYC","US, NY, New York","US, IL, Chicago",1,0,0
+first city named,"London, New York","US, NY, London","US, NY, New York",1,1,0
 first city named,"Boston, MA, San Francisco","US, CA, San Francisco","US, MA, Boston",1,0,0
-first city named,"Redwood City, CA, United States, San Francisco, CA United States","US, CA, San Francisco","US, CA, Redwood City",1,1,0
+first city named,"Washington DC, New York or San Francisco","US, NY, Washington DC","US, DC, Washington",1,1,0
 first city named,"San Francisco, CA, New York, NY and Miami, FL","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"San Francisco, California, New York, New York","US, NY, New York","US, CA, San Francisco",1,1,0
+first city named,"Redwood City, CA, United States, San Francisco, CA United States","US, CA, San Francisco","US, CA, Redwood City",1,1,0
 first city named,"Los Angeles, San Francisco, Palo Alto","US, CA, San Francisco","US, CA, Los Angeles",1,1,0
 first city named,"US - San Francisco, Seattle, New York City","US, NY, New York","US, CA, San Francisco",1,0,0
 first city named,"Seattle, San Francisco, or New York","US, CA, San Francisco","US, WA, Seattle",1,0,0
@@ -88,81 +89,85 @@ first city named,"Washington DC, Atlanta, Houston","US, TX, Houston","US, DC, Wa
 first city named,"San Francisco, CA and New York, NY and Miami, FL","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"Bahamas, Chicago, Hong Kong, London, New York","US, NY, New York","US, IL, Chicago",1,1,0
 first city named,"Washington DC,  New York, San Francisco","US, NY, New York","US, DC, Washington",1,1,0
-first city named,"Sunnyvale, CA/San Francisco, CA/Livingston, NJ/Manhattan, NY/ Dallas, TX","US, NY, Manhattan","US, CA, Sunnyvale",1,1,0
 first city named,"Los Angeles, San Francisco, Palo Alto, Toronto","US, CA, San Francisco","US, CA, Los Angeles",1,1,0
-first city named,"San Francisco, CA, New York City","US, NY, New York","US, CA, San Francisco",1,1,0
-first city named,"Boston, MA, New York, NY","US, NY, New York","US, MA, Boston",1,1,0
-first city named,"San Francisco Bay Area, Los Angeles, New York","US, NY, New York","US, CA, San Francisco",1,0,0
-first city named,"Seattle, New York, San Francisco","US, NY, New York","US, WA, Seattle",1,0,0
-first city named,"Rockville MD, Reston VA or Ashburn VA","US, VA, Reston","US, MD, Rockville",1,1,0
-first city named,"Irvine, CA, San Jose, CA","US, CA, San Jose","US, CA, Irvine",1,0,0
-first city named,"Herndon, VA, Reston, VA, Tysons Corner, VA, Dulles, VA OR Columbia, MD","US, VA, Reston","US, VA, Herndon",1,0,0
-first city named,"South San Francisco, CA , New York, NY","US, NY, New York","US, CA, South San Francisco",1,1,0
-first city named,"Columbus, Ohio/Chicago, Illinois/Cincinatti, Ohio","US, IL, Chicago","US, OH, Columbus",1,1,0
 first city named,"Bellevue, NE - Top Secret clearance required","US, WA, Bellevue","US, NE, Bellevue",1,1,0
 first city named,"Seattle, San Francisco, Seattle, New York, Toronto","US, NY, New York","US, WA, Seattle",1,1,1
 first city named,"US-San Francisco, US-New York, US-Chicago","US, NY, New York","US, CA, San Francisco",1,0,0
 first city named,"San Francisco, Seattle, New York City, Chicago","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"San Francisco, New York City, London","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"South San Francisco HQ, Seattle","US, CA, San Francisco","US, CA, South San Francisco",1,0,0
-first city named,"Redwood City, CA, United States, San Francisco, CA, United States, Denver, CO, United States, Los Angeles, CA, United States, San Diego, CA, United States, Seattle, WA, United States, Phoenix, AZ, United States, Portland, OR, United States","US, CA, San Francisco","US, CA, Redwood City",1,1,0
-first city named,"Palo Alto, California, New York City, New York","US, NY, New York","US, CA, Palo Alto",1,1,0
-first city named,"Bellevue, WA, Sunnyvale, CA, New York, NY","US, NY, New York","US, WA, Bellevue",1,1,0
-first city named,"New Kensington, PA (Monroeville/Pittsburgh Area)","US, PA, Pittsburgh","US, PA, New Kensington",1,1,0
-first city named,"Herndon, VA, Reston, VA, Columbia, MD, Tysons Corner, VA, OR Dulles, VA","US, VA, Reston","US, VA, Herndon",1,0,0
-first city named,"Herndon, VA. Richmond, VA. Culpeper, VA.","US, VA, Richmond","US, VA, Herndon",1,0,0
+first city named,"San Francisco, CA, New York City","US, NY, New York","US, CA, San Francisco",1,1,0
+first city named,"Boston, MA, New York, NY","US, NY, New York","US, MA, Boston",1,1,0
+first city named,"Irvine, CA, San Jose, CA","US, CA, San Jose","US, CA, Irvine",1,0,0
+first city named,"Herndon, VA, Reston, VA, Tysons Corner, VA, Dulles, VA OR Columbia, MD","US, VA, Reston","US, VA, Herndon",1,0,0
+first city named,"South San Francisco, CA , New York, NY","US, NY, New York","US, CA, South San Francisco",1,1,0
+first city named,"Columbus, Ohio/Chicago, Illinois/Cincinatti, Ohio","US, IL, Chicago","US, OH, Columbus",1,1,0
+first city named,"Austin, TX, Chicago, IL, Los Angeles, CA, Seattle, WA, Boston, MA, Philadelphia, PA, New York Metro, New Jersey, Washington DC","US, NY, New York","US, TX, Austin",1,0,0
+first city named,"Seattle, New York City","US, NY, New York","US, WA, Seattle",1,0,0
+first city named,"Chicago, IL, Seattle, WA","US, WA, Seattle","US, IL, Chicago",1,1,0
+first city named,"Atlanta, Houston, Charlotte","US, TX, Houston","US, GA, Atlanta",1,1,0
+first city named,"NYC, LA","US, LA, NYC","US, NY, New York",1,0,0
+first city named,"Chicago, San Francisco, New York","US, NY, New York","US, IL, Chicago",1,1,0
 first city named,"US-San Francisco, US- New York, US-Chicago","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"San Francisco, NYC, Seattle","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"SF, Seattle, NYC, Chicago","US, NY, New York","US, WA, Seattle",1,0,0
-first city named,"Chicago, San Francisco, New York","US, NY, New York","US, IL, Chicago",1,1,0
+first city named,"Redwood City, CA, United States, San Francisco, CA, United States, Denver, CO, United States, Los Angeles, CA, United States, San Diego, CA, United States, Seattle, WA, United States, Phoenix, AZ, United States, Portland, OR, United States","US, CA, San Francisco","US, CA, Redwood City",1,1,0
+first city named,"Stamford, New York","US, NY, Stamford","US, CT, Stamford",1,0,0
+first city named,"Palo Alto, California, New York City, New York","US, NY, New York","US, CA, Palo Alto",1,1,0
+first city named,"Bellevue, WA, Sunnyvale, CA, New York, NY","US, NY, New York","US, WA, Bellevue",1,1,0
+first city named,"San Francisco Bay Area, Los Angeles, New York","US, NY, New York","US, CA, San Francisco",1,0,0
+first city named,"Seattle, New York, San Francisco","US, NY, New York","US, WA, Seattle",1,0,0
+first city named,"Rockville MD, Reston VA or Ashburn VA","US, VA, Reston","US, MD, Rockville",1,1,0
+first city named,"San Francisco, CA, Washington, D.C., New York City, N.Y., Denver, CO","US, NY, New York","US, CA, San Francisco",1,1,0
+first city named,"Pittsburgh, PA, Detroit, MI","US, MI, Detroit","US, PA, Pittsburgh",1,1,0
+first city named,"New Kensington, PA (Monroeville/Pittsburgh Area)","US, PA, Pittsburgh","US, PA, New Kensington",1,1,0
+first city named,"Herndon, VA, Reston, VA, Columbia, MD, Tysons Corner, VA, OR Dulles, VA","US, VA, Reston","US, VA, Herndon",1,0,0
+first city named,"Herndon, VA. Richmond, VA. Culpeper, VA.","US, VA, Richmond","US, VA, Herndon",1,0,0
 first city named,"San Francisco, CA, Chicago, IL, New York, NY","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"Bellevue, WA/ San Francisco, CA/  Sunnyvale, CA","US, CA, San Francisco","US, WA, Bellevue",1,0,0
 first city named,"Greater Denver Area, Cape Canaveral, FL, Houston, TX","US, TX, Houston","US, CO, Denver",1,1,0
 first city named,"Los Angeles, Palo Alto, San Francisco, Toronto, Singapore","US, CA, San Francisco","US, CA, Los Angeles",1,1,0
 first city named,"Chantilly, VA & Herndon, VA","US, VA, Herndon","US, VA, Chantilly",1,0,0
 first city named,"Chicago, Illinois, United States, New York, NY, United States, Redwood City, CA, United States","US, NY, New York","US, IL, Chicago",1,1,0
-first city named,"San Francisco, CA, Washington, D.C., New York City, N.Y., Denver, CO","US, NY, New York","US, CA, San Francisco",1,1,0
-first city named,"Pittsburgh, PA, Detroit, MI","US, MI, Detroit","US, PA, Pittsburgh",1,1,0
-first city named,"Boston, MA, Dallas TX, New Jersey","US, TX, Dallas","US, MA, Boston",1,1,0
-first city named,"Chicago, Greenwich, New York","US, NY, New York","US, IL, Chicago",1,1,0
-first city named,"Chicago, NYC, Dallas","US, NY, New York","US, IL, Chicago",1,0,0
+first city named,"San Francisco, New York, Munich, or London","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"San Francisco, CA, New York,  Washington DC, Seattle","US, NY, New York","US, CA, San Francisco",1,1,0
 first city named,"Chantilly VA, Herndon VA","US, VA, Herndon","US, VA, Chantilly",1,0,0
 first city named,"Chicago, Illinois, United States, New York, NY, United States","US, NY, New York","US, IL, Chicago",1,0,0
-first city named,"San Francisco, New York, Munich, or London","US, NY, New York","US, CA, San Francisco",1,1,0
-first city named,"Austin, TX, United States, Chicago, Illinois, United States, Redwood City, CA, United States, San Francisco, CA, United States","US, CA, San Francisco","US, TX, Austin",1,1,0
 first city named,"Charlotte, NC & Raleigh, NC","US, NC, Raleigh","US, NC, Charlotte",1,1,0
-first city named,"Hybrid/San Antonio, Dallas, Jersey City, Raleigh","US, TX, Dallas","US, TX, San Antonio",1,1,0
-first city named,"Charlotte, NC, Atlanta, GA or New York City, NY","US, GA, Atlanta","US, NC, Charlotte",1,0,0
-first city named,"SSF, Seattle, NYC, Chicago, Toronto","US, NY, New York","US, WA, Seattle",1,1,0
-first city named,"California, Washington, Texas, Illinois, Georgia, Florida, Washington DC, New York, Massachusetts","US, NY, New York","US, DC, Washington",1,0,0
-first city named,"Annapolis Junction, MD, Columbia, MD, Baltimore, MD, OR College Park, MD","US, MD, Baltimore","US, MD, Columbia",1,0,0
-first city named,"Palo Alto, CA, New York, NY","US, NY, New York","US, CA, Palo Alto",1,1,0
-first city named,"San Francisco, CA, Seattle WA, New York, NY","US, NY, New York","US, CA, San Francisco",1,0,0
-first city named,"D.C. Metro Area, Kansas City, MO, and Chicago, IL (Hybrid)","US, IL, Chicago","US, MO, Kansas City",1,0,0
-first city named,"Los Angeles, California, United States, San Francisco, California, United States","US, CA, San Francisco","US, CA, Los Angeles",1,1,0
-first city named,"Chicago, IL, Los Angeles, CA, New York, NY","US, NY, New York","US, IL, Chicago",1,1,0
+first city named,"Boston, MA, Dallas TX, New Jersey","US, TX, Dallas","US, MA, Boston",1,1,0
+first city named,"Chicago, Greenwich, New York","US, NY, New York","US, IL, Chicago",1,1,0
+first city named,"Chicago, NYC, Dallas","US, NY, New York","US, IL, Chicago",1,0,0
 first city named,"Washington, D.C. and Brooklyn, NY","US, NY, Brooklyn","US, DC, Washington",1,0,0
 first city named,"Herndon, VA. Manassas, VA. Ashburn, VA. Richmond, VA. Culpeper, VA.","US, VA, Richmond","US, VA, Herndon",1,1,0
 first city named,Philadelphia - Pittsburgh - Cleveland,"US, PA, Pittsburgh","US, PA, Philadelphia",1,0,0
 first city named,"Austin, Texas & Sunnyvale, California","US, CA, Sunnyvale","US, TX, Austin",1,0,0
+first city named,"Hybrid/San Antonio, Dallas, Jersey City, Raleigh","US, TX, Dallas","US, TX, San Antonio",1,1,0
+first city named,"D.C. Metro Area, Kansas City, MO, and Chicago, IL (Hybrid)","US, IL, Chicago","US, MO, Kansas City",1,0,0
+first city named,"Los Angeles, California, United States, San Francisco, California, United States","US, CA, San Francisco","US, CA, Los Angeles",1,1,0
+first city named,"Chicago, IL, Los Angeles, CA, New York, NY","US, NY, New York","US, IL, Chicago",1,1,0
+first city named,"Austin, TX, United States, Chicago, Illinois, United States, Redwood City, CA, United States, San Francisco, CA, United States","US, CA, San Francisco","US, TX, Austin",1,1,0
+first city named,"Palo Alto, CA, New York, NY","US, NY, New York","US, CA, Palo Alto",1,1,0
+first city named,"San Francisco, CA, Seattle WA, New York, NY","US, NY, New York","US, CA, San Francisco",1,0,0
+first city named,"Seattle, San Francisco, Chicago,","US, CA, San Francisco","US, WA, Seattle",1,1,0
+first city named,"SSF, Seattle, NYC, Chicago, Toronto","US, NY, New York","US, WA, Seattle",1,1,0
+first city named,"California, Washington, Texas, Illinois, Georgia, Florida, Washington DC, New York, Massachusetts","US, NY, New York","US, DC, Washington",1,0,0
+first city named,"Annapolis Junction, MD, Columbia, MD, Baltimore, MD, OR College Park, MD","US, MD, Baltimore","US, MD, Columbia",1,0,0
 first city named,"Miami, San Francisco","US, CA, San Francisco","US, FL, Miami",1,1,0
 first city named,"San Francisco, CA & New York, NY & Salt Lake City, UT","US, NY, New York","US, CA, San Francisco",1,1,0
+first city named,"Chicago, Illinois, United States, New York, NY, United States, Redwood City, CA, United States, San Francisco, CA, United States","US, NY, New York","US, IL, Chicago",1,0,0
+first city named,"US-Chicago, US-New York, US-San Francisco, US-Seattle","US, NY, New York","US, IL, Chicago",1,0,0
 first city named,"Houston, Dallas, San Antonio","US, TX, Dallas","US, TX, Houston",1,1,0
 first city named,"Herndon, VA, Columbia, MD, San Antonio, TX, Boston, MA, Colorado Springs, CO, OR Hunstville, AL","US, TX, San Antonio","US, VA, Herndon",1,1,0
 first city named,"Stamford, CT & New York, NY","US, NY, New York","US, CT, Stamford",1,1,0
 first city named,"(San Francisco, Chicago, NYC)","US, NY, New York","US, CA, San Francisco",1,0,0
 first city named,"Atlanta, GA, Raleigh-Durham, NC, Nashville, TN, and Boston, MA","US, MA, Boston","US, GA, Atlanta",1,1,0
-first city named,"Seattle, San Francisco, Chicago,","US, CA, San Francisco","US, WA, Seattle",1,1,0
-first city named,"Chicago, Illinois, United States, New York, NY, United States, Redwood City, CA, United States, San Francisco, CA, United States","US, NY, New York","US, IL, Chicago",1,0,0
-first city named,"US-Chicago, US-New York, US-San Francisco, US-Seattle","US, NY, New York","US, IL, Chicago",1,0,0
-first city named,"Pittsburgh, PA, Palo Alto, CA, Dearborn, MI","US, CA, Palo Alto","US, PA, Pittsburgh",1,1,0
+first city named,"Washington, D.C. and St. Louis, MO","US, MO, St. Louis","US, DC, Washington",1,0,0
+first city named,"Livingston, NJ/ Dallas, TX/ New York, NY / Sunnyvale, CA / Bellevue, WA","US, NY, New York","US, TX, Dallas",1,0,0
+first city named,"Charlotte, NC, Atlanta, GA or New York City, NY","US, GA, Atlanta","US, NC, Charlotte",1,0,0
 first city named,"Chicago, Seattle","US, WA, Seattle","US, IL, Chicago",1,0,0
-first city named,"Herndon, VA, Fairfax, VA, Reston, VA, Dulles, VA OR Columbia, MD","US, VA, Reston","US, VA, Herndon",1,0,0
-first city named,"Chicago, New York, Seattle","US, NY, New York","US, IL, Chicago",1,1,0
-first city named,"Washington DC, Boston, MA","US, MA, Boston","US, DC, Washington",1,1,0
 first city named,"Irvine, CA & San Jose, CA","US, CA, San Jose","US, CA, Irvine",1,1,0
 first city named,"San Francisco, CA/Bellevue, WA/Manhattan, NY/Livingston, NJ/Richmond, VA","US, NY, Manhattan","US, CA, San Francisco",1,1,0
+first city named,"Pittsburgh, PA, Palo Alto, CA, Dearborn, MI","US, CA, Palo Alto","US, PA, Pittsburgh",1,1,0
 first city named,"Toronto, Seattle, San Francisco, New York","US, NY, New York","US, WA, Seattle",1,1,0
 first city named,"El Segundo, California, Washington, District of Columbia, San Francisco, California,","US, CA, San Francisco","US, CA, El Segundo",1,1,0
 first city named,"South San Francisco, New York City","US, NY, New York","US, CA, South San Francisco",1,1,0
@@ -172,8 +177,9 @@ first city named,"San Francisco, New York City, Chicago, Seattle","US, NY, New Y
 first city named,"Washington DC, New York, San Francisco","US, NY, New York","US, DC, Washington",1,1,0
 first city named,"Chicago, Florida, New York, San Francisco","US, NY, New York","US, IL, Chicago",1,0,0
 first city named,"San Francisco, New York City, Washington D.C.","US, NY, New York","US, CA, San Francisco",1,1,0
-first city named,"Washington, D.C. and St. Louis, MO","US, MO, St. Louis","US, DC, Washington",1,0,0
-first city named,"Livingston, NJ/ Dallas, TX/ New York, NY / Sunnyvale, CA / Bellevue, WA","US, NY, New York","US, TX, Dallas",1,0,0
+first city named,"Herndon, VA, Fairfax, VA, Reston, VA, Dulles, VA OR Columbia, MD","US, VA, Reston","US, VA, Herndon",1,0,0
+first city named,"Chicago, New York, Seattle","US, NY, New York","US, IL, Chicago",1,1,0
+first city named,"Washington DC, Boston, MA","US, MA, Boston","US, DC, Washington",1,1,0
 one name for a city,"New York City, NY","US, NY, New York City","US, NY, New York",323,234,9
 one name for a city,Washington DC,"US, DC, Washington Dc","US, DC, Washington",94,54,38
 one name for a city,"New York City, New York","US, NY, New York City","US, NY, New York",74,40,0
@@ -183,8 +189,8 @@ one name for a city,"New York City, NY (Hybrid); San Francisco, CA (Hybrid)","US
 one name for a city,"NYC, NY","US, NY, NYC","US, NY, New York",18,13,0
 one name for a city,"New York City, NY; San Francisco, CA; Washington, DC","US, NY, New York City","US, NY, New York",9,8,0
 one name for a city,"New York City, NY; San Francisco, CA | New York City, NY","US, NY, New York City","US, NY, New York",6,4,0
-one name for a city,"New York City, NY, United States","US, NY, New York City","US, NY, New York",5,5,0
 one name for a city,Hub - Washington DC,"US, DC, Washington Dc","US, DC, Washington",5,3,0
+one name for a city,"New York City, NY, United States","US, NY, New York City","US, NY, New York",5,5,0
 one name for a city,Washington DC Metro Area,"US, DC, Washington Dc","US, DC, Washington",5,3,0
 one name for a city,"New York City, NY; San Francisco, CA | New York City, NY; Seattle, WA","US, NY, New York City","US, NY, New York",5,2,0
 one name for a city,"New York City, NY; San Francisco, CA; Seattle, WA; Washington, DC","US, NY, New York City","US, NY, New York",4,4,0
@@ -196,32 +202,30 @@ one name for a city,"New York City, New York; San Francisco, California; Seattle
 one name for a city,"New York City, NY or Cambridge, MA","US, NY, New York City","US, NY, New York",2,2,0
 one name for a city,"New York City, NY | Seattle, WA; San Francisco, CA | New York City, NY","US, NY, New York City","US, NY, New York",2,1,0
 one name for a city,"New York City, New York, United States","US, NY, New York City","US, NY, New York",2,0,0
-one name for a city,"New York City, NY, USA; Washington, DC, USA","US, NY, New York City","US, NY, New York",1,1,0
+one name for a city,"New York City, New York; Plano, Texas","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, NY; San Francisco, CA; San Jose, CA","US, NY, New York City","US, NY, New York",1,0,0
 one name for a city,"New York City, NY | Seattle, WA; San Francisco, CA | New York City, NY | Seattle, WA","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,Washington DC metro area,"US, DC, Washington Dc","US, DC, Washington",1,0,0
-one name for a city,"New York City, New York; Plano, Texas","US, NY, New York City","US, NY, New York",1,1,0
+one name for a city,"New York City, NY, USA; Washington, DC, USA","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, NY, USA; Washington, D.C., USA; Mountain View, CA, USA","US, NY, New York City","US, NY, New York",1,1,0
-one name for a city,"Washington DC, New York or San Francisco","US, NY, Washington DC","US, NY, Washington",1,1,0
 one name for a city,Washington DC Or NYC Hybrid,"US, DC, Washington Dc","US, DC, Washington",1,1,0
 one name for a city,"New York City, New York, USA; Washington, D.C., USA","US, NY, New York City","US, NY, New York",1,1,0
-one name for a city,"New York City, NY; San Francisco, CA | New York City, NY | Seattle, WA","US, NY, New York City","US, NY, New York",1,1,0
-one name for a city,"Washington DC, USA","US, DC, Washington Dc","US, DC, Washington",1,1,0
+one name for a city,"New York City, NY, USA","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, NY; New York City, NY | Seattle, WA; San Francisco, CA","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City,New York,United States","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, NY; San Francisco, CA | New York City, NY; Washington, DC","US, NY, New York City","US, NY, New York",1,0,0
-one name for a city,"New York City, NY, USA","US, NY, New York City","US, NY, New York",1,1,0
-one name for a city,"NYC, LA","US, LA, NYC","US, LA, New York",1,0,0
+one name for a city,"New York City, NY; San Francisco, CA | New York City, NY | Seattle, WA","US, NY, New York City","US, NY, New York",1,1,0
+one name for a city,"Washington DC, USA","US, DC, Washington Dc","US, DC, Washington",1,1,0
 one name for a city,"Washington DC, Maryland, Virginia (DMV area, US)","US, DC, Washington Dc","US, DC, Washington",1,1,0
 one name for a city,"New York City, NY | Seattle, WA; San Francisco, CA","US, NY, New York City","US, NY, New York",1,0,0
 one name for a city,"Virginia- Hybrid, Maryland - Hybrid, Washington DC- Hybrid","US, DC, Washington Dc","US, DC, Washington",1,1,0
 one name for a city,Washington DC Metro,"US, DC, Washington Dc","US, DC, Washington",1,1,0
+one name for a city,"New York City, NY; San Francisco, CA | New York City, NY; Seattle, WA; Washington, DC","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,Washington DC-metro area,"US, DC, Washington Dc","US, DC, Washington",1,0,0
 one name for a city,"NYC, NY; Pittsburgh, PA; Washington, DC","US, NY, NYC","US, NY, New York",1,1,0
-one name for a city,"New York City, NY; San Francisco, CA | New York City, NY; Seattle, WA; Washington, DC","US, NY, New York City","US, NY, New York",1,1,0
-one name for a city,"New York City, New York; San Francisco, California; Seattle, Washington","US, NY, New York City","US, NY, New York",1,1,0
 one name for a city,"New York City, NY | Seattle, WA; San Francisco, CA | New York City, NY | Seattle, WA; Washington, DC","US, NY, New York City","US, NY, New York",1,1,0
-state and city filled in,US | Illinois | Chicago,"US, -, -","US, IL, Chicago",38,24,0
+one name for a city,"New York City, New York; San Francisco, California; Seattle, Washington","US, NY, New York City","US, NY, New York",1,1,0
+state and city filled in,US | Illinois | Chicago,"US, -, -","US, IL, Chicago",37,23,0
 state and city filled in,"Brighton, CO - US","US, -, -","US, CO, Brighton",34,14,0
 state and city filled in,"Los Alamos, NM (LANL)","US, -, -","US, NM, Los Alamos",34,18,3
 state and city filled in,"Arvada, CO - US","US, -, -","US, CO, Arvada",30,13,0
@@ -234,41 +238,40 @@ state and city filled in,US | California | San Francisco,"US, -, -","US, CA, San
 state and city filled in,"Colorado, USA","US, -, -","US, CO, -",11,10,0
 state and city filled in,"Dublin, CA (HQ)","US, -, -","US, CA, Dublin",10,10,0
 state and city filled in,"Warrenton, MO - US","US, -, -","US, MO, Warrenton",9,5,0
+state and city filled in,"Hayward, CA -  Onsite","US, -, -","US, CA, Hayward",8,8,0
 state and city filled in,"Watertown, MA USA","US, -, -","US, MA, Watertown",8,4,0
 state and city filled in,US | Texas | Dallas,"US, -, -","US, TX, Dallas",8,3,0
-state and city filled in,"Hayward, CA -  Onsite","US, -, -","US, CA, Hayward",8,8,0
-state and city filled in,"Columbia, Maryland - Hybrid","US, -, -","US, MD, Columbia",8,7,0
 state and city filled in,"Washington, DC - TS/SCI clearance required","US, -, -","US, DC, Washington",8,4,0
 state and city filled in,"Washington, DC - Top Secret clearance required","US, -, -","US, DC, Washington",8,3,0
+state and city filled in,"Columbia, Maryland - Hybrid","US, -, -","US, MD, Columbia",8,7,0
 state and city filled in,"Georgia, United States","US, -, -","US, GA, -",7,4,0
 state and city filled in,"Washington, DC - Public Trust clearance required","US, -, -","US, DC, Washington",7,7,0
 state and city filled in,"California, United States","US, -, -","US, CA, -",7,2,0
 state and city filled in,"Texas, United States","US, -, -","US, TX, -",6,5,0
 state and city filled in,"Washington, DC - Secret clearance required","US, -, -","US, DC, Washington",6,4,0
-state and city filled in,"Florida, United States","US, -, -","US, FL, -",6,4,0
 state and city filled in,"Childress, TX - US","US, -, -","US, TX, Childress",6,2,0
-state and city filled in,"Annapolis Junction, MD - Hybrid","US, -, -","US, MD, Annapolis Junction",5,0,0
+state and city filled in,"Florida, United States","US, -, -","US, FL, -",6,4,0
 state and city filled in,"Michigan, United States","US, -, -","US, MI, -",5,1,0
+state and city filled in,"Annapolis Junction, MD - Hybrid","US, -, -","US, MD, Annapolis Junction",5,0,0
 state and city filled in,"Shippingport, PA.","US, -, -","US, PA, Shippingport",5,4,0
 state and city filled in,Florida-Onsite,"US, -, -","US, FL, -",5,5,0
 state and city filled in,"Niskayuna, NY (NNL)","US, -, -","US, NY, Niskayuna",4,2,0
 state and city filled in,"Hayward, CA -  Hybrid","US, -, -","US, CA, Hayward",4,3,0
 state and city filled in,"St. Petersburg, FL United States","US, -, -","US, FL, St. Petersburg",4,3,0
-state and city filled in,"Piketon, OH (Portsmouth)","US, -, -","US, OH, Piketon",3,1,0
 state and city filled in,"Los Alamos, NM (N3B)","US, -, -","US, NM, Los Alamos",3,1,0
-state and city filled in,"Massachusetts, USA","US, -, -","US, MA, -",3,3,1
+state and city filled in,"Piketon, OH (Portsmouth)","US, -, -","US, OH, Piketon",3,1,0
 state and city filled in,"Abilene, TX - US","US, -, -","US, TX, Abilene",3,2,0
+state and city filled in,"Massachusetts, USA","US, -, -","US, MA, -",3,3,1
 state and city filled in,"Virginia, United States","US, -, -","US, VA, -",3,3,0
-state and city filled in,"West Mifflin, PA (NNL)","US, -, -","US, PA, West Mifflin",3,2,0
 state and city filled in,"Sarasota, FL HQ","US, -, -","US, FL, Sarasota",3,2,0
+state and city filled in,"West Mifflin, PA (NNL)","US, -, -","US, PA, West Mifflin",3,2,0
 state and city filled in,"Tysons, VA - No clearance required","US, -, -","US, VA, Tysons",3,1,0
-state and city filled in,"Oak Ridge, TN (UPF)","US, -, -","US, TN, Oak Ridge",2,1,0
 state and city filled in,"North Carolina, United States","US, -, -","US, NC, -",2,2,0
 state and city filled in,"Ohio, United States","US, -, -","US, OH, -",2,1,0
 state and city filled in,"Canonsburg, PA - Secret clearance required","US, -, -","US, PA, Canonsburg",2,0,0
 state and city filled in,"West Milton, NY (NNL)","US, -, -","US, NY, West Milton",2,0,0
 state and city filled in,"Colorado Springs, CO - Secret clearance required","US, -, -","US, CO, Colorado Springs",2,0,0
-state and city filled in,"Springfield, VA - Top Secret clearance required","US, -, -","US, VA, Springfield",2,0,0
+state and city filled in,"Oak Ridge, TN (UPF)","US, -, -","US, TN, Oak Ridge",2,1,0
 state and city filled in,"New Jersey, United States","US, -, -","US, NJ, -",2,1,0
 state and city filled in,Maryland-Onsite,"US, -, -","US, MD, -",2,0,0
 state and city filled in,"Washington, DC - Hybrid","US, -, -","US, DC, Washington",2,2,0
@@ -276,66 +279,68 @@ state and city filled in,"North Carolina, USA","US, -, -","US, NC, -",2,1,0
 state and city filled in,"Massachusetts, United States","US, -, -","US, MA, -",2,0,0
 state and city filled in,"Spokane, WA 99019","US, -, -","US, WA, Spokane",2,1,0
 state and city filled in,"Tennessee, United States","US, -, -","US, TN, -",2,1,0
-state and city filled in,"Richmond, CA - Hybrid","US, -, -","US, CA, Richmond",2,2,0
+state and city filled in,"Springfield, VA - Top Secret clearance required","US, -, -","US, VA, Springfield",2,0,0
 state and city filled in,"Oak Ridge, TN (ORNL)","US, -, -","US, TN, Oak Ridge",2,2,0
+state and city filled in,"Richmond, CA - Hybrid","US, -, -","US, CA, Richmond",2,2,0
 state and city filled in,"Springfield, OH - US","US, -, -","US, OH, Springfield",2,1,0
 state and city filled in,"Ponchatoula, LA - US","US, -, -","US, LA, Ponchatoula",2,1,0
 state and city filled in,Virginia - Onsite,"US, -, -","US, VA, -",2,2,0
-state and city filled in,"Minnesota, USA","US, -, -","US, MN, -",1,0,0
-state and city filled in,"Wisconsin, US","US, -, -","US, WI, -",1,1,0
 state and city filled in,"Laurel, MD (JJRTC)","US, -, -","US, MD, Laurel",1,1,0
 state and city filled in,"Alexandria, VA - Secret clearance required","US, -, -","US, VA, Alexandria",1,1,0
 state and city filled in,"Wixom, MI 48393","US, -, -","US, MI, Wixom",1,1,0
 state and city filled in,Texas - Onsite,"US, -, -","US, TX, -",1,1,0
+state and city filled in,"Wisconsin, US","US, -, -","US, WI, -",1,1,0
+state and city filled in,"Minnesota, USA","US, -, -","US, MN, -",1,0,0
 state and city filled in,Oklahoma-Onsite,"US, -, -","US, OK, -",1,1,0
 state and city filled in,Arizona - Onsite,"US, -, -","US, AZ, -",1,1,0
 state and city filled in,"McLeansville, NC - Secret clearance required","US, -, -","US, NC, McLeansville",1,0,0
-state and city filled in,"Idaho Falls, ID 83404","US, -, -","US, ID, Idaho Falls",1,0,0
-state and city filled in,"Bozeman, MT 59718; Cottonwood Heights, UT 84047; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028; Spokane, WA 99019","US, -, -","US, MT, Bozeman",1,1,0
 state and city filled in,Alabama - Onsite,"US, -, -","US, AL, -",1,1,0
 state and city filled in,"Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Cottonwood Heights, UT 84047; Denver, CO 80211; Idaho Falls, ID 83404; Meridian, ID 83642; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028; Spokane, WA 99019","US, -, -","US, AK, Anchorage",1,0,0
+state and city filled in,"Idaho Falls, ID 83404","US, -, -","US, ID, Idaho Falls",1,0,0
+state and city filled in,"Bozeman, MT 59718; Cottonwood Heights, UT 84047; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028; Spokane, WA 99019","US, -, -","US, MT, Bozeman",1,1,0
 state and city filled in,"Egg Harbor, NJ - Public Trust clearance required","US, -, -","US, NJ, Egg Harbor",1,1,0
 state and city filled in,"Hayward, CA - Onsite","US, -, -","US, CA, Hayward",1,0,0
 state and city filled in,"Lincoln Park, MI 48146","US, -, -","US, MI, Lincoln Park",1,1,0
 state and city filled in,"Fayetteville, NC (Ft. Bragg)","US, -, -","US, NC, Fayetteville",1,1,0
 state and city filled in,"Dedham, MA - Top Secret clearance required","US, -, -","US, MA, Dedham",1,0,0
 state and city filled in,"Tysons Corner, VA - HYBRID","US, -, -","US, VA, Tysons Corner",1,0,0
-state and city filled in,"Pennsylvania, United States","US, -, -","US, PA, -",1,1,0
-state and city filled in,"Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Idaho Falls, ID 83404; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028","US, -, -","US, AK, Anchorage",1,0,0
+state and city filled in,Tennessee - Onsite,"US, -, -","US, TN, -",1,1,0
+state and city filled in,"California, USA","US, -, -","US, CA, -",1,0,0
 state and city filled in,"Aberdeen Proving Grounds, MD - Hybrid","US, -, -","US, MD, Aberdeen Proving Grounds",1,0,0
 state and city filled in,"Mooresville, IN.","US, -, -","US, IN, Mooresville",1,1,0
 state and city filled in,"Billings, MT 59101; Bozeman, MT 59718; Denver, CO 80211; Idaho Falls, ID 83404; Meridian, ID 83642; Portland, OR 97224; Seattle, WA 98028","US, -, -","US, MT, Billings",1,1,0
-state and city filled in,Tennessee - Onsite,"US, -, -","US, TN, -",1,1,0
-state and city filled in,"California, USA","US, -, -","US, CA, -",1,0,0
-state and city filled in,Massachusetts - Onsite,"US, -, -","US, MA, -",1,1,0
+state and city filled in,"Allentown, Pennsylvania, United States of America","US, -, -","US, PA, Allentown",1,1,0
 state and city filled in,"Hawaii, US","US, -, -","US, HI, -",1,1,0
+state and city filled in,Massachusetts - Onsite,"US, -, -","US, MA, -",1,1,0
+state and city filled in,"Pennsylvania, United States","US, -, -","US, PA, -",1,1,0
+state and city filled in,"Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Idaho Falls, ID 83404; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028","US, -, -","US, AK, Anchorage",1,0,0
 state and city filled in,"Florida, USA","US, -, -","US, FL, -",1,1,0
-state and city filled in,"Dahlgren, VA - Secret clearance required","US, -, -","US, VA, Dahlgren",1,1,0
 state and city filled in,"Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Gillette, WY 82717; Great Falls, MT 59406; Helena, MT 59601; Jackson, WY 83002; Kalispell, MT 59901; Missoula, MT 59801; Rapid City, SD 57709; Sheridan, WY 82801; Whitefish, MT 59937","US, -, -","US, AK, Anchorage",1,1,0
+state and city filled in,"Dahlgren, VA - Secret clearance required","US, -, -","US, VA, Dahlgren",1,1,0
 state and city filled in,"Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Grangeville, ID 83530; Great Falls, MT 59406; Helena, MT 59601; Idaho Falls, ID 83404; Jackson, WY 83002; Kalispell, MT 59901; Kennewick, WA 99336; Lewiston, ID 83501; Meridian, ID 83642; Missoula, MT 59801; Phoenix, AZ 85048; Pocatello, ID 83209; Portland, OR 97224; Rapid City, SD 57709; Salem,","US, -, -","US, AK, Anchorage",1,1,0
 state and city filled in,"Silver Spring, MD - No clearance required","US, -, -","US, MD, Silver Spring",1,0,0
-state and city filled in,"New Albany, OH.","US, -, -","US, OH, New Albany",1,1,0
 state and city filled in,"Amarillo, TX - US","US, -, -","US, TX, Amarillo",1,0,0
 state and city filled in,"Hayward, CA -  Hybrid (2-3 days/week onsite)","US, -, -","US, CA, Hayward",1,0,0
 state and city filled in,"Springfield, VA - TS/SCI clearance required","US, -, -","US, VA, Springfield",1,0,0
-state and city filled in,Kentucky - Onsite,"US, -, -","US, KY, -",1,1,0
-state and city filled in,"Ft. Belvoir, VA - TS/SCI clearance required","US, -, -","US, VA, Ft. Belvoir",1,0,0
+state and city filled in,"New Albany, OH.","US, -, -","US, OH, New Albany",1,1,0
 state and city filled in,"Illinois, United States","US, -, -","US, IL, -",1,1,0
 state and city filled in,"Arkansas, USA; Austin, Texas, United States; Dallas, Texas, United States; Houston, Texas, United States; Louisiana, USA; Oklahoma, USA","US, -, -","US, AR, -",1,0,0
+state and city filled in,"Ft. Belvoir, VA - TS/SCI clearance required","US, -, -","US, VA, Ft. Belvoir",1,0,0
+state and city filled in,Kentucky - Onsite,"US, -, -","US, KY, -",1,1,0
+state and city filled in,"Woodlawn, MD - Public Trust clearance required","US, -, -","US, MD, Woodlawn",1,0,0
 state and city filled in,"Greenville, SC (SRPPF)","US, -, -","US, SC, Greenville",1,1,0
 state and city filled in,"Meridian, ID 83642; Portland, OR 97224; Seattle, WA 98028","US, -, -","US, ID, Meridian",1,0,0
 state and city filled in,"Quantico, VA - Top Secret clearance required","US, -, -","US, VA, Quantico",1,0,0
 state and city filled in,"Cottonwood Heights, UT 84047; Denver, CO 80211; Phoenix, AZ 85048; Portland, OR 97224; Seattle, WA 98028; Spokane, WA 99019","US, -, -","US, UT, Cottonwood Heights",1,1,0
-state and city filled in,"Woodlawn, MD - Public Trust clearance required","US, -, -","US, MD, Woodlawn",1,0,0
-state and city filled in,"Anchorage, AK 99520; Bozeman, MT 59718","US, -, -","US, AK, Anchorage",1,1,0
-state and city filled in,"New Mexico, USA","US, -, -","US, NM, -",1,0,0
+state and city filled in,"Richland, WA (Hanford)","US, -, -","US, WA, Richland",1,1,0
+state and city filled in,"Washington, DC - No clearance required","US, -, -","US, DC, Washington",1,0,0
 state and city filled in,"Glendale, AZ (ASU)","US, -, -","US, AZ, Glendale",1,1,0
 state and city filled in,"Cottonwood Heights, UT 84047; Meridian, ID 83642","US, -, -","US, UT, Cottonwood Heights",1,1,0
-state and city filled in,New Mexico - Onsite,"US, -, -","US, NM, -",1,1,0
-state and city filled in,"Red Oak, TX.","US, -, -","US, TX, Red Oak",1,1,0
 state and city filled in,Illinois-Onsite,"US, -, -","US, IL, -",1,1,0
 state and city filled in,"Anchorage, AK 99520; Billings, MT 59101; Bismarck, ND 58504; Bozeman, MT 59718; Butte, MT 59702; Casper, WY 82601; Cheyenne, WY 82001; Cottonwood Heights, UT 84047; Denver, CO 80211; Gillette, WY 82717; Grangeville, ID 83530; Great Falls, MT 59406; Helena, MT 59601; Idaho Falls, ID 83404; Lewiston, ID 83501; Meridian, ID 83642; Phoenix, AZ 85048; Pocatello, ID 83209; Portland, OR 97224; Seattle, WA 98028; Sheridan, WY 82801; Spokane, WA 99019; Whitefish, MT 59937","US, -, -","US, AK, Anchorage",1,0,0
 state and city filled in,"Jacksonville, FL United States","US, -, -","US, FL, Jacksonville",1,0,0
+state and city filled in,"Anchorage, AK 99520; Bozeman, MT 59718","US, -, -","US, AK, Anchorage",1,1,0
+state and city filled in,"New Mexico, USA","US, -, -","US, NM, -",1,0,0
 state and city filled in,"Oceanside, CA - Hybrid","US, -, -","US, CA, Oceanside",1,1,0
 state and city filled in,"South Carolina, United States","US, -, -","US, SC, -",1,0,0
 state and city filled in,"Missouri, United States","US, -, -","US, MO, -",1,0,0
@@ -346,10 +351,10 @@ state and city filled in,Colorado-Onsite,"US, -, -","US, CO, -",1,1,0
 state and city filled in,"Tennessee, United States or North Carolina, United States","US, -, -","US, TN, -",1,1,0
 state and city filled in,"Pensacola, FL (Naval Hospital Pensacola)","US, -, -","US, FL, Pensacola",1,0,0
 state and city filled in,"Pocatello, ID 83209","US, -, -","US, ID, Pocatello",1,1,0
+state and city filled in,Louisiana-Onsite,"US, -, -","US, LA, -",1,1,0
 state and city filled in,"Tysons Corner, VA - No clearance required","US, -, -","US, VA, Tysons Corner",1,1,0
 state and city filled in,"Fort Meade, MD - Hybrid","US, -, -","US, MD, Fort Meade",1,1,0
 state and city filled in,"Ashburn, VA (FT Onsite)","US, -, -","US, VA, Ashburn",1,0,0
 state and city filled in,"Annapolis Junction, MD.","US, -, -","US, MD, Annapolis Junction",1,1,0
-state and city filled in,"Richland, WA (Hanford)","US, -, -","US, WA, Richland",1,1,0
-state and city filled in,"Washington, DC - No clearance required","US, -, -","US, DC, Washington",1,0,0
-state and city filled in,Louisiana-Onsite,"US, -, -","US, LA, -",1,1,0
+state and city filled in,New Mexico - Onsite,"US, -, -","US, NM, -",1,1,0
+state and city filled in,"Red Oak, TX.","US, -, -","US, TX, Red Oak",1,1,0

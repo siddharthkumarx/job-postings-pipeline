@@ -1638,16 +1638,12 @@ chips,engineers of chips and circuits are hardware engineers,family,RTL Designer
 chips,engineers of chips and circuits are hardware engineers,family,Senior Analog & Mixed-Signal IC Designer,design,hardware_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,SoC Design Director,design,hardware_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,System IP RTL Design Lead,design,hardware_engineer,1,1
-chips,engineers of chips and circuits are hardware engineers,family,"Electrical Engineer, Substation Design R&D",hardware_engineer,other_engineer,1,1
-chips,engineers of chips and circuits are hardware engineers,family,Electrical Engineer - Forward Deployed,hardware_engineer,solutions_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,"Forward Deployed Engineer, Robotics Software",hardware_engineer,solutions_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,Forward Deployed Hardware Integration Engineer,hardware_engineer,solutions_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,Forward Deployed Manufacturing Engineer,hardware_engineer,solutions_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,Forward Deployed Robotics Application Engineer,hardware_engineer,solutions_engineer,2,0
 chips,engineers of chips and circuits are hardware engineers,family,Forward Deployed Robotics Engineer,hardware_engineer,solutions_engineer,4,4
 chips,engineers of chips and circuits are hardware engineers,family,Forward Deployed Robotics Engineer (Electrical Diagnostics),hardware_engineer,solutions_engineer,1,1
-chips,engineers of chips and circuits are hardware engineers,family,Hardware Engineer - Forward Deployed,hardware_engineer,solutions_engineer,2,2
-chips,engineers of chips and circuits are hardware engineers,family,Mechanical Engineer - Forward Deployed,hardware_engineer,solutions_engineer,1,1
 chips,engineers of chips and circuits are hardware engineers,family,Analog/Mixed Signal Architect,other,hardware_engineer,2,2
 chips,engineers of chips and circuits are hardware engineers,family,Applied Researcher - Chip Design,other,hardware_engineer,1,0
 chips,engineers of chips and circuits are hardware engineers,family,Chip Architect,other,hardware_engineer,1,0
@@ -3249,6 +3245,219 @@ product_named_manager,a product called Ads Manager is no manager,level,Senior So
 product_named_manager,a product called Ads Manager is no manager,level,Sr Software Engineer II - Ads Manager (Front End),manager,senior,2,0
 product_named_manager,a product called Ads Manager is no manager,level,"Staff Software Engineer (Go), Security Platform: Secrets Manager",manager,staff_principal,1,1
 product_named_manager,a product called Ads Manager is no manager,level,"Staff Software Engineer, Technical Lead, Lakebase Manager (LBM)",manager,staff_principal,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,AV/VTC & Telecommunications Support Specialist,marketing,customer_success,1,0
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Contract Mobile Veterinary Customer Service Representative – Vaccine Events (California),marketing,customer_success,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Contract Mobile Veterinary Customer Service Representative – Vaccine Events (Florida),marketing,customer_success,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Contract Mobile Veterinary Customer Service Representative – Vaccine Events (New Jersey),marketing,customer_success,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Contract Mobile Veterinary Customer Service Representative – Vaccine Events (Texas),marketing,customer_success,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Contract Mobile Veterinary Customer Service Representative – Vaccine Events (Washington),marketing,customer_success,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,"Delivery Director-Telecommunications-ServiceNow TSOM, CSM, TI, FSM, OSS, BSS",marketing,other,1,0
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,GIS Industry Solutions Manager - Telecommunications,marketing,other,1,0
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Student Internship - Telecommunications AutoCAD Drafting,marketing,other,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Telecommunications Design Drafter,marketing,other,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Telecommunications Specialist,marketing,other,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Telecommunications Technician,marketing,other,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Telecommunications Technician (Night Shift),marketing,other,1,1
+callers,"communications is marketing also at the start of a title, a customer service representative is not",family,Telecommunications Technician (Nights),marketing,other,1,1
+security_engineers,"a title that starts with security engineer is security, whatever it protects",family,"Security Engineer, GRC Sales",sales,security,4,3
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Advanced Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Aerospace Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Associate Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Autonomy Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Autonomy Integration Engineer (R5245),solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Autonomy Integration Engineer III,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Body Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Build & Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Diagnostic System Test and Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Drone Integration Engineer,solutions_engineer,other_engineer,3,3
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Finance Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Ground System Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Ground Vehicle Autonomy Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,HV Systems Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Integration Engineer (Starship),solutions_engineer,other_engineer,2,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Integration Engineer, Fluid Systems Test",solutions_engineer,other_engineer,3,3
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Integration Engineer, Heatshield (Starship)",solutions_engineer,other_engineer,2,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Lead Mission Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Lead Mission Integration Engineer, Payload I&T",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Lead RF Test & Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Manufacturing Integration Engineer (Starship),solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Manufacturing Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Mission Integration Engineer,solutions_engineer,other_engineer,4,2
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Mission Integration Engineer (Starshield),solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Mission Integration Engineer - Payload I&T,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Mission Integration Engineer - SV Design,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Mission Integration Engineer Internship (Spring or Summer 2027),solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, AI (Starshield) - Top Secret Clearance",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, Intelligence Systems",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, Mission and Ground Systems (Starshield)",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, Mission and Ground Systems - Top Secret Clearance",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, Mobile",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, Platform",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, SI (Starshield) - Secret Clearance",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Mission Integration Engineer, Special Programs",solutions_engineer,other_engineer,2,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Mission Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Principal Build & Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Principal Ground Integration Engineer, Top Secret Clearance",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Principal Mission Integration Engineer, Autonomous Systems",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Principal Satellite to Ground Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Principal Systems Integration Engineer, Aircraft",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Principal Systems Integration Engineer, Missiles",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Robotic System Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Robotic Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Robotic Systems Integration Engineer - Entry Level (SLA & SLS),solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Autonomy Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Build & Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Ground System Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Mission Integration Engineer - Payload I&T,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Mission Integration Engineer - SV Design,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Senior Mission Integration Engineer, Cryo",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Motion Systems Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Principal Rack System Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior RF Testing and Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Robotic Systems Integration Engineer (SLA & SLS),solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior System Integration Engineer,solutions_engineer,other_engineer,2,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior System Integration Engineer (Soft Goods/Gloves/Grip),solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Systems Integration Engineer,solutions_engineer,other_engineer,8,5
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Systems Integration Engineer - Diagnostics,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Senior Systems Integration Engineer, Aircraft",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Senior Systems Integration Engineer, Missiles",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Senior Systems Integration Engineer, Simulation Platform",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Vehicle Integration Engineer,solutions_engineer,other_engineer,4,4
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Weapons Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Senior Weapons Integration Engineer, Thunder",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Senior, Vehicle Integration Engineer",solutions_engineer,other_engineer,2,2
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Spacecraft Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Spacecraft Integration Engineering Technician,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Sr. Aerospace Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Sr. Mission Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Sr. Mission Integration Engineer, Mission and Ground Systems - Top Secret Clearance",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Sr. RF Test and Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Sr. Systems Integration Engineer-Power Modes,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Autonomy Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Manufacturing Test & Integration Engineer - Electronics,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Mission Integration Engineer - SV Design,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Staff System Integration Engineer, Grid Interface",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Systems Integration Engineer,solutions_engineer,other_engineer,2,2
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Thermal Controls Test and Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Thermal Systems Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Vehicle Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Weapons Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,System Integration Engineer,solutions_engineer,other_engineer,3,2
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer,solutions_engineer,other_engineer,5,3
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer - Actuation Systems,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer - Hand Subsystem,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer II,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer II, HVAC and Thermal Systems",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer II/III (Weekday Shift),solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer II/III (Weekend Shift),solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer III,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer Intern [Winter 2027],solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer, Advanced Concepts",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer, Air Vehicles",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer, Aircraft",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer, High Speed Missiles",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer, Missiles",solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Systems Integration Engineer, SST & BESS Applications",solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Integration Engineer-Mid,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Systems Test and Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Test Integration Engineer,solutions_engineer,other_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Vehicle Autonomy Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Vehicle Integration Engineer,solutions_engineer,other_engineer,2,2
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Vehicle Integration Engineer I,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Vehicle Integration Engineer II,solutions_engineer,other_engineer,2,2
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Weapons Integration Engineer,solutions_engineer,other_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Autonomy Software Integration Engineer II,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Battery Software & Controls Integration Engineer, Energy Storage",solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Factory Software Integration Engineering Intern (April - September 2027),solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Hardware Software Integration Engineer,solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Network Software Integration Engineer (Starlink),solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Robotics Systems Software Integration Engineer,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Embedded Software Integration Engineer,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Senior Software Integration Engineer,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer,solutions_engineer,software_engineer,4,3
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer (Top Secret/SCI with agreement to obtain CI Poly Clearance Required),solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer - Lab Automation,solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer - Manufacturing,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer - Test Site,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer 3 (Hybrid) - Linux/Bash/Python/Groovy/Atlassian,solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer 3 - Linux/Bash/Python/Java/Ansible/Gitlab/CI/CD,solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer 4 - Linux/Bash/Python/VMware/Ansible/Docker/Gitlab,solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineer III/IV,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Software Integration Engineer, Validation",solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Integration Engineering Intern (April 2027 - September 2027),solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Software Systems Integration Engineer II,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,"Software Test & Integration Engineer, ES&D Range & Energy Applications",solutions_engineer,software_engineer,1,0
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Sr. Software Integration Engineer,solutions_engineer,software_engineer,1,1
+integrators,"who integrates software, vehicles or test stands is an engineer, not a seller of solutions",family,Staff Software Integration Engineer,solutions_engineer,software_engineer,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Biomedical Technician / Equipment Support Specialist - Imaging,customer_success,other,3,2
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Biomedical Technician / Equipment Support Specialist - Information Systems,customer_success,other,10,7
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Biomedical Technician / Equipment Support Specialist - Level I,customer_success,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Biomedical Technician / Equipment Support Specialist - Level III,customer_success,other,8,7
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,UAS Integration & Flight Controller Technician,finance,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Contract Mobile Veterinary Technician / Assistant – Vaccine Events (California),marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Contract Mobile Veterinary Technician / Assistant – Vaccine Events (Florida),marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Contract Mobile Veterinary Technician / Assistant – Vaccine Events (New Jersey),marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Contract Mobile Veterinary Technician / Assistant – Vaccine Events (Texas),marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Contract Mobile Veterinary Technician / Assistant – Vaccine Events (Washington),marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Event Support Automotive Technician (HQ),marketing,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Flex & Events Security Officer -Exhibition Space- Downtown Chicago,marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Hiring Event for Production Technicians: First, Second and Third shifts available",marketing,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Manufacturing Technician Hiring Event - Saturday, November 21",marketing,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Materials R&D Technician, Silicon Crystal Growth",marketing,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Metrology & Inspection Technician - Hiring Event Tuesday, December 15",marketing,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Sr. Event Support Automotive Technician,marketing,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Additive Manufacturing Technician (Post Processing Operations),operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Board Certified Assistant Behavior Analyst (BCaBA),operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Board Certified Behavior Analyst,operations,other,11,11
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Board Certified Behavior Analyst (BCBA),operations,other,128,128
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Board Certified Behavior Analyst (BCBA) *,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Board Certified Behavior Analyst (Direct Services),operations,other,2,2
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Critical Lift & Transport Technician (Crane Operations) - Day Shift,operations,other,2,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Critical Lift & Transport Technician (Crane Operations) - Night Shift,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Critical Lift & Transport Technician (Transport Operations) - Day Shift,operations,other,2,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Critical Lift & Transport Technician (Transport Operations) - Night Shift,operations,other,2,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Debary Board Certified Behavior Analyst,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Electrician, Operations",operations,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Electrician, Operations - Memphis",operations,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,ERP Administrative Technician,operations,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Fabrication Technician (Falcon Operations West) - 1st Shift,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Field Technician Operations Lead,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Ground Systems Service Operations - Electrician (Phoenix),operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Ground Systems Service Operations - Electrician (SkillBridge),operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Ground Systems Service Operations - Technician (SkillBridge),operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Integration Technician (Dragon Operations) - Multiple Shifts,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Integration Technician (Falcon Operations) - Multiple Shifts,operations,other,2,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Integration Technician (Falcon Operations) - Night Shift,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Lead Propulsion Test Technician, Operations",operations,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,NPR Board Certified Behavior Analyst,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,OC Board Certified Behavior Analyst,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Project Lead Technician (DAL),operations,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Project Lead Technician (OKC),operations,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Project Lead Technician (TUL),operations,other,2,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Propulsion Technician (Raptor Operations),operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Registered Behavior Technician (RBT) - BCBA Trainee / Student Analyst,operations,other,10,6
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Service Technician - Operations,operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Start an ABA Practice - Board Certified Behavior Analyst (BCBA),operations,other,98,98
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Training Lead, Autonomous Vehicle Technician Operations",operations,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial Field Systems Technician,sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial Fleet Service Technician,sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial HVAC Service Technician,sales,other,11,6
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial HVAC Service Technician (Data Centers),sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial HVAC Technician,sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Commercial HVAC/R & Mechanical Systems Technician, Maritime",sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial Marine Industrial Electrician,sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial Plumber - 2nd Shift (Service & Repair),sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Commercial Technician (Night Shift),sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Construction Technician - Level 4/5 (Residential & Commercial Office Interiors),sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Construction Technician, Residential & Commercial Office Interiors (Starbase)",sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Field Service Technician, Commercial Site Team",sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Flex Commercial Security Officer - Downtown Chicago,sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Flex Security Officer - Commercial - Downtown Chicago,sales,other,1,0
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Light Commercial HVAC/R Technician,sales,other,7,3
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Part time Weekend Position- Commercial- Security Officer,sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Senior Commercial HVAC Technician,sales,other,2,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,"Service Technician, Commercial Operations (Lathrop)",sales,other,1,1
+other_jobs,"therapists, guards, technicians and electricians have no family of their own",family,Turnkey/Field Project Superintendent (Commercial HVAC),sales,other,1,0
 architects,an architect has the level that the title says,level,Account Solution Architect,staff_principal,-,3,2
 architects,an architect has the level that the title says,level,Account Solution Architect - Financial Services,staff_principal,-,1,1
 architects,an architect has the level that the title says,level,Account Solutions Architect - Engaged,staff_principal,-,2,1
@@ -3443,6 +3652,7 @@ architects,an architect has the level that the title says,level,ServiceNow Solut
 architects,an architect has the level that the title says,level,ServiceNow Solution Architect - SPM,staff_principal,-,1,0
 architects,an architect has the level that the title says,level,ServiceNow Solution Architect - TSM/OMT,staff_principal,-,1,0
 architects,an architect has the level that the title says,level,ServiceNow Solution Architect HAM/SAM Pro,staff_principal,-,1,1
+architects,an architect has the level that the title says,level,Services Architect 3 - Paris/London,staff_principal,-,1,1
 architects,an architect has the level that the title says,level,SKU Solution Architect,staff_principal,-,1,1
 architects,an architect has the level that the title says,level,Solution Architect,staff_principal,-,12,6
 architects,an architect has the level that the title says,level,"Solution Architect & Pre-Sales, NetSuite",staff_principal,-,2,1
@@ -3670,81 +3880,23 @@ architects,an architect has the level that the title says,level,Solutions Archit
 architects,an architect has the level that the title says,level,Architect II,staff_principal,mid,3,3
 architects,an architect has the level that the title says,level,"Architect, Intermediate, Sports",staff_principal,mid,1,0
 architects,an architect has the level that the title says,level,Solutions Architect II,staff_principal,mid,1,1
-architects,an architect has the level that the title says,level,AI Application Architect/Engineer (AI Lead & Backend Architecture) - (Contract),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,AI Architect (Technical Lead),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,AI Lead Software Architect - SME,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Architect III,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Architect IV,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Architect/Technical Lead,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,"Cloud Native Senior Architect, Portworx (EMEA)",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Customer Value Architect III,staff_principal,senior,3,0
-architects,an architect has the level that the title says,level,Cybersecurity Lead Engineer/Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,D365 Power Platform Technical Architect Lead,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Datacenter Enterprise Architect IV,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Electrical Architect Lead, Vehicle Control Systems",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Electrical Architect, Body Systems Lead",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Enterprise Security Architect III,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,ERP Architect & Engagement Lead,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Forward Deployed Engineering - Senior Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,ICAM Lead / Identity & Access Management Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Identity & Access Management – Lead Technical Sales Architect Req #1260,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,"JIRA & Confluence Architect, Sr.",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Landscape Architect Senior Project Manager,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead AI Architect/Strategist,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Lead Architect - Hyperscaler,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Lead Architect, AI & Agentic Platforms",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead CIAM Architect (Okta / Auth0),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Lead Data Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead Design Architect,staff_principal,senior,3,3
-architects,an architect has the level that the title says,level,Lead Electrical Architect - Expeditionary AI/HPC Data Centers,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead Google Workspace Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead Health Sensor Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead Journey Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Lead Marketing Systems Architect,staff_principal,senior,2,2
-architects,an architect has the level that the title says,level,Lead Platform Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead Security Architect,staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Lead Solutions Architect,staff_principal,senior,3,3
 architects,an architect has the level that the title says,level,Lead Solutions Architect (Secret cleared),staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Lead Solutions Architect - Generative AI (EMEA Emerging DNB),staff_principal,senior,5,5
 architects,an architect has the level that the title says,level,Lead Solutions Architect – MedTech (Strategic Account),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead System Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Lead-to-Order Process Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Microgrid Architect Lead, Power Generation",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Network Engineering Senior Mission Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Oracle E-Business Suite Solution Architect — Fit-Gap Discovery Lead,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Oracle EBS Sr. Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Parsing Architect (AI) - Senior,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Pega Business Architect Lead,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Program Technical Architect/Delivery Lead,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Project Architect IV,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Project Lead/Senior Project Manager - Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Regional Senior Solutions Architect,staff_principal,senior,3,1
 architects,an architect has the level that the title says,level,"Regional Senior Solutions Architect | Data & AI (Denver, CO)",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Regional Sr. Solutions Architect (AI),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,SCM Oracle Cloud Architect and Enterprise Contracts Lead,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Account Solutions Architect,staff_principal,senior,2,1
 architects,an architect has the level that the title says,level,Senior Advisory Solution Architect - Americas,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior AI Architect - Supply Chain Intelligence,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior AI/ML Architect, Applied Field Engineering",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Anaplan Solutions Architect (R6366),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Applications Architect,staff_principal,senior,2,1
-architects,an architect has the level that the title says,level,Senior Architect,staff_principal,senior,5,3
-architects,an architect has the level that the title says,level,Senior Architect (Mission Critical),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Architect - Aviation,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Architect - Client Services,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Architect - Cloud Platform,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Architect - Data Governance Platforms,staff_principal,senior,2,1
-architects,an architect has the level that the title says,level,Senior Architect - Data Platforms & Architecture,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Architect - Enterprise Solutions Architecture,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Architect / Senior Designer,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Architect, AI & GPU Infrastructure and Rack-Scale Systems",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Architect, Anthropic Enablement",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,"Senior Architect, Industrial Facilities (EPC)",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Architect, Justice+Civic",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,"Senior Architect, Sentry",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Architect, Workplace",staff_principal,senior,2,0
-architects,an architect has the level that the title says,level,Senior Architect- Education,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior AWS Cloud Architect - Managed Services,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior AWS Solutions Architect – Technical Lead,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Client Solution Architect - Columbus (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Client Solution Architect - Florida (Remote),staff_principal,senior,1,1
@@ -3755,76 +3907,32 @@ architects,an architect has the level that the title says,level,Senior Client So
 architects,an architect has the level that the title says,level,Senior Client Solution Architect - Southern California (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Client Solution Architect - Texas (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Client Solution Architect : Presales - Illinois (Remote),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Cloud Architect,staff_principal,senior,5,4
-architects,an architect has the level that the title says,level,Senior Cloud Architect - Infrastructure,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Cloud Architect – Platforms Engineering,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Cloud Architect, Government Missions",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Cloud Data Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Cloud Native Architect,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Cloud Solutions Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Control System Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior CRM Solutions Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Crypto Architect (TS/SCI),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Customer Success Architect - Singapore,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,"Senior Customer Success Architect, CEUR",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Customer Value Architect,staff_principal,senior,4,4
 architects,an architect has the level that the title says,level,Senior Customer Value Architect - Sydney,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Cyber Security Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Data Architect,staff_principal,senior,2,2
-architects,an architect has the level that the title says,level,Senior Data Architect (Req #1427),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior DevOps and Kubernetes Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Electrical Platform Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior EMEA AI Solutions Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Enterprise AI Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Enterprise Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Enterprise Business Process Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Enterprise Solution Architect,staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Senior Federal Enterprise Solution Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Finance Systems Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Finance Systems Architect (Bangalore, India)",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Forward Deployed AI Engineer/Architect-Banking/Financial Services,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Governance, Risk, & Compliance Platform Architect",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Hardware Architect, Health Sensing",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior HPC Systems Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Information Security Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Institutional Success Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Integration/API architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Journey Architect,staff_principal,senior,2,1
 architects,an architect has the level that the title says,level,Senior Kubernetes Solutions Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Landscape Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Lead Field Architect,staff_principal,senior,4,4
-architects,an architect has the level that the title says,level,Senior Marketing Systems Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Motor Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Naval Architect,staff_principal,senior,2,2
-architects,an architect has the level that the title says,level,Senior Network Architect,staff_principal,senior,2,2
-architects,an architect has the level that the title says,level,Senior Network Architect -Cleared,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Network Solution Architect (Remote),staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Senior Network Solutions Architect (Remote),staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Senior Network Solutions Architect - West (Remote),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Oracle Fusion Financials Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Partner Solutions Architect (Pan-EMEA GSI),staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Partner Solutions Architect - Central/East (Professional Services),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Plant IT Solutions Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Platform Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Platform Engineering Solution Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior PLM Systems Architect,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Pre-Sales Solution Architect - Federal,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Senior Presales Solutions Architect, Security & Governance",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Product Safety Architect II,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Product Security Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Senior Product Solutions Architect, APM",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Product Specialist Partner Solutions Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Professional Services Technical Architect - Security,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Project Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Proposal Writer / Proposal Architect – Aerospace,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Quantum Applications Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Quantum Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior RAN System Architect – Satellite-Integrated Cellular Systems,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior SAP Solutions Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior SE Architect, Platform AI & API",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Security Architect,staff_principal,senior,2,1
-architects,an architect has the level that the title says,level,Senior Security Architect (FedRAMP),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Security Architect, Applied Field Engineering Office",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Security Client Solution Architect (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Security Client Solution Architect - California (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Security Client Solution Architect - Ohio (Remote),staff_principal,senior,1,0
@@ -3833,13 +3941,8 @@ architects,an architect has the level that the title says,level,Senior Security 
 architects,an architect has the level that the title says,level,Senior Security Solution Architect: Presales - New York (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Security Solutions Architect,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Security Solutions Architect (Remote),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Serverless Architect (AWS),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior ServiceNow Solution Architect- Telecom ( US),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Services Architect,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,"Senior Services Solutions Architect – AI, Advanced Services",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Software Architect,staff_principal,senior,4,3
-architects,an architect has the level that the title says,level,"Senior Software Architect, Browser Extension Platform",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,"Senior Software Architect, Security Platform",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Solution Architect,staff_principal,senior,3,2
 architects,an architect has the level that the title says,level,Senior Solution Architect (German speaking),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Solution Architect (Presales),staff_principal,senior,1,1
@@ -3864,8 +3967,8 @@ architects,an architect has the level that the title says,level,Senior Solutions
 architects,an architect has the level that the title says,level,Senior Solutions Architect (South Korea),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Solutions Architect (Transport),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior solutions architect (UK),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Solutions Architect (West),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior solutions architect (West),staff_principal,senior,1,1
+architects,an architect has the level that the title says,level,Senior Solutions Architect (West),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Solutions Architect - ACE,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Solutions Architect - Data Labs,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Solutions Architect - Digital Natives,staff_principal,senior,2,2
@@ -3902,31 +4005,13 @@ architects,an architect has the level that the title says,level,Senior Solutions
 architects,an architect has the level that the title says,level,Senior Solutions Architect- USA (Electric Utilities),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Senior Specialist Solutions Architect (AI/ML),staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Senior Specialist Solutions Architect (SSA - Cloud Infrastructure),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior System Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior System Architect, Lunar",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Systems Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Senior Systems Architect, Radar Development",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Technical Architect,staff_principal,senior,10,6
-architects,an architect has the level that the title says,level,Senior Technical Architect (Privacy),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Technical Content Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Technical Design Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior Technical Writer & Curriculum Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Workday Integration Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Senior Workday Payroll Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,"Senior, Product Cybersecurity Architect",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Senior/Lead Forward Deployed AI Engineer/Architect-Copilot/Azure,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,ServiceNow Senior Platform Architect - ITOM,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Solution Architect Expert / Technical Lead,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Solution Architect; Senior EPBCS / Oracle EPM Technical Delivery Lead,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Solutions Architect / Tech Lead,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Solutions Architect III,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,"Solutions Architect Lead, Japan",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Spacecraft System Architect Lead,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr AI Architect - Internal Business Applications,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr Cloud Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr Pre-Sales Solution Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr Resident Solution Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Sr Salesforce Architect Sr - Certified, Technical Solutions & Presales",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr Solutions Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Sr Solutions Architect - Enterprise Networking Presales, Req #1476",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Sr Solutions Architect - Presales, Req #1454",staff_principal,senior,1,1
@@ -3934,20 +4019,13 @@ architects,an architect has the level that the title says,level,"Sr Solutions Ar
 architects,an architect has the level that the title says,level,"Sr Solutions Architect, Req #1408",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Sr. AI Systems & Solutions Architect, Customer Success",staff_principal,senior,3,0
 architects,an architect has the level that the title says,level,"Sr. AI Systems & Solutions Architect, Global Services",staff_principal,senior,3,0
-architects,an architect has the level that the title says,level,Sr. Architect | Data & Analytics/Databricks/Snowflake (Remote),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Sr. Architect | Dynatrace/Observability (Remote),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr. Architect | Offensive Security/ AI Testing/ Cloud Testing (Remote),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Customer Solutions Architect,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Sr. Delivery Solutions Architect,staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Sr. Delivery Solutions Architect (Greater China Region),staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Sr. GTM Systems Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr. Infrastructure Architect | Networking (80%+ travel to client sites),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Lead MarTech & AI Solutions Architect,staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Sr. Partner Solutions Architect - Customer Lake & Lakewatch,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr. PLM Platform Architect,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Project Architect I,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Security Solutions Architect | IGA/PAM/NHI (Remote),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr. SharePoint Architect (Future Opportunity),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Sr. Solution Architect, Professional Services",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Solutions Architect,staff_principal,senior,18,11
 architects,an architect has the level that the title says,level,Sr. Solutions Architect (CustomerLake),staff_principal,senior,1,1
@@ -3977,24 +4055,15 @@ architects,an architect has the level that the title says,level,Sr. Solutions Ar
 architects,an architect has the level that the title says,level,"Sr. Solutions Architect, AI Solutions",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,"Sr. Solutions Architect, Customer Lake",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,"Sr. Solutions Architect, CustomerLake",staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Sr. Spaceport Designer, Architect (Starbase Development)",staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Specialist Solutions Architect,staff_principal,senior,2,2
 architects,an architect has the level that the title says,level,Sr. Specialist Solutions Architect (AI/ML),staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Specialist Solutions Architect - AI Natives,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Sr. Specialist Solutions Architect - Data Engineering & Warehousing UAE,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Sr. Specialist Solutions Architect - Platform Security and Cloud Infrastructure,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Sr. Specialist Solutions Architect -AI&ML Engineer,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr. Systems Engineer/Architect,staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Sr. Technical Design Architect – Cloud Native,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Sr. Technical Sales Architect (Starlink),staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Sr. Vehicle Systems Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"SST Systems Architect, Technical Lead",staff_principal,senior,1,0
-architects,an architect has the level that the title says,level,Systems Architect (Senior) Job #466,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Systems Architect (Senior) Job #929,staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Systems Architect III - #957,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,Systems Architect IV - #956,staff_principal,senior,1,1
 architects,an architect has the level that the title says,level,Tech Lead / Solutions Architect,staff_principal,senior,1,1
-architects,an architect has the level that the title says,level,"Technical Architect & Engagement Lead, NetSuite",staff_principal,senior,1,0
 architects,an architect has the level that the title says,level,Technical Lead/Platform Solutions Architect (FedD236),staff_principal,senior,1,0
 grades,"grades V and VI, and 1 to 4",level,"Additive Post Processing Technician I, First Shift",-,junior,1,0
 grades,"grades V and VI, and 1 to 4",level,"Additive Post Processing Technician I, Second Shift",-,junior,1,1
@@ -4260,6 +4329,7 @@ grades,"grades V and VI, and 1 to 4",level,"Engineering Technician 4, Quality As
 grades,"grades V and VI, and 1 to 4",level,Flight Test Engineer 3,-,senior,1,0
 grades,"grades V and VI, and 1 to 4",level,Mechanical Engineer 3,-,senior,1,0
 grades,"grades V and VI, and 1 to 4",level,Sales Engineer 3 (Customer Success),-,senior,1,1
+grades,"grades V and VI, and 1 to 4",level,Services Architect 3 - Paris/London,-,senior,1,1
 grades,"grades V and VI, and 1 to 4",level,Software Development Engineer 3,-,senior,1,0
 grades,"grades V and VI, and 1 to 4",level,Software Engineer 3,-,senior,1,0
 grades,"grades V and VI, and 1 to 4",level,Software Engineer 3 (Platforms),-,senior,1,0
@@ -4328,5 +4398,4 @@ grades,"grades V and VI, and 1 to 4",level,"Research Associate I/II, Cloning/IVT
 grades,"grades V and VI, and 1 to 4",level,"Research Associate I/II, Cryo-EM",junior,mid,1,1
 grades,"grades V and VI, and 1 to 4",level,"Research Associate I/II, Particle Characterization",junior,mid,1,1
 grades,"grades V and VI, and 1 to 4",level,"Research Associate I/II, Protein Sciences",junior,mid,1,1
-grades,"grades V and VI, and 1 to 4",level,Services Architect 3 - Paris/London,staff_principal,senior,1,1
 grades,"grades V and VI, and 1 to 4",level,V&V Senior Scientist / Principal Scientist,staff_principal,senior,1,0
