@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,414,2026-12-29
-closed_total,,529,2026-12-29
-most_new,SpaceX,37,
-most_new,Esri,30,
-most_new,Rocket Lab Corporation,24,
-most_closed,SpaceX,45,
-most_closed,Anduril Industries,24,
-salary_changed,,57,
-title_changed,,89,
+new_total,,300,2026-12-30
+closed_total,,496,2026-12-30
+most_new,SpaceX,46,
+most_new,Esri,24,
+most_new,Varda Space Industries,14,
+most_closed,SpaceX,32,
+most_closed,Esri,15,
+salary_changed,,42,
+title_changed,,46,
