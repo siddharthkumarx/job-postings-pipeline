@@ -1,6 +1,6 @@
 """End-to-end daily runs on synthetic data with a fake GitHub Releases API."""
 
-from datetime import date
+from datetime import date, datetime, tzinfo
 from pathlib import Path
 
 import httpx
@@ -11,6 +11,16 @@ from jobpipe.models import BoardRun, Posting
 from tests.test_state import FakeGitHub, store_day
 
 EVALUATE = guards.evaluate  # the real gate, before any test wraps it
+
+
+class Clock(datetime):
+    """A week after the last fixture day. A rebuild and a backfill look three months back for the
+    exchange rates, and by the real clock the ones of the fixtures were out of reach from
+    31 December 2026 on."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> "Clock":
+        return cls(2026, 11, 11, 12, tzinfo=tz)
 
 
 @pytest.fixture
@@ -38,6 +48,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[pipeline.Paths
         dst.write_bytes(src.read_bytes())
         return {"latest_rate_date": "2026-11-08"}
 
+    monkeypatch.setattr(pipeline, "datetime", Clock)
     monkeypatch.setattr(ingest, "run", fake_ingest)
     monkeypatch.setattr(fx, "fetch", fake_fx)
     monkeypatch.setattr(pipeline, "PIPELINE_START", date(2026, 10, 1))
