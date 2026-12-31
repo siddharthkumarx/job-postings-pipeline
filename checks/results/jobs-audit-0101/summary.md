@@ -146,3 +146,11 @@ Not touched. 9,218 open roles are remote, 922 of them have a place text without 
 - "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States" gives New York for 43 open roles, and the same line for the United States alone for 5.
 - "Remote - TX" gives no country (7 open roles), and "Remote or Austin, Texas, United States" no state and city (10).
 - A line with the word "remote" keeps the old city names: "Remote Washington DC" gives "Washington Dc" (5 open roles), "New York City, NY; ... Remote" gives "New York City" (8). The same cities are "Washington" and "New York" everywhere else.
+
+## The checks of this branch, 31 December 2026
+
+- Test suite: 726 tests, all pass, none skipped.
+- Linter, format and types: no finding in 120 and 43 files.
+- Page build: all 23 tables from the 55 stored days, 106 of 106 data checks pass; the same on the test data.
+- Second count of the page that this build makes: 5,008 agree, 0 differ, 35 fixed, 185 not checked.
+- GitHub's checks (tests, commit messages, secrets) are green. The check for known holes in the packages ran there only; here it did not come to an end.
