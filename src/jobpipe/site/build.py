@@ -500,7 +500,11 @@ def render(
         + c.hbars(
             [(s, float(n), c.fmt_int(n)) for s, n in d["data_states"]],
             caption="Open US data roles: the ten states with the most"
-            + (" (DC is the city of Washington)" if any(s == "DC" for s, _ in d["data_states"]) else "")
+            + (
+                " (DC is the city of Washington)"
+                if any(s == "DC" for s, _ in d["data_states"])
+                else ""
+            )
             if len(d["data_states"]) == 10
             else "Open US data roles by state",
         )
