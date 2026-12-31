@@ -160,15 +160,30 @@ def answer_problem(provider: Provider, payload: Any) -> str | None:
     return None
 
 
+# A place that is written like an address can name a person; the marks' file is public.
+_SOMEBODY = re.compile(r"@|\b(?:c/o|attn|care of)\b|(?:\d[\s().-]*){7}", re.IGNORECASE)
+
+
+def _all_places(named: object, kept: list[str]) -> bool:
+    """False when a posting keeps fewer places than its board names (it keeps 25, and 200 letters
+    of each): the 26th can be the state that somebody lives in."""
+    places = (
+        {str(place).strip() for place in named or ()} - {""} if isinstance(named, list) else set()
+    )
+    return places <= set(kept) and not any(_SOMEBODY.search(place) for place in kept)
+
+
 def _listen(
-    provider: Provider, job: dict[str, Any], posting: Posting, heard: dict[str, list[str]]
-) -> None:
-    """Note what the ad of a remote job may say about where one lives. An ad that cannot be read
-    is not noted: a reader of the marks then knows that nobody has looked."""
+    provider: Provider, job: dict[str, Any], posting: Posting, named: object,
+    heard: dict[str, list[str]],
+) -> None:  # fmt: skip
+    """Note what the ad of a remote job may say about where one lives. An ad that cannot be read,
+    and a job whose places are not all there, is not noted: a reader of the marks then knows that
+    nobody has looked."""
     try:
         if looks_remote(posting.title, posting.locations_all, posting.workplace_type_raw):
             ad = provider.whole_ad(job)
-            if ad.strip():
+            if ad.strip() and _all_places(named, posting.locations_all):
                 heard[posting.posting_id] = [s for s in sentences(ad) if may_say_where(s)]
     except Exception:  # the job itself is sound, and it stays
         heard.pop(posting.posting_id, None)
@@ -220,5 +235,5 @@ def to_postings(
         seen.add(posting.posting_id)
         postings.append(posting)
         if ctx.heard is not None:
-            _listen(provider, job, posting, ctx.heard)
+            _listen(provider, job, posting, fields.get("locations_all"), ctx.heard)
     return postings, errors

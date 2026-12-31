@@ -344,7 +344,7 @@ def test_a_sign_for_less_than_swallows_nothing() -> None:
 def test_an_ad_that_cannot_be_read_to_its_end_is_an_error() -> None:
     assert where.sentences("<style>p {}</style>You live in Utah.") == ["You live in Utah."]
     for ad in ("Remote. <script>You must live in Utah.", "a" * (where.MAX_AD + 1)):
-        with pytest.raises(ValueError, match="without an end|characters"):
+        with pytest.raises(ValueError, match=r"without an end|characters"):
             where.sentences(ad)
 
 
