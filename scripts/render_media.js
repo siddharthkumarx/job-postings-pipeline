@@ -1,5 +1,6 @@
-// Render assets/social-preview.png (1280x640) and media/linkedin-hero.mp4 (1080x1080, 10 s, H.264)
-// from the generated SVGs. Usage: node scripts/render_media.js   (needs playwright + ffmpeg)
+// Render assets/social-preview.png (1280x640), the page's src/jobpipe/site/assets/og.png (1200x630)
+// and media/linkedin-hero.mp4 (1080x1080, 10 s, H.264) from the generated SVGs.
+// Usage: node scripts/render_media.js [--pictures]   (needs playwright; the video also ffmpeg)
 // Canvas rule: every image's outermost background is #F3F8F7; cards inside are #FFFFFF with
 // border #E2EAE8, radius 14px. scripts/check_canvas.js checks every committed image.
 const { chromium } = require('playwright');
@@ -9,13 +10,11 @@ const { execFileSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const fonts = path.join(root, 'src/jobpipe/site/assets/fonts');
-const status = JSON.parse(fs.readFileSync(path.join(root, 'public/status.json'), 'utf8'));
 
 (async () => {
   const browser = await chromium.launch();
 
-  // social preview: stable facts only (company count), no daily-changing numbers
-  const companies = (status.companies_tracked || 1500).toLocaleString('en-US');
+  // the preview pictures hold no number: they are not drawn again when a number changes
   const css = `@font-face{font-family:PJS;font-weight:400;src:url(file://${fonts}/plus-jakarta-sans-latin-400-normal.woff2)}
     @font-face{font-family:PJS;font-weight:600;src:url(file://${fonts}/plus-jakarta-sans-latin-600-normal.woff2)}
     @font-face{font-family:PJS;font-weight:700;src:url(file://${fonts}/plus-jakarta-sans-latin-700-normal.woff2)}
@@ -25,7 +24,7 @@ const status = JSON.parse(fs.readFileSync(path.join(root, 'public/status.json'),
     .brand{display:flex;align-items:center;gap:16px;color:#0B1416;font-weight:700;font-size:30px;margin-bottom:34px}
     h1{font-size:72px;font-weight:700;line-height:1.06;letter-spacing:-0.02em;margin:0 0 28px;color:#0B1416}
     h1 span{color:#0B7468}
-    p{font-size:32px;margin:0;max-width:900px}
+    p{font-size:32px;margin:0;white-space:nowrap}
     footer{padding:30px 56px 34px;font-size:26px;color:#3D4B49;display:flex;justify-content:space-between}
     footer b{color:#0B1416;font-weight:600}`;
   const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
@@ -36,12 +35,21 @@ const status = JSON.parse(fs.readFileSync(path.join(root, 'public/status.json'),
   fs.writeFileSync(social, `<html><head><style>${css}</style></head><body><main>
     <div class="brand">${mark}US tech hiring data</div>
     <h1>US tech hiring data,<br><span>checked every day.</span></h1>
-    <p>Every open job at ${companies} US tech companies, from their public job boards.</p></main>
+    <p>Every open job on a list of US tech job boards, read once a day.</p></main>
     <footer><span>job-postings-pipeline</span><span>Built by <b>SteadyData</b> · steadydata.co</span></footer></body></html>`);
   await page.goto('file://' + social);
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(root, 'assets/social-preview.png') });
+  // the picture that a link to the page shows
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.addStyleTag({ content: 'body{width:1200px;height:630px}' });
+  await page.screenshot({ path: path.join(root, 'src/jobpipe/site/assets/og.png') });
   await page.close();
+  if (process.argv.includes('--pictures')) {
+    await browser.close();
+    console.log('social-preview.png and og.png written');
+    return;
+  }
 
   // LinkedIn video: step the CSS animations of hero-square.svg frame by frame
   // The SVG starts on its final frame for still previews; the video plays the story from
@@ -73,5 +81,5 @@ const status = JSON.parse(fs.readFileSync(path.join(root, 'public/status.json'),
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(frames, 'f%04d.png'),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart',
     path.join(root, 'media/linkedin-hero.mp4')]);
-  console.log('social-preview.png and linkedin-hero.mp4 written');
+  console.log('social-preview.png, og.png and linkedin-hero.mp4 written');
 })();

@@ -181,7 +181,7 @@ def stages(d: ReadmeData) -> list[tuple[str, str, list[str]]]:
     """
     deliver = ["github", "githubactions"] + (["huggingface"] if d.hf_uploaded else [])
     return [
-        ("Source", "3 job boards", []),
+        ("Source", "3 public APIs", []),
         ("Collect", "Python", ["python", "uv", "pydantic"]),
         ("Check", "dbt, pytest", ["pytest"]),
         ("Store", "DuckDB", ["duckdb", "apacheparquet"]),

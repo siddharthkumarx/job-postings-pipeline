@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or the dataset it publishes, please cite it as below."
 title: "US tech job postings pipeline"
 abstract: >-
-  A daily pipeline that collects open jobs at about 1,500 US tech companies from their
-  public Greenhouse, Lever and Ashby job boards, models them in DuckDB and dbt
+  A daily pipeline that reads a list of 1,500 US tech job boards on Greenhouse,
+  Lever and Ashby, models them in DuckDB and dbt
   (staging, history, marts with enforced contracts) and publishes a daily dataset,
   summary files and a dashboard. Built and maintained by Siddharth Kumar,
   Founder of SteadyData · steadydata.co.

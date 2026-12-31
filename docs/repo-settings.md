@@ -4,9 +4,9 @@ The repo was published in place (see `docs/publish-checklist.md`); these are the
 
 ## About → Description (under 350 characters)
 
-Every open job at 1,500 US tech companies, read daily from public job boards, tested, and published as a free dataset (CSV, Parquet) with a live dashboard. Python, dbt, DuckDB. Built by SteadyData.
+Every open job on a list of 1,500 US tech job boards, read once a day, tested, and published as a free dataset (Parquet) with a live dashboard. Python, dbt, DuckDB. Built by SteadyData.
 
-(197 characters)
+(185 characters)
 
 ## About → Website
 
