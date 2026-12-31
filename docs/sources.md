@@ -950,7 +950,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `authzed` | authzed | 5 | 100% | YC directory; tech 100%; name from yc |
 | ashby | `automat` | Automat | 6 | 100% | Common Crawl; tech 50%; name from board name |
 | ashby | `autoscience` | Autoscience | 5 | 100% | Common Crawl; tech 80%; name from board name |
-| ashby | `avalanchefusion` | Avalanchefusion | 10 | 100% | Common Crawl; tech 70%; name from board name |
+| ashby | `avalanchefusion` | Avalanche Energy | 10 | 100% | Common Crawl; tech 70%; name from reviewed |
 | ashby | `avoca` | Avoca | 19 | 78% | Common Crawl + YC directory; tech 42%; name from yc |
 | ashby | `axion` | Axion | 13 | 100% | Common Crawl; tech 54%; name from board name |
 | ashby | `axle-health` | Axle Health | 7 | 100% | YC directory; tech 86%; name from yc |
@@ -1035,7 +1035,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `confido` | Confido | 38 | 100% | Common Crawl + YC directory; tech 58%; name from yc |
 | ashby | `contoro` | Contoro | 12 | 100% | Common Crawl; tech 75%; name from board name |
 | ashby | `conversion` | Conversion | 15 | 100% | Common Crawl; tech 53%; name from board name |
-| ashby | `convex-dev` | Convex Dev | 11 | 100% | Common Crawl; tech 73%; name from board name |
+| ashby | `convex-dev` | Convex | 11 | 100% | Common Crawl; tech 73%; name from reviewed |
 | ashby | `corvus-robotics` | Corvus Robotics | 8 | 100% | Common Crawl; tech 62%; name from board name |
 | ashby | `counsel` | Counsel | 12 | 100% | Common Crawl; tech 58%; name from board name |
 | ashby | `Coworker` | Coworker | 6 | 100% | Common Crawl; tech 50%; name from board name |
@@ -1173,6 +1173,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `kalshi` | Kalshi | 34 | 100% | Common Crawl + YC directory; tech 53%; name from yc; also on greenhouse `kalshi` (28 jobs); kept the larger board |
 | ashby | `Karman Industries` | Karman Industries | 44 | 100% | Common Crawl; tech 77%; name from board name |
 | ashby | `kastle` | Kastle | 18 | 100% | YC directory; tech 44%; name from yc |
+| ashby | `usekernel` | Kernel | 9 | 100% | Common Crawl; tech 78%; name from reviewed |
 | ashby | `keycard-labs` | Keycard Labs | 7 | 100% | Common Crawl; tech 57%; name from board name |
 | ashby | `kin` | Kin | 21 | 100% | Common Crawl; tech 52%; name from board name |
 | ashby | `kled-ai` | Kled AI | 5 | 100% | Common Crawl; tech 80%; name from board name |
@@ -1464,7 +1465,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `tavus` | Tavus | 19 | 100% | Common Crawl + YC directory; tech 58%; name from yc |
 | ashby | `teamworks` | Teamworks | 15 | 80% | Common Crawl; tech 40%; name from board name |
 | ashby | `goteleport` | Teleport | 20 | 95% | Common Crawl; tech 60%; name from reviewed |
-| ashby | `tempo-xyz` | Tempo Xyz | 12 | 100% | Common Crawl; tech 58%; name from board name |
+| ashby | `tempo-xyz` | Tempo | 12 | 100% | Common Crawl; tech 58%; name from reviewed |
 | ashby | `tenex` | Tenex | 41 | 93% | Common Crawl; tech 71%; name from board name; also on ashby `tenexlabs` (22 jobs); kept the larger board |
 | ashby | `tennr` | Tennr | 25 | 100% | Common Crawl + YC directory; tech 48%; name from yc |
 | ashby | `tensorwave` | TensorWave | 42 | 100% | Common Crawl; tech 71%; name from reviewed |
@@ -1477,7 +1478,7 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `the-flex` | The Flex | 7 | 83% | Common Crawl; tech 57%; name from board name |
 | ashby | `The Zebra` | The Zebra | 7 | 100% | Common Crawl; tech 71%; name from board name |
 | ashby | `thread-ai` | Thread AI | 18 | 100% | Common Crawl; tech 61%; name from board name |
-| ashby | `tilthq` | Tilthq | 20 | 55% | Common Crawl; tech 65%; name from board name |
+| ashby | `tilthq` | Tilt | 20 | 55% | Common Crawl; tech 65%; name from reviewed |
 | ashby | `titan` | Titan | 12 | 100% | Common Crawl + YC directory; tech 42%; name from yc |
 | ashby | `Tools for Humanity` | Tools For Humanity | 7 | 86% | Common Crawl; tech 71%; name from board name |
 | ashby | `topline-pro` | Topline Pro | 9 | 100% | Common Crawl + YC directory; tech 56%; name from yc |
@@ -1502,7 +1503,6 @@ US share = share of jobs with a known country that are open in the US. Company n
 | ashby | `universalagi` | Universal AGI | 20 | 95% | Common Crawl; tech 65%; name from reviewed |
 | ashby | `Unlearn` | Unlearn | 5 | 100% | Common Crawl; tech 80%; name from board name |
 | ashby | `upside` | Upside | 16 | 100% | Common Crawl; tech 69%; name from board name |
-| ashby | `usekernel` | Usekernel | 9 | 100% | Common Crawl; tech 78%; name from board name |
 | ashby | `usul` | Usul | 6 | 100% | Common Crawl + YC directory; tech 67%; name from yc |
 | ashby | `valinor` | Valinor | 11 | 100% | Common Crawl; tech 91%; name from board name |
 | ashby | `valkai` | Valk AI | 13 | 100% | Common Crawl; tech 92%; name from board name |

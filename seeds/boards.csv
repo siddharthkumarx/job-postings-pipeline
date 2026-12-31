@@ -899,7 +899,7 @@ ashby,aurorasolar,Aurora Solar,reviewed,6,4,0.667,0.833,cc:CC-MAIN-2026-12|cc:CC
 ashby,authzed,authzed,yc,5,5,1.0,1.0,yc,,2026-11-04
 ashby,automat,Automat,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,autoscience,Autoscience,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,avalanchefusion,Avalanchefusion,board name,10,10,1.0,0.7,cc:CC-MAIN-2026-12,,2026-11-04
+ashby,avalanchefusion,Avalanche Energy,reviewed,10,10,1.0,0.7,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,avoca,Avoca,yc,19,14,0.778,0.421,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,axion,Axion,board name,13,13,1.0,0.538,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,axle-health,Axle Health,yc,7,7,1.0,0.857,yc,,2026-11-04
@@ -984,7 +984,7 @@ ashby,conductorai,Conductor AI,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-12,,2026-1
 ashby,confido,Confido,yc,38,38,1.0,0.579,cc:CC-MAIN-2026-17|yc,,2026-11-04
 ashby,contoro,Contoro,board name,12,12,1.0,0.75,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,conversion,Conversion,board name,15,15,1.0,0.533,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
-ashby,convex-dev,Convex Dev,board name,11,11,1.0,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
+ashby,convex-dev,Convex,reviewed,11,11,1.0,0.727,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,corvus-robotics,Corvus Robotics,board name,8,8,1.0,0.625,cc:CC-MAIN-2026-12,,2026-11-04
 ashby,counsel,Counsel,board name,12,12,1.0,0.583,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-17,,2026-11-04
 ashby,Coworker,Coworker,board name,6,6,1.0,0.5,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1122,6 +1122,7 @@ ashby,junipersquare,Juniper Square,reviewed,48,41,0.854,0.458,cc:CC-MAIN-2026-17
 ashby,kalshi,Kalshi,yc,34,34,1.0,0.529,cc:CC-MAIN-2026-17|yc,also on greenhouse `kalshi` (28 jobs); kept the larger board,2026-11-04
 ashby,Karman Industries,Karman Industries,board name,44,44,1.0,0.773,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,kastle,Kastle,yc,18,17,1.0,0.444,yc,,2026-11-04
+ashby,usekernel,Kernel,reviewed,9,9,1.0,0.778,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,keycard-labs,Keycard Labs,board name,7,7,1.0,0.571,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,kin,Kin,board name,21,21,1.0,0.524,cc:CC-MAIN-2026-17,,2026-11-04
 ashby,kled-ai,Kled AI,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-17,,2026-11-04
@@ -1413,7 +1414,7 @@ ashby,tapcart,Tapcart,board name,10,10,1.0,0.6,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tavus,Tavus,yc,19,19,1.0,0.579,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,teamworks,Teamworks,board name,15,12,0.8,0.4,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,goteleport,Teleport,reviewed,20,19,0.95,0.6,cc:CC-MAIN-2026-17,,2026-11-04
-ashby,tempo-xyz,Tempo Xyz,board name,12,11,1.0,0.583,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,tempo-xyz,Tempo,reviewed,12,11,1.0,0.583,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,tenex,Tenex,board name,41,38,0.927,0.707,cc:CC-MAIN-2026-21,also on ashby `tenexlabs` (22 jobs); kept the larger board,2026-11-04
 ashby,tennr,Tennr,yc,25,25,1.0,0.48,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,tensorwave,TensorWave,reviewed,42,42,1.0,0.714,cc:CC-MAIN-2026-21,,2026-11-04
@@ -1426,7 +1427,7 @@ ashby,thebotcompany,The Bot Company,reviewed,7,7,1.0,0.714,cc:CC-MAIN-2026-21,,2
 ashby,the-flex,The Flex,board name,7,5,0.833,0.571,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,The Zebra,The Zebra,board name,7,7,1.0,0.714,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,thread-ai,Thread AI,board name,18,18,1.0,0.611,cc:CC-MAIN-2026-21,,2026-11-04
-ashby,tilthq,Tilthq,board name,20,11,0.55,0.65,cc:CC-MAIN-2026-21,,2026-11-04
+ashby,tilthq,Tilt,reviewed,20,11,0.55,0.65,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,titan,Titan,yc,12,12,1.0,0.417,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,Tools for Humanity,Tools For Humanity,board name,7,6,0.857,0.714,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,topline-pro,Topline Pro,yc,9,9,1.0,0.556,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21|yc,,2026-11-04
@@ -1451,7 +1452,6 @@ ashby,uniti,Uniti,board name,7,7,1.0,0.429,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21
 ashby,universalagi,Universal AGI,reviewed,20,18,0.947,0.65,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,Unlearn,Unlearn,board name,5,5,1.0,0.8,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,upside,Upside,board name,16,16,1.0,0.688,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
-ashby,usekernel,Usekernel,board name,9,9,1.0,0.778,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
 ashby,usul,Usul,yc,6,6,1.0,0.667,cc:CC-MAIN-2026-21|yc,,2026-11-04
 ashby,valinor,Valinor,board name,11,11,1.0,0.909,cc:CC-MAIN-2026-21,,2026-11-04
 ashby,valkai,Valk AI,board name,13,13,1.0,0.923,cc:CC-MAIN-2026-12|cc:CC-MAIN-2026-21,,2026-11-04
