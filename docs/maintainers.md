@@ -52,8 +52,7 @@ Page `#FFFFFF`; alt sections `#F3F8F7`; cards `#FFFFFF` with border `#E2EAE8`, r
 
 ### Canvas rule (owner decision, 2026-11-22)
 Every image's outermost background is `#F3F8F7`: never pure white `#FFFFFF`, never dark `#0B1416`, never transparent with dark text. Cards inside stay `#FFFFFF` with border `#E2EAE8`, radius 14px. A screenshot of a white page is shown framed: the page as a card (radius 14, border `#E2EAE8`) on about 40 px of `#F3F8F7`.
-- `scripts/render_media.js` draws the social preview on the canvas (text in a white card, footer on the canvas). `scripts/screenshots.py` frames every shot, `dashboard-top.png` (the README's `assets/dashboard.png`) included; `--raw` gives the bare page.
-- `src/jobpipe/site/assets/og.png` is the steadydata.co case-study picture, copied from `assets/img/og/case-studies-job-postings-pipeline.png` there (rendered by its `_dev/render_assets.js`, already on the canvas).
+- `scripts/render_media.js` draws the social preview and `src/jobpipe/site/assets/og.png`, the picture that a link to the page shows, on the canvas (text in a white card, footer on the canvas). Neither holds a number, so none can go out of date. `scripts/screenshots.py` frames every shot, `dashboard-top.png` (the README's `assets/dashboard.png`) included; `--raw` gives the bare page.
 - Exceptions: the dashboard page itself (`#FFFFFF` with `#F3F8F7` bands), the favicon and app-icon tiles in `src/jobpipe/site/assets/`, and the tool logos in `src/jobpipe/visuals/icons/` drawn inside the README visuals.
 - `node scripts/check_canvas.js` (run by `tests/test_canvas_rule.py`) checks every edge pixel of every tracked PNG and the first `<rect>` fill of every SVG, and fails on anything else outside the exceptions.
 
@@ -83,7 +82,7 @@ uv run jobpipe rebuild                    # rebuild the warehouse from all bronz
 uv run jobpipe fixtures-build             # run dbt on golden fixtures (offline, used by CI)
 uv run jobpipe site --out site            # build the dashboard from the warehouse/public outputs
 uv run jobpipe readme                     # re-render README.md, docs/dataset-card.md, assets/*.svg
-node scripts/render_media.js              # assets/social-preview.png + media/linkedin-hero.mp4 (playwright + ffmpeg)
+node scripts/render_media.js              # assets/social-preview.png, og.png + media/linkedin-hero.mp4 (playwright + ffmpeg)
 python3 scripts/check_links.py            # internal Markdown links
 uv run python scripts/recount.py          # count every number of the live page, README and public/ again (D-032)
 cd dbt && uv run dbt build --profiles-dir . # needs JOBPIPE_DATA / JOBPIPE_DUCKDB env vars
@@ -93,7 +92,10 @@ cd dbt && uv run dbt build --profiles-dir . # needs JOBPIPE_DATA / JOBPIPE_DUCKD
 `scripts/recount.py` reads the stored daily files from the releases (about 330 MB, kept in
 `data/recount/`), the page, `public/`, the README, the card and the pictures, and counts
 every number again. It imports nothing of this project, so a mistake in our code does not
-hide itself. It prints each number that differs or that it could not check, and ends with 1
+hide itself. It also compares every job of the monthly files with its ad as stored (link, title,
+level, work type, pay, plain US places, company name), measures the bars and reports tiles,
+charts, rows, keys, files and links that are gone. Words without a number are not checked: read
+the page after a change of its text. It prints each number that differs or that it could not check, and ends with 1
 when one differs. Run it from a checkout of the newest `main`, after the daily run and before
 the next one; `--page site --root .` checks a page that was built here. When you add a number
 or change a sentence on the page, add it there too: a number that no rule knows is reported

@@ -14,7 +14,7 @@ task_categories:
 - tabular-classification
 - time-series-forecasting
 size_categories:
-- 10K<n<100K
+- 100K<n<1M
 configs:
 - config_name: default
   data_files: "data/job_postings_*.parquet"
@@ -27,7 +27,7 @@ Open jobs on 1,465 US tech job boards, collected every day from the public Green
 ## Dataset summary
 
 - **One row per job posting.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
-- **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. It is refreshed every day of the month. A job stands as of the run that wrote the file last (`as_of` in the metadata of the file), so an older file can say that a job closed after its month.
+- **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. A posting seen in two months is in both files: to put files together, keep the newer row of each `posting_key`. It is refreshed every day of the month. A job stands as of the run that wrote the file last (`as_of` in the metadata of the file), so an older file can say that a job closed after its month.
 - **Coverage:** a list of 1,500 company job boards, 779 on Greenhouse, 669 on Ashby and 52 on Lever; 35 of them no longer exist. How they were chosen is in [docs/sources.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md).
 
 ## Fields
@@ -72,7 +72,7 @@ Open jobs on 1,465 US tech job boards, collected every day from the public Green
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked |
 | `version_count` | whole number | How many times the title, location or salary changed, plus one |
 | `taxonomy_version` | text | Version of the rules used for role type and level |
-| `board_gone_on` | date | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise |
+| `board_gone_on` | date | Day from which the company's job board no longer exists; the job then counts neither as open nor as closed |
 
 The full contract (types, keys, guarantees, versioning policy) is in [docs/data-contracts.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/data-contracts.md).
 
@@ -85,7 +85,7 @@ The full contract (types, keys, guarantees, versioning policy) is in [docs/data-
 
 ## Known limitations
 
-- Only companies that use Greenhouse, Lever or Ashby are covered, and the 1,500 were chosen by a documented rule (mostly US roles, mostly tech titles).
+- Only companies that use Greenhouse, Lever or Ashby are covered, and the 1,500 were chosen by a documented rule (at least half of the jobs with a known country in the US, at least 40% technical titles on the day they were chosen). Some of them are hardly tech companies.
 - Salary is present only when the company publishes it (in the posting data or the description). It is shown as a full year's amount: an hour counts 2,080 times, for part-time jobs too.
 - Each ad counts as one role. The same job advertised twice, or on two job boards of one company, counts twice, and so does an ad that only collects applications for later.
 - Days open are known exactly only for postings first seen after the pipeline started; earlier postings are flagged `left_censored`.

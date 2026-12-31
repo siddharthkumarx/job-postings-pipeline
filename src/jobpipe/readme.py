@@ -123,6 +123,8 @@ PLAIN_MEANINGS = {
     "left_censored": "Yes if the job was already open on the first day it was tracked",
     "version_count": "How many times the title, location or salary changed, plus one",
     "taxonomy_version": "Version of the rules used for role type and level",
+    "board_gone_on": "Day from which the company's job board no longer exists; the job then counts "
+    "neither as open nor as closed",
 }
 
 
@@ -212,8 +214,8 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
             f"{d.open_jobs:,} open roles {d.at_companies} on {d.run_date}"
         ),
         "pipeline_alt": (
-            "Animation of the pipeline: source (3 job boards), collect (Python), check (dbt "
-            "and pytest), store (DuckDB), deliver ("
+            "Animation of the pipeline: source (3 public job-board APIs), collect (Python), check "
+            "(dbt and pytest), store (DuckDB), deliver ("
             + ("GitHub, Hugging Face" if d.hf_uploaded else "GitHub")
             + f"); {d.boards_read:,} job boards in about {whole(d.minutes)} minutes, once a day"
         ),
@@ -222,8 +224,8 @@ def context(d: ReadmeData, cfg: dict[str, Any]) -> dict[str, Any]:
             f"{r['role_family'].replace('_', ' ')} {int(r['open_roles']):,}" for r in d.data_roles
         ),
         "dashboard_alt": (
-            "The top of the live dashboard on a Monday: open roles, companies, US and data "
-            "roles, salaries and daily runs delivered"
+            "The top of the live dashboard when the picture was taken: open roles, companies, "
+            "US and data roles, salaries and daily runs delivered"
         ),
         "maintenance_alt": (
             "Animation: one square per run, amber for a held or failed run; a real incident "

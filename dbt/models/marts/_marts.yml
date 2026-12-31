@@ -274,8 +274,8 @@ models:
     description: version of role/seniority rules applied
   - name: board_gone_on
     data_type: date
-    description: run date from which the company's board no longer exists or is no longer tracked; the role is then neither
-      open nor closed, because nobody saw it close (D-023); null otherwise
+    description: day from which the company's job board no longer exists or is no longer on our list; the job then counts
+      neither as open nor as closed, because nobody saw it close (D-023); null otherwise
 - name: dim_company
   description: One row per tracked company with the latest fetch status and posting counts. Public; contract enforced.
   config:
@@ -642,5 +642,5 @@ models:
     description: version of role/seniority rules applied
   - name: board_gone_on
     data_type: date
-    description: run date from which the company's board no longer exists or is no longer tracked; the role is then neither
-      open nor closed, because nobody saw it close (D-023); null otherwise
+    description: day from which the company's job board no longer exists or is no longer on our list; the job then counts
+      neither as open nor as closed, because nobody saw it close (D-023); null otherwise

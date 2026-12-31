@@ -16,6 +16,17 @@ it if a column's name, order or type drifts from the YAML in
 - **Versioning**: adding a nullable column is non-breaking; it is documented here and released. Removing or renaming a column, changing its type or changing its meaning is breaking: it ships as a new dbt model version (`v2`), and the old version is kept for at least 60 days with a deprecation date.
 - **Taxonomy**: `role_family` and `seniority` follow `taxonomy_version` (see `docs/decisions.md` D-006). A taxonomy change re-labels all history in the next daily run (D-024) and is announced in `docs/decisions.md`.
 
+## Names in the small files that need care
+
+The names of public files and keys stay as they are (D-020), also where another name would say more.
+
+- **`companies_tracked`** in `status.json` and **`companies`** in `providers.csv` and `runs.jsonl` count the job boards on the list, not companies. `companies_hiring` counts the companies that have an open role.
+- **`boards_unread`** in `open_roles.json` is every board on the list without an answer, the ones that no longer exist too (`boards_gone`). The page names the two apart.
+- **`closed_roles`** in the weekly files and `closed_postings` in `mart_hiring_velocity` go by `closed_on`, the first day the job was missing. The page, `runs.jsonl` and `changes_today.csv` count a closing on the day it is certain (`close_confirmed_on`), one run or more later. So the sums of one week differ.
+- **`median_salary_usd`** is for US jobs in `data_roles.json` and for all countries in `data_roles_current.csv`, which has `median_salary_us_usd` next to it.
+- **`changes_today.csv`** and **`postings_today`**, **`rows_today`**, **`listed_today`**: "today" is the day of the newest published run.
+- **Two monthly files** can both hold a job, with the state of the day on which each was written. Keep the newer row of each `posting_key`.
+
 ## fct_job_postings
 
 One row per posting ever seen. Primary key `posting_key`.
@@ -60,7 +71,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | left_censored | BOOLEAN | already open on the first run of the pipeline |
 | version_count | INTEGER | number of SCD2 versions (title/location/salary changes + 1) |
 | taxonomy_version | VARCHAR | version of role/seniority rules applied |
-| board_gone_on | DATE | run date from which the company's board no longer exists or is no longer tracked; the role is then neither open nor closed, because nobody saw it close (D-023); null otherwise |
+| board_gone_on | DATE | day from which the company's job board no longer exists or is no longer on our list; the job then counts neither as open nor as closed, because nobody saw it close (D-023); null otherwise |
 
 Accepted `role_family` values: `software_engineer`, `data_engineer`, `analytics_engineer`, `data_analyst`, `data_scientist`, `ml_engineer`, `devops_sre`, `security`, `product_manager`, `design`, `qa_test`, `it_support`, `hardware_engineer`, `solutions_engineer`, `engineering_manager`, `sales`, `marketing`, `customer_success`, `operations`, `finance`, `people_hr`, `legal`, `other_engineer`, `other`.
 
