@@ -115,10 +115,9 @@ PLAIN_MEANINGS = {
     "published_at": "When the job board says the posting was published or created",
     "first_seen": "First day the job was seen",
     "last_seen": "Last day the job was seen",
-    "closed_on": "First day the job was missing (counted as closed once it is missing two "
-    "days in a row)",
-    "close_confirmed_on": "Day the job was counted as closed: the second day in a row it was "
-    "missing",
+    "closed_on": "First day the job was missing (counted as closed once two runs in a row have "
+    "read its board without it)",
+    "close_confirmed_on": "Day the job was counted as closed: the second of those two runs",
     "is_open": "Whether the job was open in the run that wrote the file",
     "days_open": "Days the job has been open so far, or was open in total",
     "left_censored": "Yes if the job was already open on the first day it was tracked",

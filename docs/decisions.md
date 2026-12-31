@@ -305,7 +305,7 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **Effect on all 99,370 roles (61,416 open):** family 4,473 (2,808), level 1,331 (828), place 1,668 (1,045), remote or not 201 (124). The number of open roles stays 61,416. Software engineer 6,513 to 6,741, other engineering 7,220 to 6,793, hardware 4,258 to 3,833, security 1,949 to 1,654, engineering manager 1,071 to 1,266, data engineer 383 to 393, ML engineer 1,354 to 1,416.
 - **Two roles change more.** A board gave the number of one job to another. Whether it is another job is decided with the family (D-023), so one role is now a new one, and one is no longer two.
 - **Places of remote jobs** have a decision of their own (D-029). A place text with the word "remote" is read as before, and a test holds that.
-- **Known and left:** cities outside the US that are not in our list ("Milano"), 482 open roles with a place text and no country, "SOC Engineer" and "Security Specialist" (the title does not say which kind), managers of sales and demand (no level for them).
+- **Known and left:** cities outside the US that are not in our list ("Milano"), 482 open roles, remote jobs aside, with a place text and no country, "SOC Engineer" and "Security Specialist" (the title does not say which kind), managers of sales and demand (no level for them).
 
 ## D-031 The company's name, not the name of its job board (2026-12-31)
 

@@ -65,8 +65,8 @@ Open jobs on 1,465 US tech job boards, collected every day from the public Green
 | `published_at` | date and time (UTC) | When the job board says the posting was published or created |
 | `first_seen` | date | First day the job was seen |
 | `last_seen` | date | Last day the job was seen |
-| `closed_on` | date | First day the job was missing (counted as closed once it is missing two days in a row) |
-| `close_confirmed_on` | date | Day the job was counted as closed: the second day in a row it was missing |
+| `closed_on` | date | First day the job was missing (counted as closed once two runs in a row have read its board without it) |
+| `close_confirmed_on` | date | Day the job was counted as closed: the second of those two runs |
 | `is_open` | yes / no | Whether the job was open in the run that wrote the file |
 | `days_open` | whole number | Days the job has been open so far, or was open in total |
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked |

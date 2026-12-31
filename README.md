@@ -142,8 +142,8 @@ One row per job posting ever seen. Real values are from the run of 2026-12-31.
 | `published_at` | date and time (UTC) | When the job board says the posting was published or created | 2026-11-23 16:32:36+00:00 |
 | `first_seen` | date | First day the job was seen | 2026-11-23 |
 | `last_seen` | date | Last day the job was seen | 2026-12-31 |
-| `closed_on` | date | First day the job was missing (counted as closed once it is missing two days in a row) | empty while the job is open |
-| `close_confirmed_on` | date | Day the job was counted as closed: the second day in a row it was missing | empty while the job is open |
+| `closed_on` | date | First day the job was missing (counted as closed once two runs in a row have read its board without it) | empty while the job is open |
+| `close_confirmed_on` | date | Day the job was counted as closed: the second of those two runs | empty while the job is open |
 | `is_open` | yes / no | Whether the job was open in the run that wrote the file | true |
 | `days_open` | whole number | Days the job has been open so far, or was open in total | 39 |
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked | false |
