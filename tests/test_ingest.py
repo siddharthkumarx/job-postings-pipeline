@@ -210,7 +210,7 @@ def test_remote_ads_leave_marks_and_places_and_no_sentence(tmp_path: Path) -> No
     # The sentence with an address stays, and the address does not.
     ask = fingerprint("greenhouse/acme", "Ask in Ohio")
     assert {i: (r["places"], r["marks"]) for i, r in rows.items()} == {
-        "7": (["Remote - US", "Austin, TX"], ["=US-TX", f"-{ask}=US-OH"]),
+        "7": (["Remote - US", "Austin, TX"], ["=US-TX", f"?{ask}=US-OH"]),
         "abc": (["Remote - US", "Toronto"], ["=US-OH", "~US"]),
         "u": (["Berlin", "Remote - Spain"], ["=DE"]),
     }
