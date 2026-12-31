@@ -113,3 +113,6 @@ class Ashby:
             **salary,
         }
         return fields, job.get("descriptionPlain") or job.get("descriptionHtml")
+
+    def whole_ad(self, job: dict[str, Any]) -> str:
+        return str(job.get("descriptionHtml") or job.get("descriptionPlain") or "")

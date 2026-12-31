@@ -70,3 +70,6 @@ class Greenhouse:
         }
         # `metadata` (employer-defined custom fields) is deliberately not read.
         return fields, job.get("content")
+
+    def whole_ad(self, job: dict[str, Any]) -> str:
+        return str(job.get("content") or "")

@@ -4,6 +4,8 @@ Outputs under ``<data_dir>/bronze/``:
 
 * ``postings/run_date=D/part-0.parquet``   - one row per posting (``models.Posting``)
 * ``board_runs/run_date=D/part-0.parquet`` - one row per board (``models.BoardRun``)
+* ``remote_places/run_date=D/part-0.parquet`` - one row per job that looks remote: all places of
+  its board and the marks of ``jobpipe.where`` (read again by nobody but this day's run)
 * ``manifests/run_date=D.json``            - counts, HTTP stats, duration
 
 Writing is atomic per file (temp file + rename), so a crashed run never leaves
@@ -31,6 +33,7 @@ from jobpipe.http import FetchResult, HostPolicy, PoliteClient
 from jobpipe.models import PARQUET_FIELDS, SCHEMA_VERSION, BoardRun, Posting
 from jobpipe.providers import PROVIDERS, get_provider
 from jobpipe.providers.base import Provider, RunContext, answer_problem, to_postings
+from jobpipe.where import MAX_MARKS, RULES, forget, marks
 
 # Same limits as recon (docs/decisions.md D-002); Lever ≤ 1 request start per second.
 HOST_POLICIES = {
@@ -70,6 +73,19 @@ BOARD_RUNS_SCHEMA = pa.schema(
         ("company", pa.string()),
     ]
 )
+
+
+REMOTE_PLACES_SCHEMA = pa.schema(
+    [
+        ("provider", pa.string()),
+        ("board", pa.string()),
+        ("posting_id", pa.string()),
+        ("places", pa.list_(pa.string())),
+        ("marks", pa.list_(pa.string())),
+    ],
+    metadata={"rules": str(RULES), "writer": f"jobpipe {__version__}"},
+)
+Heard = dict[tuple[str, str, str], list[str]]  # provider, board, id: sentences of the ad
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +132,21 @@ def board_runs_table(runs: list[BoardRun]) -> pa.Table:
     )
 
 
+def remote_places_table(postings: list[Posting], heard: Heard) -> pa.Table:
+    """All places of the board and the marks of the ad, for each job that looks remote. An ad
+    with more marks than MAX_MARKS is left out like one that could not be read."""
+    rows = []
+    for p in postings:
+        sentences = heard.get((p.provider, p.board, p.posting_id))
+        if sentences is None:
+            continue
+        found = marks(f"{p.provider}/{p.board}", sentences)
+        if len(found) <= MAX_MARKS:
+            key = {"provider": p.provider, "board": p.board, "posting_id": p.posting_id}
+            rows.append(key | {"places": p.locations_all, "marks": found})
+    return pa.Table.from_pylist(rows, schema=REMOTE_PLACES_SCHEMA)
+
+
 def _status(res: FetchResult) -> str:
     if res.ok:
         return "ok"
@@ -151,8 +182,10 @@ def _read(
 
 
 async def fetch_all(
-    boards: list[Board], run_date: date, client: PoliteClient
+    boards: list[Board], run_date: date, client: PoliteClient, heard: Heard | None = None
 ) -> tuple[list[Posting], list[BoardRun]]:
+    """All postings and one line per board. ``heard`` takes, in memory, the sentences of remote
+    ads that may say where one lives."""
     postings: list[Posting] = []
     runs: list[BoardRun] = []
     gate = asyncio.Semaphore(16)
@@ -163,13 +196,15 @@ async def fetch_all(
         async with gate:
             res = await client.get_json(provider.board_url(b.board), provider.ingest_params())
         fetched_at = datetime.now(UTC)
-        ctx = RunContext(b.board, run_date, fetched_at)
+        ctx = RunContext(b.board, run_date, fetched_at, None if heard is None else {})
         try:
             status, found, errors = _read(provider, res, ctx, addresses)
         except Exception as exc:  # a parsing bug fails this board, never the run
             status, found = "error", []
             errors = [f"parse failed: {type(exc).__name__}: {exc}"[:300]]
         res.data = None  # drop descriptions now
+        if heard is not None and found:
+            heard.update({(b.provider, b.board, i): s for i, s in (ctx.heard or {}).items()})
         postings.extend(found)
         runs.append(
             BoardRun(
@@ -270,11 +305,13 @@ def run(
     t0 = time.monotonic()
 
     spot: dict[str, Any] = {}
+    heard: Heard = {}
+    remote: dict[str, Any] = {}
 
     async def go() -> tuple[list[Posting], list[BoardRun], dict[str, Any]]:
         c = client or PoliteClient(host_policies=HOST_POLICIES, timeout_s=60.0)
         try:
-            p, r = await fetch_all(boards, run_date, c)
+            p, r = await fetch_all(boards, run_date, c, heard)
             p.sort(key=lambda p: (p.provider, p.board, p.posting_id))
             r.sort(key=lambda r: (r.provider, r.board))
             # On disk before anything else can go wrong: the boards cannot show the past.
@@ -283,6 +320,15 @@ def run(
                 (board_runs_table(r), "board_runs"),
             ):
                 _atomic_write_table(table, partition_path(data_dir, name, run_date))
+            try:
+                table = remote_places_table(p, heard)
+                _atomic_write_table(table, partition_path(data_dir, "remote_places", run_date))
+                remote["result"] = {"ads_heard": len(heard), "rows": table.num_rows}
+            except Exception as exc:  # an extra file is never worth the day
+                remote["result"] = {"error": f"{type(exc).__name__}: {exc}"[:200]}
+            finally:
+                heard.clear()  # no sentence outlives this step
+                forget()
             try:
                 spot["result"] = await spot_check(p, run_date, c)
             except Exception as exc:  # a second look at 30 jobs is never worth the day
@@ -303,6 +349,7 @@ def run(
         "postings_by_provider": dict(Counter(p.provider for p in postings)),
         "duration_s": round(time.monotonic() - t0, 1),
         "spot_check": spot.get("result", {}),
+        "remote_places": remote.get("result", {}),
         "http": http_stats,
         "schema_version": SCHEMA_VERSION,
     }

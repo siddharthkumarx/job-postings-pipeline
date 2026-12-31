@@ -173,7 +173,7 @@ Data model, repository layout, local runs, tests and key decisions: [docs/engine
 - Only public job-board pages and the official public job-board APIs of Greenhouse, Lever and Ashby are used. No logins, no paywalls.
 - `robots.txt` and rate limits are respected: one request per job board per day plus the spot checks and a few second tries, a pause between requests, and Lever at no more than one request per second as its `robots.txt` asks.
 - No personal data: recruiter or hiring-manager names, emails and phone numbers are never collected or stored.
-- No job descriptions or images are republished. Descriptions are read once, in memory, only to find the salary, remote work and years of experience, and are then discarded. Every row links back to the original posting.
+- No job descriptions or images are republished. Descriptions are read once, in memory, only to find the salary, remote work, years of experience and, for remote jobs, the places they name, and are then discarded. Every row links back to the original posting.
 - **Opt-out:** email [hello@steadydata.co](mailto:hello@steadydata.co) and your company's postings are removed within 24 hours.
 
 ## License

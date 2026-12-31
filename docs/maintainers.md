@@ -29,7 +29,7 @@ engineering: layers, incremental loads, history, tests and data contracts.
 
 ### Privacy and copyright
 - Never store or publish full job-description text, or recruiter / hiring-manager names, emails or phone numbers.
-- Descriptions may be read **in memory during the run only** to extract structured fields (salary, remote/hybrid, seniority hints). Keep `description_sha256` for change detection.
+- Descriptions may be read **in memory during the run only** to extract structured fields (salary, remote/hybrid, seniority hints; for remote jobs the marks of `jobpipe.where`, D-029). Keep `description_sha256` for change detection. No sentence of an ad, and no part of one, goes into a file, a log or a test: the tests of `jobpipe.where` are written in our own words.
 - Greenhouse `metadata` custom fields are dropped (they can hold names).
 - Public outputs carry only metadata and derived fields: title, company, department, location, remote type, salary min/max/currency/period, dates, job URL.
 

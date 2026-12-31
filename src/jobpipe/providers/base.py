@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from jobpipe.extract import analyse
 from jobpipe.geo import parse_location
 from jobpipe.models import Posting
+from jobpipe.where import looks_remote, may_say_where, sentences
 
 
 @dataclass(slots=True)
@@ -31,6 +32,9 @@ class RunContext:
     board: str
     run_date: date
     fetched_at: datetime
+    # In memory only, for `where.py`: of each job that looks remote, by its id, the sentences of
+    # the ad that may say where one lives. None: nobody asks.
+    heard: dict[str, list[str]] | None = None
 
 
 class Provider(Protocol):
@@ -60,6 +64,10 @@ class Provider(Protocol):
 
     def posting_fields(self, job: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
         """Allowlisted API fields for a Posting, and the description text (in memory only)."""
+        ...
+
+    def whole_ad(self, job: dict[str, Any]) -> str:
+        """All of the ad's text, with its line breaks, as HTML (in memory only)."""
         ...
 
 
@@ -152,6 +160,20 @@ def answer_problem(provider: Provider, payload: Any) -> str | None:
     return None
 
 
+def _listen(
+    provider: Provider, job: dict[str, Any], posting: Posting, heard: dict[str, list[str]]
+) -> None:
+    """Note what the ad of a remote job may say about where one lives. An ad that cannot be read
+    is not noted: a reader of the marks then knows that nobody has looked."""
+    try:
+        if looks_remote(posting.title, posting.locations_all, posting.workplace_type_raw):
+            ad = provider.whole_ad(job)
+            if ad.strip():
+                heard[posting.posting_id] = [s for s in sentences(ad) if may_say_where(s)]
+    except Exception:  # the job itself is sound, and it stays
+        heard.pop(posting.posting_id, None)
+
+
 def to_postings(
     provider: Provider, payload: Any, ctx: RunContext
 ) -> tuple[list[Posting], list[str]]:
@@ -197,4 +219,6 @@ def to_postings(
             continue
         seen.add(posting.posting_id)
         postings.append(posting)
+        if ctx.heard is not None:
+            _listen(provider, job, posting, ctx.heard)
     return postings, errors

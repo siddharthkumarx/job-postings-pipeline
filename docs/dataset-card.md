@@ -79,7 +79,7 @@ The full contract (types, keys, guarantees, versioning policy) is in [docs/data-
 ## How the data is made
 
 1. Each company's public job board is read once a day through the official job-board API (Greenhouse Job Board API, Lever Postings API, Ashby Posting API), with per-host rate limits.
-2. Job descriptions are read in memory only, to extract salary, remote work and years of experience, and are never stored.
+2. Job descriptions are read in memory only, to extract salary, remote work, years of experience and, for remote jobs, the places they name, and are never stored.
 3. dbt models deduplicate, classify titles (versioned taxonomy), parse locations, annualise salaries and convert them to USD at the ECB reference rate, and track each posting's history.
 4. Quality gates (data tests, row-count and null-rate guards, and a spot check that re-reads a random set of postings from a second address) decide whether a day is published. A doubtful day is held back instead.
 
