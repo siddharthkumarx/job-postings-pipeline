@@ -100,7 +100,7 @@ Companies hiring: 1,448 by the old names, 1,446 by the new ones (Rithum and Tens
 
 `tests/test_day.py` makes these days and reads the page and the README: a missed day, three missed days, a held run, a failed run, a late run, a run released by hand, one provider without an answer, empty lists, half-empty lists, many companies missing or back, a rise and a fall of 10 % and more, the first, second and fourth run, numbers that do not add up, a damaged day file. Each is told in one sentence, and no "new" or "closed" number is shown that nobody can know.
 
-All new tests were run against the old code and fail there.
+The new tests were run against the code before each repair: every repaired sentence, rule and count has at least one test that fails there.
 
 ### The fresh reviewer
 
