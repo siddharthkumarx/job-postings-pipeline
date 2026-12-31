@@ -22,13 +22,13 @@ configs:
 
 # US tech job postings (daily)
 
-Open jobs at 1,500 US tech companies, collected every day from their public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The latest run, on 2026-12-31, counts 61,416 open roles: 61,416 open = 60,937 listed today + 450 missing once (closed after a 2nd miss) + 29 on 39 boards not read today.
+Open jobs on 1,465 US tech job boards, collected every day from the public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The run of 2026-12-31 counts 61,416 open roles: 61,416 open = 60,937 listed + 450 missing once (closed after a 2nd miss) + 29 on 4 boards not read.
 
 ## Dataset summary
 
-- **One row per job posting ever seen.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
+- **One row per job posting.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
 - **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. It is refreshed every day of the month. A job stands as of the run that wrote the file last (`as_of` in the metadata of the file), so an older file can say that a job closed after its month.
-- **Coverage:** 779 companies on Greenhouse, 669 on Ashby and 52 on Lever. How they were chosen is in [docs/sources.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md).
+- **Coverage:** a list of 1,500 company job boards, 779 on Greenhouse, 669 on Ashby and 52 on Lever; 35 of them no longer exist. How they were chosen is in [docs/sources.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md).
 
 ## Fields
 
@@ -48,26 +48,26 @@ Open jobs at 1,500 US tech companies, collected every day from their public Gree
 | `location_raw` | text | Main location as the company wrote it |
 | `country_code` | text | Country code (US, GB …); empty if unknown |
 | `state_code` | text | US state code, for US jobs |
-| `city` | text | City, when it can be read from the location |
+| `city` | text | City, when it can be read from the location; the first one when it names several |
 | `remote_type` | text | Remote, hybrid, on-site, or not stated |
 | `employment_type` | text | Full-time, part-time, contract, internship, temporary, or not stated |
 | `salary_min` | number | Lowest salary as published, in its own currency and period |
 | `salary_max` | number | Highest salary as published |
 | `salary_currency` | text | Currency of the published salary |
 | `salary_period` | text | Whether the published salary is per year, month, week, day or hour |
-| `salary_min_annual` | number | Lowest salary converted to a yearly amount |
-| `salary_max_annual` | number | Highest salary converted to a yearly amount |
+| `salary_min_annual` | number | Lowest salary as a full year's amount (an hour counts 2,080 times, for part-time jobs too) |
+| `salary_max_annual` | number | Highest salary as a full year's amount, worked out in the same way |
 | `salary_min_usd_annual` | number | Lowest yearly salary in US dollars |
 | `salary_max_usd_annual` | number | Highest yearly salary in US dollars |
 | `salary_source` | text | Where the salary came from: the job board's salary field or the ad text |
 | `fx_rate_date` | date | Date of the official exchange rate used for the dollar conversion |
 | `job_url` | text | Link to the original posting |
-| `published_at` | date and time (UTC) | When the company published or last updated the posting |
+| `published_at` | date and time (UTC) | When the job board says the posting was published or created |
 | `first_seen` | date | First day the job was seen |
 | `last_seen` | date | Last day the job was seen |
 | `closed_on` | date | First day the job was missing (counted as closed once it is missing two days in a row) |
 | `close_confirmed_on` | date | Day the job was counted as closed: the second day in a row it was missing |
-| `is_open` | yes / no | Whether the job was open in the latest run |
+| `is_open` | yes / no | Whether the job was open in the run that wrote the file |
 | `days_open` | whole number | Days the job has been open so far, or was open in total |
 | `left_censored` | yes / no | Yes if the job was already open on the first day it was tracked |
 | `version_count` | whole number | How many times the title, location or salary changed, plus one |
@@ -86,7 +86,8 @@ The full contract (types, keys, guarantees, versioning policy) is in [docs/data-
 ## Known limitations
 
 - Only companies that use Greenhouse, Lever or Ashby are covered, and the 1,500 were chosen by a documented rule (mostly US roles, mostly tech titles).
-- Salary is present only when the company publishes it (in the posting data or the description).
+- Salary is present only when the company publishes it (in the posting data or the description). It is shown as a full year's amount: an hour counts 2,080 times, for part-time jobs too.
+- Each ad counts as one role. The same job advertised twice, or on two job boards of one company, counts twice, and so does an ad that only collects applications for later.
 - Days open are known exactly only for postings first seen after the pipeline started; earlier postings are flagged `left_censored`.
 - Role family and seniority come from title rules and can be wrong for unusual titles.
 
