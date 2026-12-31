@@ -51,11 +51,12 @@ def mark(sentence: str) -> str:
         ("Columbus, OH; and Indianapolis, IN.", "-=T:US-OH:columbus|T:US-IN:indianapolis"),
         ("United Kingdom", "-=GB"),
         ("Remote - Canada", "-=CA"),
-        ("Spain, France or Italy (Squad)", "-=ES|FR|IT"),
         ("Job location: remote (Ohio preferred)", "+=US-OH"),
         ("Job location: remote, US (Ohio preferred)", "!=US|US-OH"),
-        ("West (Oregon)", "-=US-OR"),
-        ("Texas, Ohio and the like, or Utah", "-=US-TX|US-OH|US-UT"),
+        # one word that nobody foresaw, and a person has to look
+        ("Spain, France or Italy (Squad)", "?=ES|FR|IT"),
+        ("West (Oregon)", "?=US-OR"),
+        ("Texas, Ohio and the like, or Utah", "?=US-TX|US-OH|US-UT"),
         # a wish
         ("Denver-based applicants are preferred.", "+=T:US-CO:denver"),
         ("The team has a strong preference for applicants in Texas.", "+=US-TX"),

@@ -1115,7 +1115,9 @@ def fingerprint(board: str, sentence: str) -> str:
     return hashlib.sha256(f"{board}\n{form}".encode()).hexdigest()[:12]
 
 
-_AN_OFFICE = re.compile(r"\b(?:hybrid|on-?site|in-?office|offices?|in[- ]person)\b", re.IGNORECASE)
+_AN_OFFICE = re.compile(
+    r"\b(?:hybrid|on-?site|in-?office|offices?|hq|headquarters|in[- ]person)\b", re.IGNORECASE
+)
 _RESIDENTS = re.compile(r"\bresid\w+|\bonly\b", re.IGNORECASE)
 
 
@@ -1148,7 +1150,7 @@ def mark(board: str, sentence: str) -> str | None:
             whole = len(lands) == len(named) and not _RESIDENTS.search(s)
             return f"${fingerprint(board, sentence)}={'|'.join(lands)}" if whole else asks
         if named and _mostly_names(s):
-            return "-" + asks[1:]
+            return "?" + asks[1:]
         if _IF_NEAR.search(s):
             return None
         return asks if asks_for_a_reader(s, _spans(s)) else None
