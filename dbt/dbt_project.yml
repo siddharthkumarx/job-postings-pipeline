@@ -14,7 +14,7 @@ vars:
   # Run-date window processed by incremental models (ISO dates). Empty = every date in bronze.
   run_from: ""
   run_to: ""
-  taxonomy_version: "2026-12-29"
+  taxonomy_version: "2026-12-31"
   data_role_families: ["data_engineer", "analytics_engineer", "data_analyst", "ml_engineer"]
 
 seeds:

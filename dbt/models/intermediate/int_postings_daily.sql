@@ -41,6 +41,7 @@ select
     coalesce(
         p.workplace_type,
         l.remote_text,
+        {{ title_remote('p.title') }},
         p.desc_remote_hint,
         case when l.city is not null then 'onsite' end,
         'unknown'
@@ -48,6 +49,7 @@ select
     case
         when p.workplace_type is not null then 'api'
         when l.remote_text is not null then 'location'
+        when {{ title_remote('p.title') }} is not null then 'title'
         when p.desc_remote_hint is not null then 'description'
         when l.city is not null then 'location_default'
         else 'none'

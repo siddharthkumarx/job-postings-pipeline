@@ -1,11 +1,12 @@
 taxonomy_version,priority,seniority,pattern,exclude_pattern
-2026-12-29,10,intern,(?i)\bintern\b|\binternship\b|\bco-?op\b|\bapprentice,(?i)internal|international
-2026-12-29,15,vp_exec,(?i)^(senior |executive |sr\.? )?(vice president|svp|evp|vp)\b,
-2026-12-29,20,vp_exec,(?i)\bvp\b|vice president|\bchief\b|\bc[tefio]o\b|\bciso\b|\bhead of\b|\bsvp\b|\bevp\b|\bpresident\b|\bfounding (cto|head)\b,(?i)\bchief of staff\b
-2026-12-29,30,director,(?i)\bdirector\b,
-2026-12-29,40,manager,(?i)\bmanager\b|\bmgr\b|\bmanaging\b,(?i)product manager|account manager|program manager|project manager|success manager|community manager|office manager|marketing manager|partner manager|sales manager|manager of sales|campaign manager|event manager|content manager|brand manager
-2026-12-29,50,staff_principal,(?i)\bstaff\b,(?i)staff accountant|\bstaffing\b|\bchief of staff\b|members? of (the )?(\w+ )?staff\b
-2026-12-29,55,staff_principal,(?i)\bprincipal\b|\bdistinguished\b|\bfellow\b|\barchitect\b,
-2026-12-29,60,senior,(?i)\bsenior\b|\bsr\.?(\b|\s)|\blead\b|\biii\b|\biv\b|\bl5\b|\bl6\b,
-2026-12-29,70,junior,(?i)\bjunior\b|\bjr\.?(\b|\s)|entry[- ]level|\bassociate\b|new grad|\bgraduate\b|early career|\bl2\b|\bl3\b| i$,(?i)associate director|associate general counsel|associate partner
-2026-12-29,80,mid,(?i)\bii\b|\bl4\b|mid[- ]level|\bintermediate\b,
+2026-12-31,10,intern,(?i)\bintern\b|\binternship\b|\bco-?op\b|\bapprentice,(?i)internal|international
+2026-12-31,15,vp_exec,(?i)^(senior |executive |sr\.? )?(vice president|svp|evp|vp)\b,
+2026-12-31,20,vp_exec,(?i)\bvp\b|vice president|\bchief\b|\bc[tefio]o\b|\bciso\b|\bhead of\b|\bsvp\b|\bevp\b|\bpresident\b|\bfounding (cto|head)\b,(?i)\bchief of staff\b|\b(executive|administrative|personal) (business )?(assistant|partner)\b|\bassistant to\b|\boffice of (the )?(c\w?o|cxo|president|chair)|\bc\wo('s)? office\b|\bcrew chief\b
+2026-12-31,30,director,(?i)\bdirector\b,(?i)\b(executive|administrative|personal) (business )?(assistant|partner)\b|\bassistant to\b|\blift director\b
+2026-12-31,40,manager,(?i)\bmanager\b|\bmgr\b|\bmanaging\b,(?i)product manager|account manager|program manager|project manager|success manager|community manager|office manager|marketing manager|partner manager|sales manager|manager of sales|campaign manager|event manager|content manager|brand manager|\bengineer\b.*\b(ads|campaign|secrets|mission|lakebase) manager\b|\b(executive|administrative) assistant to\b
+2026-12-31,50,staff_principal,(?i)\bstaff\b,(?i)staff accountant|\bstaffing\b|\bchief of staff\b|members? of (the )?(\w+ )?staff\b
+2026-12-31,55,staff_principal,(?i)\bprincipal\b|\bdistinguished\b|\bfellow\b|\b(engineer|developer|designer|architect|technician|analyst|scientist|specialist|planner|mechanical|electrical|technology|programmer) (v|vi|vii)\b(\W|$),(?i)\b(executive|administrative|personal) (business )?(assistant|partner)\b|\bassistant to\b|\bv ?& ?v\b
+2026-12-31,60,senior,(?i)\bsenior\b|\bsr\.?(\b|\s)|\blead\b|\biii\b|\biv\b|\bl5\b|\bl6\b|\b(engineer|developer|designer|architect|technician|analyst|scientist|specialist|planner|mechanical|electrical|technology|programmer) [34]\b,
+2026-12-31,70,junior,(?i)\bjunior\b|\bjr\.?(\b|\s)|entry[- ]level|\bassociate\b|new grad|\bgraduate\b|early career|\bl2\b|\bl3\b| i$|\b(engineer|developer|designer|architect|technician|analyst|scientist|specialist|planner|mechanical|electrical|technology|programmer) (i|1)\b,"(?i)associate director|associate general counsel|associate partner|\bi ?(/|-|–|or|,|to) ?ii"
+2026-12-31,80,mid,(?i)\bii\b|\bl4\b|mid[- ]level|\bintermediate\b|\b(engineer|developer|designer|architect|technician|analyst|scientist|specialist|planner|mechanical|electrical|technology|programmer) 2\b,
+2026-12-31,85,staff_principal,(?i)\barchitect\b,"(?i)\b(solutions?|sales|customer|success|value|landscape|project|applied ai) (\w+ )?architect\b|\barchitect,? (solutions?|sales)\b"

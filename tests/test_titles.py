@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import duckdb
+import jinja2
 import pytest
 
 from jobpipe.site.build import LABELS
@@ -65,6 +66,40 @@ FAMILY = {
     "Staff Production Engineer": "devops_sre",
     "Senior Platform Engineer (L5)": "devops_sre",
     "Cloud Infrastructure Engineer": "devops_sre",
+    # D-030: 24 of 300 open roles drawn by lot had the wrong kind; these are of that draw
+    "Security Officer - Full Time - Afternoon Shift": "other",
+    "Physical Security Specialist": "other",
+    "Security Engineer": "security",
+    "Facility Security Officer (FSO)": "security",
+    "Senior Security Counsel": "legal",
+    "Data Center Manager": "other",
+    "Venture Fund Manager": "other",
+    "Manager, Software Engineering": "engineering_manager",
+    "Senior Manager, Data Engineering": "engineering_manager",
+    "Director of Engineering": "engineering_manager",
+    "Manager, Sales Engineering": "solutions_engineer",
+    "Senior Embedded Software Engineer": "software_engineer",
+    "Embedded Firmware Engineer": "hardware_engineer",
+    "Electronics Technician": "other",
+    "RTL Design Engineer": "hardware_engineer",
+    "Design Verification Engineer": "hardware_engineer",
+    "Lab-on-a-Chip Research Associate": "other",
+    "IT Applications Engineer": "it_support",
+    "Systems Administrator": "it_support",
+    "Infrastructure Engineer - Mechanical": "other_engineer",
+    "Senior Datawarehouse Engineer": "data_engineer",
+    "Software Engineer, Machine Learning": "ml_engineer",
+    "Commercial Counsel": "legal",
+    "Compliance Officer": "legal",
+    "Payroll Compliance Specialist": "finance",
+    "Accounts Payable Specialist": "finance",
+    "Paid Social Manager": "marketing",
+    "Partner Manager": "sales",
+    "Partner Marketing Manager": "marketing",
+    "Account Director": "sales",
+    "HR Business Partner": "people_hr",
+    "Implementation Lead": "customer_success",
+    "Program Management Lead": "operations",
     # unchanged
     "Machine Learning Engineer, Monetization AI/ML": "ml_engineer",
     "Senior Data Engineer": "data_engineer",
@@ -78,7 +113,17 @@ LEVEL = {
     "Sr. Member of Technical Staff": "senior",
     "Principal Member of Technical Staff": "staff_principal",
     "Staff Software Engineer": "staff_principal",
-    "Solutions Architect": "staff_principal",
+    # an architect of solutions sells or advises: the title gives no level (D-030)
+    "Solutions Architect": None,
+    "Senior Solutions Architect": "senior",
+    "Principal Solutions Architect": "staff_principal",
+    "Data Architect": "staff_principal",
+    "Senior Data Architect": "senior",
+    "Lift Director": None,
+    "Executive Assistant to the CEO": None,
+    "Software Engineer, Ads Manager": None,
+    "Mechanical Engineer VI": "staff_principal",
+    "Software Engineer II": "mid",
     "Chief of Staff, IaaS and Compute Architecture": None,
     "Senior Director, Chief of Staff to the CEO": "director",
     "Vice President, Chief of Staff to the CEO": "vp_exec",
@@ -116,6 +161,47 @@ def test_the_kind_of_role_is_what_the_title_says(title: str, family: str) -> Non
 @pytest.mark.parametrize(("title", "level"), LEVEL.items())
 def test_the_level_is_what_the_title_says(title: str, level: str | None) -> None:
     assert read(title, "seniority_rules.csv", "seniority") == level
+
+
+def macro(name: str, title: str) -> str | None:
+    """What a macro of dbt/macros/normalise.sql makes of a title."""
+    source = Path("dbt/macros/normalise.sql").read_text(encoding="utf-8")
+    sql = jinja2.Environment().from_string(source + "{{ " + name + "('t') }}").render()
+    row = duckdb.connect().execute(f"select {sql} from (select ?::varchar as t)", [title])
+    return row.fetchall()[0][0]
+
+
+def test_a_title_is_read_in_plain_spaces() -> None:
+    """\\s of the warehouse knows only ASCII spaces: 63 titles held others."""
+    for space in ("\u00a0", "\u2002", "\u2009", "\u202f", "\u3000", " \u00a0 "):
+        title = f"{space}Senior{space}Data{space}Engineer{space}"
+        assert macro("clean_title", title) == "Senior Data Engineer"
+    assert macro("clean_title", "Data\u200b Engineer\ufeff") == "Data Engineer"
+    assert macro("clean_title", "Growth  Lead – EU (m/f)") == "Growth Lead – EU (m/f)"
+
+
+@pytest.mark.parametrize(
+    ("title", "remote"),
+    [
+        ("Staff Engineer - Mobile/Kotlin (REMOTE)", True),
+        ("Account Manager (Remote, USA)", True),
+        ("Field Service Engineer - UK Remote", True),
+        ("Senior Recruiting Contractor, Remote", True),
+        ("Staff Engineer - Full Stack (Java/Kotlin) REMOTE", True),
+        ("Serviceingenieur im Außendienst - Remote (m/w/d)", True),
+        ("Remote Sensing Data Scientist", False),
+        ("Product Manager - Imagery and Remote Sensing", False),
+        ("Software Engineering Internship, Remote Vehicle Assistance (RVA)", False),
+        ("Fleet Commander (Remote Pilot in Command)", False),
+        ("Senior Electrical Engineer (Hybrid-Remote/Onsite)", False),
+        ("Architect (Remote Eligible | Relocation Assistance Available)", False),
+        ("Senior Network Engineer (NL, India Remote or Singapore Remote)", False),
+        ("Staff Mechanical Engineer - Remote Maintenance", False),
+        ("Software Engineer", False),
+    ],
+)
+def test_a_title_says_remote_only_in_clear_words(title: str, remote: bool) -> None:
+    assert (macro("title_remote", title) == "remote") is remote
 
 
 def test_every_family_has_a_label_and_is_in_the_contract() -> None:

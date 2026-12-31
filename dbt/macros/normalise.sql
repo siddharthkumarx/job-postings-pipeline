@@ -37,3 +37,30 @@
         )
     )
 {%- endmacro %}
+
+{#
+  A title in plain spaces. \s knows only the ASCII ones, and boards also write no-break and
+  thin spaces: such a title met no rule that holds a space. Signs without a width go (D-030).
+#}
+{% macro clean_title(col) -%}
+trim(regexp_replace(
+    regexp_replace({{ col }}, '[\x{00AD}\x{200B}-\x{200F}\x{2060}\x{FEFF}]', '', 'g'),
+    '[\s\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}]+', ' ', 'g'
+))
+{%- endmacro %}
+
+{#
+  The title says that the work is remote: "(Remote)", "(Remote, USA)", "... - Remote",
+  "... REMOTE" at the end. "Remote Sensing", "Remote Vehicle Assistance", "Remote-Eligible"
+  and "Hybrid-Remote" do not say so (D-030).
+#}
+{% macro title_remote(col) -%}
+case
+    when regexp_matches({{ col }}, '(?i)\([^()]*\bremote\b[^()]*\)|(\s[-–—]|,) ?(us |uk )?remote\s*($|\()|\bremote$')
+        and not regexp_matches(
+            {{ col }},
+            '(?i)hybrid|on-?site|remote[- ]eligible|remote (pilot|sensing|vehicle|handling)|\bor \w+ remote'
+        )
+        then 'remote'
+end
+{%- endmacro %}

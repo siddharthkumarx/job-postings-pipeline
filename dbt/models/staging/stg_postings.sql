@@ -45,7 +45,7 @@ select
     board,
     posting_id,
     nullif(trim(requisition_id), '') as requisition_id,
-    trim(regexp_replace(title, '\s+', ' ', 'g')) as title,
+    {{ clean_title('title') }} as title,
     nullif(trim(department), '') as department,
     nullif(trim(team), '') as team,
     nullif(trim(location_raw), '') as location_raw,
