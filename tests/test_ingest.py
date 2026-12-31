@@ -7,6 +7,7 @@ import pytest
 
 from jobpipe import ingest
 from jobpipe.http import HostPolicy, PoliteClient
+from jobpipe.where import fingerprint
 
 GH = {
     "jobs": [
@@ -205,8 +206,10 @@ def test_remote_ads_leave_marks_and_places_and_no_sentence(tmp_path: Path) -> No
     path = ingest.partition_path(tmp_path, "remote_places", date(2026, 12, 31))
     rows = {r["posting_id"]: r for r in pq.read_table(path).to_pylist()}
     # Job 8 is not remote; job 9 has no text, so nobody can say what its ad says.
+    # The sentence with an address stays, and the address does not.
+    ask = fingerprint("greenhouse/acme", "Ask in Ohio")
     assert {i: (r["places"], r["marks"]) for i, r in rows.items()} == {
-        "7": (["Remote - US", "Austin, TX"], ["=US-TX"]),
+        "7": (["Remote - US", "Austin, TX"], ["=US-TX", f"-{ask}=US-OH"]),
         "abc": (["Remote - US", "Toronto"], ["=US-OH", "~US"]),
         "u": (["Berlin", "Remote - Spain"], ["=DE"]),
     }
@@ -233,4 +236,13 @@ def test_an_ad_with_too_many_marks_counts_as_not_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(ingest, "MAX_MARKS", 1)
-    assert _remote_run(tmp_path)["remote_places"] == {"ads_heard": 3, "rows": 2}
+    assert _remote_run(tmp_path)["remote_places"] == {"ads_heard": 3, "rows": 1}
+
+
+def test_an_ad_that_is_broken_counts_as_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("jobpipe.where.MAX_AD", 75)  # two of the three remote ads are longer
+    m = _remote_run(tmp_path)
+    assert m["postings"] == 5
+    assert m["remote_places"] == {"ads_heard": 1, "rows": 1}
