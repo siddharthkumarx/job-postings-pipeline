@@ -397,7 +397,9 @@ def test_readme_sentence_before_and_after_the_trigger() -> None:
     text = readme_data.schedule_text(log, {})
     assert "scheduled for 07:41 UTC" in text
     assert "9.0 to 9.0 hours late" in text
-    assert text.endswith("9 of those 10 days were delivered.")
+    assert text.endswith(
+        "9 of those 10 days were delivered. New data usually arrives in the afternoon UTC."
+    )
     log += [
         run("2026-12-11T07:42:10Z", slot="2026-12-11T07:41Z", by="trigger"),
         run("2026-12-12T16:00:00Z", slot="2026-12-12T07:41Z", by="schedule"),
@@ -410,6 +412,18 @@ def test_readme_sentence_before_and_after_the_trigger() -> None:
     )
     assert "Before that, over the last 10 days" in text
     assert "afternoon" not in text
+
+
+def test_a_run_started_by_hand_is_no_delay_of_the_scheduler() -> None:
+    log = [run(f"2026-12-{d:02d}T16:41:00Z") | {"event": "schedule"} for d in (1, 2)]
+    log += [run(f"2026-12-{d:02d}T09:11:00Z") | {"event": "workflow_dispatch"} for d in (3, 4, 5)]
+    note = readme_data.schedule_note(log)
+    assert (note["runs"], note["by_hand"], note["min_h"], note["max_h"]) == (2, 3, 9.0, 9.0)
+    assert readme_data.schedule_text(log, {}) == (
+        "The run is scheduled for 07:41 UTC, but GitHub's scheduler starts it late. Over the last "
+        "5 days it started 2 runs 9.0 to 9.0 hours late (median 9.0 hours), and 3 were started by "
+        "hand. Every one of those days was still delivered."
+    )
 
 
 def test_a_run_before_the_slot_delivers_its_day_but_is_no_delay() -> None:

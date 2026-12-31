@@ -21,7 +21,7 @@ One row per job: company, job title, location, remote or on-site, salary range w
 {% for r in real_rows -%}
 | {{ r.company_name | cell }} | [{{ r.title | short(48) | cell }}]({{ r.job_url }}) | {{ r.location | cell }} | {{ r.remote_type | worktype }} | {{ r | salary }} | {{ r.first_seen }} |
 {% endfor %}
-The run of {{ run_date }} counts {{ open_jobs | num }} open roles. The download has one file per month: every job seen in that month, the closed ones too, with every field listed in the [data dictionary](#data-dictionary). **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
+The run of {{ run_date }} counts {{ open_jobs | num }} open roles. The download has one file per month: every job seen in that month, the closed ones too, with every field listed in the [data dictionary](#data-dictionary). A job seen in two months is in both files: to put files together, keep the newer row of each `posting_key`. **[Download the data](https://github.com/{{ cfg.public_repo }}/releases/latest)**{% if cfg.google_sheet_url %} · **[Open the Google Sheet]({{ cfg.google_sheet_url }})**{% endif %}
 
 ### What changed since the run before
 
@@ -52,7 +52,7 @@ The run of {{ run_date }} compared with the run of {{ prev_date }}:
 - **Doubtful values are held back, not guessed.** On {{ run_date }}, the pay of {{ q.salaries_held_back | num }} listed jobs was left empty in US dollars, because the amount looked wrong or its currency has no official rate, and {{ invalid | num }} malformed job ads were set aside. A run that looks wrong as a whole is not published; the last good data stays up.
 - **Nothing silently missing.** {{ boards_ok | num }} of {{ boards_there | num }} company job boards were read on {{ run_date }}{% if boards_gone %}; {{ boards_gone | num }} more of the {{ boards | num }} on the list no longer exist{% endif %}. A job counts as closed only after two runs in a row have read its board without finding it.
 - **Polite collection.** One request per job board per day, plus the spot checks and a few second tries ({{ requests | num }} requests on {{ read_date }}), no logins, official public job-board feeds only.
-- **Daily runs delivered: {{ delivered | num }} of {{ due | num }}.** The run of {{ run_date }} passed all {{ tests | num }} automatic data checks. Days that were missed or held back are counted in public: see the [run log](public/runs.jsonl).
+- **Daily runs delivered: {{ delivered | num }} of {{ due | num }}.** The run of {{ run_date }} passed all {{ tests | num }} automatic data checks. Every run that was started, a held or failed one too, is in the [run log](public/runs.jsonl); the [status file](public/status.json) counts the days without new data.
 
 Every rule behind these lines: [docs/method.md](docs/method.md).
 
@@ -144,7 +144,7 @@ Data model, repository layout, local runs, tests and key decisions: [docs/engine
 ## Data use and compliance
 
 - Only public job-board pages and the official public job-board APIs of Greenhouse, Lever and Ashby are used. No logins, no paywalls.
-- `robots.txt` and rate limits are respected: at most one request per company per day, a pause between requests, and Lever at no more than one request per second as its `robots.txt` asks.
+- `robots.txt` and rate limits are respected: one request per job board per day plus the spot checks and a few second tries, a pause between requests, and Lever at no more than one request per second as its `robots.txt` asks.
 - No personal data: recruiter or hiring-manager names, emails and phone numbers are never collected or stored.
 - No job descriptions or images are republished. Descriptions are read once, in memory, only to find the salary, remote work and years of experience, and are then discarded. Every row links back to the original posting.
 - **Opt-out:** email [{{ cfg.contact_email }}](mailto:{{ cfg.contact_email }}) and your company's postings are removed within 24 hours.

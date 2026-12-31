@@ -199,3 +199,10 @@ footer p { margin: 0 0 10px; max-width: 90ch; }
 @media (forced-colors: active) {
   .bar, .col, .range, .swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
 }
+@media print {
+  /* bars, marks and dots are backgrounds: a printer leaves those out unless it is told */
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  nav.sections, .actions, .skip { display: none; }
+  .panel, .kpi, .hbars li, tr { break-inside: avoid; }
+  .card, .panel, .kpi { box-shadow: none; }
+}

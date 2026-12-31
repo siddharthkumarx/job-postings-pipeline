@@ -288,10 +288,10 @@ def slot() -> str:
 # the last good page (D-033). So the reader's own clock says it, with the two sentences written
 # here; without scripts the sentence about the next run says what an old date means.
 LATE_JS = """(function () {
-  var p = document.getElementById("late"), day = Date.parse(p.dataset.day + "T00:00:00Z");
-  var now = Date.now(), old = Math.floor((now - day) / 864e5);
-  if (!(now >= Date.parse(p.dataset.due))) return;
-  p.textContent = old < 2 ? p.dataset.late : p.dataset.old.replace("{n}", old);
+  var p = document.getElementById("late");
+  var due = 1 + Math.floor((Date.now() - Date.parse(p.dataset.due)) / 864e5);
+  if (!(due >= 1)) return;
+  p.textContent = due < 2 ? p.dataset.late : p.dataset.old.replace("{n}", due);
   p.hidden = false;
 })();"""
 
@@ -302,15 +302,15 @@ def late_note(d: date) -> str:
     hours, minutes = (int(x) for x in slot().split(":"))
     due = f"{after}T{hours + int(schedule.ON_TIME.total_seconds() // 3600):02d}:{minutes:02d}:00Z"
     late = (
-        f"The run of {day_month(after)} is late or was held back. "
+        f"The run of {day_month(after)} is not in yet: it is late or was held back. "
         f"These are still the numbers of {day_month(d)}."
     )
     old = (
-        f"These numbers are {{n}} days old. The runs since {day_month(d)} are late, failed or "
-        "were held back."
+        "The last {n} runs are not in: each is late, failed or was held back. These are still "
+        f"the numbers of {day_month(d)}."
     )
     return (
-        f'<p class="note look" id="late" role="status" hidden data-day="{d}" data-due="{due}" '
+        f'<p class="note look" id="late" role="status" hidden data-due="{due}" '
         f'data-late="{escape(late)}" data-old="{escape(old)}"></p>\n<script>{LATE_JS}</script>'
     )
 
@@ -332,8 +332,7 @@ def render(
     boards_there = boards - gone
     hiring = int(breakdown.get("companies_hiring") or 0)
     where = at_companies({"companies_hiring": hiring}, boards_there)
-    logged = [r for r in runs or [] if r.get("status") == "published"]
-    notes = day.notes(facts, logged[-1] if logged else None)
+    notes = day.notes(facts, runs)
     big = "".join(f'<p class="note look">{escape(n.text)}</p>' for n in notes if n.big)
     small = "".join(f"<li>{escape(n.text)}</li>" for n in notes if not n.big)
     files = files or {}
@@ -382,8 +381,8 @@ def render(
     how = "".join(f"<li>{escape(x)}</li>" for x in lines if x) + small
 
     gap_note = (
-        f" There is no run of {days_listed(without)}: the new and closed roles of the run after "
-        "it cover the days in between too."
+        f" There are no numbers of {days_listed(without)}: the new and closed roles of the run "
+        "after cover the days in between too."
         if without
         else ""
     )
@@ -501,6 +500,7 @@ def render(
         + c.hbars(
             [(s, float(n), c.fmt_int(n)) for s, n in d["data_states"]],
             caption="Open US data roles: the ten states with the most"
+            + (" (DC is Washington)" if any(s == "DC" for s, _ in d["data_states"]) else "")
             if len(d["data_states"]) == 10
             else "Open US data roles by state",
         )
@@ -531,13 +531,13 @@ def render(
         ]
 
     salary_section = (
-        '<p class="section-note">US roles that state a salary, in US dollars per year: the open'
-        f" ones and the ones closed since {long_day(first)}. The bar is the middle half of the"
-        " salaries, the dark mark is the median.</p>"
+        '<p class="section-note">US roles that state a salary, in US dollars per year: all roles'
+        f" seen since {long_day(first)}, open or not. The bar is the middle half of the salaries;"
+        " the dark mark and the amount are the median.</p>"
         '<div class="grid"><div class="panel">'
         + c.ranges(
             [(label(r[0]), r[1], r[2], r[3], int(r[4])) for r in sal],
-            caption="US salaries by role, open and closed roles",
+            caption="US salaries by role, all roles seen",
             lo=lo,
             hi=hi,
             first=10,
@@ -552,7 +552,7 @@ def render(
         + '</div><div class="panel">'
         + c.ranges(
             [(label(r[0]), r[1], r[2], r[3], int(r[4])) for r in sal_sen],
-            caption="US salaries by level, open and closed roles",
+            caption="US salaries by level, all roles seen",
             lo=lo,
             hi=hi,
         )
@@ -565,8 +565,9 @@ def render(
         + '<p class="section-note">Each salary is the middle of the range in the ad. An hourly rate'
         " counts 2,080 times, for part-time jobs too, so their pay is that of a full year. Other"
         " currencies are converted at the ECB rate of the day the role was first seen. A quarter"
-        " of the salaries is below the lower quarter, a quarter above the upper one. Closed roles"
-        " count here, so a median can differ from the one under Data roles. Groups with fewer than"
+        " of the salaries is below the lower quarter, a quarter above the upper one. Roles that are"
+        " no longer open count here, so a median can differ from the one under Data roles. Groups"
+        " with fewer than"
         f" 20 salaries are left out. {LEVEL_NOTE}</p></div></div>"
     )
 
@@ -644,6 +645,13 @@ def render(
     )
     sched_text = schedule_text(runs or [], st)
     late_note_text = f"<p>{escape(sched_text)}</p>" if sched_text else ""
+    list_text = (
+        f"<p>Companies: the list has {boards:,} job boards. They were picked by a rule before the"
+        " first run: at least half of the jobs with a known country in the US, and at least 40%"
+        " technical titles. The rule also let in some that are hardly tech companies, such as a"
+        ' therapy provider and a security service. <a href="'
+        f'{REPO_URL}/blob/main/docs/sources.md">The whole list</a>.</p>\n'
+    )
     docs = (
         ' How the tables are built: <a href="dbt-docs/index.html">dbt docs</a>.'
         if files.get("docs")
@@ -680,7 +688,7 @@ def render(
 <meta property="og:image" content="{PAGE_URL}assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SteadyData case study: daily jobs data from US tech companies">
+<meta property="og:image:alt" content="US tech hiring data, checked every day. Built by SteadyData">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="US tech hiring data, checked every day">
 <meta name="twitter:description" content="{escape(description)}">
@@ -714,10 +722,11 @@ def render(
 <div class="band"><section id="download" class="wrap" aria-labelledby="h-download"><h2 id="h-download">Download</h2>
 <div class="panel"><p>One row per job, the closed ones too: company, title, role family, level, place, remote or not, pay, first and last day seen, and a link to the ad.</p>
 {_downloads(files.get("months", []))}
+<p>A job seen in two months is in both files. To put files together, keep the newer row of each <code>posting_key</code>.</p>
 <p>Free for non-commercial use under <a href="{REPO_URL}/blob/main/LICENSE-DATA.md">CC BY-NC 4.0</a>, with attribution to SteadyData. Every column is explained in the <a href="{REPO_URL}#data-dictionary">data dictionary</a>.{docs}</p></div></section></div>
 <section id="about" class="wrap" aria-labelledby="h-about"><h2 id="h-about">About the data</h2>
 <div class="panel"><p>Source: the official public job-board APIs of Greenhouse, Lever and Ashby, one request per board per day plus a spot check and a few second tries. Kept are title, company, department, place, remote or not, pay, dates and the link to the ad. The text of an ad is read in memory only, to find pay, remote work and years of experience, and is never stored. Personal data is never stored.</p>
-<p>Checks: every run reads some jobs, drawn by lot, a second time from another official address and compares title and place. A run that looks wrong is held back, and the last good data stays up.</p>
+{list_text}<p>Checks: every run reads some jobs, drawn by lot, a second time from another official address and compares title and place. A run that looks wrong is held back, and the last good data stays up.</p>
 {late_note_text}
 <p>Opt-out: email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> and a company's postings are removed within 24 hours.</p></div></section>
 <section class="wrap" aria-labelledby="cta-h">
@@ -729,7 +738,7 @@ def render(
 </section>
 </main>
 <footer><div class="wrap">
-<p>Numbers come from daily runs; days that were missed or held back are counted in the <a href="{REPO_URL}/blob/main/public/runs.jsonl">run log</a>. Code and method: <a href="{REPO_URL}">GitHub</a>.</p>
+<p>Numbers come from daily runs. Every run that was started, a held or failed one too, is in the <a href="{REPO_URL}/blob/main/public/runs.jsonl">run log</a>; the <a href="{REPO_URL}/blob/main/public/status.json">status file</a> counts the days without new data. Code and method: <a href="{REPO_URL}">GitHub</a>.</p>
 <p>License: code under the <a href="{REPO_URL}/blob/main/LICENSE">PolyForm Noncommercial License 1.0.0</a>; data under <a href="{REPO_URL}/blob/main/LICENSE-DATA.md">CC BY-NC 4.0</a>, with attribution to SteadyData. For commercial use, email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
 <p class="author">Built and maintained by Siddharth Kumar, Founder of SteadyData · <a href="{STEADYDATA}">steadydata.co</a></p>
 </div></footer>

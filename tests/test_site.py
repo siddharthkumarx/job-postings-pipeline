@@ -80,6 +80,8 @@ def test_render_has_no_external_scripts_and_escapes() -> None:
         "https://github.com/siddharthkumarx/job-postings-pipeline/tree/main/public/summary",
         "https://github.com/siddharthkumarx/job-postings-pipeline#data-dictionary",
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/public/runs.jsonl",
+        "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/public/status.json",
+        "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md",
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/LICENSE",
         "https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/LICENSE-DATA.md",
         "https://steadydata.co",
@@ -202,7 +204,12 @@ def test_a_page_that_stays_does_not_say_today() -> None:
 
 def test_no_column_is_hidden_and_every_bar_has_the_same_scale() -> None:
     css = (build.ASSETS / "site.css").read_text()
-    assert "display: none" not in css
+    screen, _, paper = css.partition("@media print")
+    assert "display: none" not in screen
+    # on paper only what can be clicked is left out, no column and no number
+    assert re.findall(r"([^{}]+){ display: none; }", paper) == [
+        "\n  nav.sections, .actions, .skip "
+    ]
     html = build.render(_data(), {})
     (room,) = set(re.findall(r"--value:(\d+)ch", html.split("Open roles by job-board provider")[0]
                              .rsplit("<figure", 1)[1]))  # fmt: skip

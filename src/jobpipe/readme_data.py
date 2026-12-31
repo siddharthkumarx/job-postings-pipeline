@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import re
 import statistics
 from dataclasses import dataclass, field
@@ -18,6 +19,8 @@ from typing import Any
 
 from jobpipe import day, schedule
 from jobpipe.plain import count, half_up
+
+log = logging.getLogger(__name__)
 
 ROLE_LABELS = {
     "data_engineer": "Data engineer", "analytics_engineer": "Analytics engineer",
@@ -82,7 +85,7 @@ class ReadmeData:
         """What the numbers' run could not see, only when the file belongs to that run."""
         if self.day.get("run_date") != self.run_date:
             return []
-        return [n.text for n in day.notes(self.day, self.last_run)]
+        return [n.text for n in day.notes(self.day, self.runs)]
 
     @property
     def not_published(self) -> str:
@@ -156,8 +159,10 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
     to slots: a day is delivered when a daily run published data for its run date, and
     its delay is that of its first published run that started at or after 07:41 UTC on
     that date. A run that started before 07:41 delivered its day but is not a delay of
-    that day's schedule, so it is left out of the hours. ``before`` is the day the
-    on-time trigger took over (D-022), empty until then.
+    that day's schedule, so it is left out of the hours. So is a day whose first run was
+    started by hand (``event``; the lines before 17 December 2026 do not name one): the
+    scheduler has no part in it. ``before`` is the day the on-time trigger took over (D-022),
+    empty until then.
     """
     since = schedule.trigger_since(runs)
     cut = since.date().isoformat() if since else "9999-12-31"
@@ -176,8 +181,9 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
     first_day = min(r["run_date"] for r in daily)
     days = [d for d in days if d >= first_day]
     hh, mm = (int(x) for x in schedule.CRONS[0].split()[1::-1])
-    delivered = 0
+    delivered = by_hand = 0
     hours: list[float] = []
+    arrived: list[float] = []  # hour of the day at which the first data of each day was there
     for ran in days:
         pub = sorted(
             (r for r in daily if r["run_date"] == ran and r.get("status") == "published"),
@@ -187,6 +193,11 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
             continue
         delivered += 1
         due = datetime.fromisoformat(ran).replace(hour=hh, minute=mm, tzinfo=UTC)
+        done = datetime.fromisoformat(pub[0].get("finished_at") or pub[0]["started_at"])
+        arrived.append((done.astimezone(UTC) - due).total_seconds() / 3600 + hh + mm / 60)
+        if pub[0].get("event", "schedule") != "schedule":
+            by_hand += 1
+            continue
         after = [
             datetime.fromisoformat(r["started_at"]).astimezone(UTC)
             for r in pub
@@ -200,6 +211,8 @@ def schedule_note(runs: list[dict[str, Any]], last: int = 14) -> dict[str, Any]:
         "days": len(days),
         "delivered": delivered,
         "runs": len(hours),
+        "by_hand": by_hand,
+        "afternoon": statistics.median(arrived) >= 12,
         "hours": hours,
         "late": sum(x > 0.25 for x in hours),
         "min_h": round(min(hours), 1),
@@ -233,17 +246,23 @@ def schedule_text(runs: list[dict[str, Any]], status: dict[str, Any]) -> str:
             if sched["delivered"] == sched["days"]
             else f"{sched['delivered']} of those {sched['days']} days were delivered"
         )
+        n = sched["runs"]
         span = f"{sched['min_h']} to {sched['max_h']} hours late (median {sched['median_h']} hours)"
+        if sched["by_hand"]:
+            span = f"{count(n, 'run')} {span}, and {sched['by_hand']} were started by hand"
+        else:
+            span = f"it {span}"
         if since:
             parts.append(
                 f"Before that, over the last {sched['days']} days, GitHub's own scheduler "
-                f"started it {span}; {kept}."
+                f"started {span}; {kept}."
             )
         else:
             parts.append(
-                f"The run is scheduled for {slot} UTC, but GitHub's scheduler has started it "
-                f"late: over the last {sched['days']} days, {span}, so new data usually "
-                f"arrives in the afternoon UTC. {kept[0].upper()}{kept[1:]}."
+                f"The run is scheduled for {slot} UTC, but GitHub's scheduler starts it late. Over "
+                f"the last {sched['days']} days it started {span}"
+                f". {kept[0].upper()}{kept[1:]}."
+                + (" New data usually arrives in the afternoon UTC." if sched["afternoon"] else "")
             )
     return " ".join(parts)
 
@@ -282,6 +301,17 @@ def _csv(path: Path) -> list[dict[str, str]]:
 
 def _json(path: Path, default: Any) -> Any:
     return json.loads(path.read_text()) if path.exists() else default
+
+
+def _optional(path: Path) -> dict[str, Any]:
+    """A file that only adds sentences: one that is cut off or damaged counts as missing, it does
+    not stop the README."""
+    try:
+        got = _json(path, {})
+    except ValueError:
+        log.warning("%s cannot be read: its sentences are left out", path)
+        return {}
+    return got if isinstance(got, dict) else {}
 
 
 def parse_incidents(path: Path) -> list[Incident]:
@@ -334,7 +364,7 @@ def load(root: Path = Path(".")) -> ReadmeData:
         incidents=parse_incidents(root / "docs" / "incidents.md"),
         boards_by_provider=by_provider,
         open_breakdown=_json(public / "summary" / "open_roles.json", {}),
-        day=_json(public / "summary" / "day.json", {}),
+        day=_optional(public / "summary" / "day.json"),
     )
 
 
