@@ -318,7 +318,7 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 
 ## D-032 A label says what was counted (2026-12-31)
 
-- **How it was found.** `scripts/recount.py` counts every public number again from the stored daily files, by a way of its own: it imports nothing of this project. It also reads every job of the monthly files against the ad as it was stored, looks for files, rows, keys, tiles and charts that are gone, and measures the bars. On the page of 2026-12-31 and its README, card, pictures and files, 72 numbers did not agree with their label. The totals of open, new and closed roles did.
+- **How it was found.** `scripts/recount.py` counts every public number again from the stored daily files, by a way of its own: it imports nothing of this project. It also reads every job of the monthly files against the ad as it was stored, looks for files, rows, keys, tiles and charts that are gone, and measures the bars. On the page of 2026-12-31 and its README, card, pictures and files, 90 numbers and lines were wrong or did not agree with their label. The totals of open, new and closed roles did.
 - **Companies.** "61,416 open roles at 1,500 US tech companies" named the job boards on our list. 1,446 companies had an open role that day, 1,465 of the 1,500 boards still existed and 1,461 were read. Each place now says which of them it means. New key `companies_hiring` in `status.json`, `runs.jsonl` and `open_roles.json`; all old keys stay.
 - **Halves are rounded up.** Python rounds $182.5k to $182k and $183.5k to $184k. 15 amounts were $1k too low. One function does it now for every place (`jobpipe.plain`).
 - **Dates, not "today".** The page stays the same until the next published run, so it names the day of its numbers.
