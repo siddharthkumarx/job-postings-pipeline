@@ -1,19 +1,22 @@
 {
   "first_run": "2026-11-04",
-  "last_run": "2026-12-31",
+  "last_run": "2027-01-01",
   "last_status": "published",
-  "last_published": "2026-12-31",
-  "days_running": 58,
-  "runs_published": 55,
+  "last_published": "2027-01-01",
+  "days_running": 59,
+  "runs_published": 56,
   "runs_held": 0,
   "runs_failed": 0,
   "missed_runs": 3,
-  "attempts": 64,
+  "attempts": 65,
   "failed_attempts": 1,
   "held_attempts": 1,
-  "jobs_tracked": 61416,
-  "rows_today": 60937,
+  "jobs_tracked": 61148,
+  "rows_today": 60912,
   "companies_tracked": 1500,
+  "companies_hiring": 1445,
+  "boards_gone": 36,
+  "boards_read": 1460,
   "schedule": {
     "slot_utc": "07:41",
     "on_time_since": null,
@@ -28,5 +31,5 @@
     "late_slots": [],
     "missed_slots": []
   },
-  "updated_at": "2026-12-31T09:29:54+00:00"
+  "updated_at": "2027-01-01T14:31:42+00:00"
 }

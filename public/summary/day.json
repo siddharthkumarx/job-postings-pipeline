@@ -1,0 +1,44 @@
+{
+  "run_date": "2027-01-01",
+  "run_before": "2026-12-31",
+  "runs": 56,
+  "days_without_a_run": [
+    "2026-12-01",
+    "2026-12-10",
+    "2026-12-14"
+  ],
+  "open": 61148,
+  "open_before": 61416,
+  "new": 163,
+  "closed": 438,
+  "reopened": 9,
+  "on_first_read_boards": 0,
+  "on_gone_boards": 2,
+  "on_returned_boards": 0,
+  "providers": {
+    "ashby": {
+      "boards": 651,
+      "read": 648,
+      "gone": 18,
+      "doubted": 0,
+      "read_again": 0,
+      "unread_since": null
+    },
+    "greenhouse": {
+      "boards": 761,
+      "read": 760,
+      "gone": 18,
+      "doubted": 0,
+      "read_again": 0,
+      "unread_since": null
+    },
+    "lever": {
+      "boards": 52,
+      "read": 52,
+      "gone": 0,
+      "doubted": 0,
+      "read_again": 0,
+      "unread_since": null
+    }
+  }
+}

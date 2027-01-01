@@ -22,13 +22,13 @@ configs:
 
 # US tech job postings (daily)
 
-Open jobs on 1,465 US tech job boards, collected every day from the public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The run of 2026-12-31 counts 61,416 open roles: 61,416 open = 60,937 listed + 450 missing once (closed after a 2nd miss) + 29 on 4 boards not read.
+Open jobs at 1,445 US tech companies, collected every day from the public Greenhouse, Lever and Ashby job boards by the source-available pipeline [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline). The run of 2027-01-01 counts 61,148 open roles: 61,148 open = 60,912 listed + 204 missing once (closed after a 2nd miss) + 32 on 4 boards not read.
 
 ## Dataset summary
 
 - **One row per job posting.** Each row has the current attributes of the posting (title, role family, seniority, location, remote type, salary range), its lifecycle (first seen, last seen, first day missing, day counted as closed, days open) and a link to the original posting.
 - **Files:** one Parquet file per month, `data/job_postings_YYYY-MM.parquet`, containing every posting seen during that month. A posting seen in two months is in both files: to put files together, keep the newer row of each `posting_key`. It is refreshed every day of the month. A job stands as of the run that wrote the file last (`as_of` in the metadata of the file), so an older file can say that a job closed after its month.
-- **Coverage:** a list of 1,500 company job boards, 779 on Greenhouse, 669 on Ashby and 52 on Lever; 35 of them no longer exist. How they were chosen is in [docs/sources.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md).
+- **Coverage:** a list of 1,500 company job boards, 779 on Greenhouse, 669 on Ashby and 52 on Lever; 36 of them no longer exist. How they were chosen is in [docs/sources.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/sources.md).
 
 ## Fields
 

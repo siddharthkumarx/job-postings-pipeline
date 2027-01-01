@@ -1,10 +1,12 @@
 {
-  "run_date": "2026-12-31",
-  "open_roles": 61416,
-  "listed_today": 60937,
-  "missing_once": 450,
-  "on_unread_boards": 29,
+  "run_date": "2027-01-01",
+  "open_roles": 61148,
+  "listed_today": 60912,
+  "missing_once": 204,
+  "on_unread_boards": 32,
   "boards": 1500,
-  "boards_read": 1461,
-  "boards_unread": 39
+  "boards_read": 1460,
+  "boards_gone": 36,
+  "companies_hiring": 1445,
+  "boards_unread": 40
 }
