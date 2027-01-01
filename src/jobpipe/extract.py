@@ -1,9 +1,9 @@
 """Structured hints from a job description, computed in memory only.
 
 The description text is never returned, logged or stored. Only these leave:
-salary range (min, max, currency, period), a remote/hybrid/onsite hint, a
-seniority hint from "N+ years" phrases, the SHA-256 of the normalised text and
-its length.
+salary range (min, max, currency, period), how many ranges the ad names, a
+remote/hybrid/onsite hint, a seniority hint from "N+ years" phrases, the SHA-256
+of the normalised text and its length.
 """
 
 from __future__ import annotations
@@ -11,7 +11,9 @@ from __future__ import annotations
 import hashlib
 import html
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import chain
 
 _TAG = re.compile(r"<[^>]+>")
 _WS = re.compile(r"\s+")
@@ -42,6 +44,7 @@ class DescriptionFacts:
     seniority_hint: str | None
     sha256: str | None
     chars: int | None
+    salary_ranges: int | None = None  # how many different ranges the ad names, with this one
 
 
 _CUR_PREFIX = (
@@ -285,6 +288,61 @@ def find_salary(text: str) -> Salary | None:
     return None
 
 
+# Count, never choose: an ad that names a range for New York and one for the rest of the country
+# has two, and the reader of our row has to know it. Money on top of the pay is no second range.
+_YEARLY = {"year": 1, "month": 12, "week": 52, "day": 260, "hour": 2080}
+SAME_PAY = 0.02  # "$60 - $75 an hour ($124,800 - $156,000)" is one range in two units
+MOST_RANGES = 50  # an ad with more of them is a table of something: nobody reads on
+_NO_PAY = re.compile(
+    rf"(?P<pay>{_PAY})|(?P<other>{_ON_TOP}|equity|stock|shares|RSUs?|options?|commissions?"
+    r"|incentives?|severance)", re.I)  # fmt: skip
+# "$50,000 - $90,000 in equity", "$10,000 - $20,000 sign-on bonus". Small letters only: in
+# "$90,000 - $120,000 Bonus: ..." the next heading has begun.
+_NO_PAY_AFTER = re.compile(
+    r"^\s?(?:(?:in|of|worth of|as)\s)?(?:(?:annual|yearly|new|hire|sign-on|signing|company)\s){0,2}"
+    rf"(?:{_ON_TOP}|equity|stock|shares|RSUs?|options?|commissions?|incentives?|severance)\b"
+)
+
+
+def _is_beside_the_pay(text: str, m: re.Match[str]) -> bool:
+    start = m.start("cur")
+    before = _CLAUSE_END.split(text[max(0, start - 90) : start])[-1]
+    called = [c.lastgroup for c in _NO_PAY.finditer(before)]
+    return (bool(called) and called[-1] == "other") or bool(
+        _NO_PAY_AFTER.search(text[m.end() : m.end() + 60])
+    )
+
+
+def different_ranges(found: Iterable[Salary]) -> int:
+    """How many of these are not the same pay, written twice or by the hour and by the year."""
+    kept: list[Salary] = []
+    for s in found:
+        for k in kept:
+            if k.currency != s.currency:
+                continue
+            a, b = _YEARLY[k.period], _YEARLY[s.period]
+            room = 0.0 if k.period == s.period else SAME_PAY
+            if (abs(k.min * a - s.min * b) <= room * k.min * a
+                    and abs(k.max * a - s.max * b) <= room * k.max * a):  # fmt: skip
+                break
+        else:
+            kept.append(s)
+            if len(kept) == MOST_RANGES:
+                break
+    return len(kept)
+
+
+def count_ranges(text: str, shown: Salary) -> int:
+    """How many different pay ranges the ad names, the one that is shown with them."""
+    said = [m for m in _BETWEEN.finditer(text) if _is_said_pay(text, m)]
+    found = (
+        s
+        for m in chain(_RANGE.finditer(text), said)
+        if (s := _salary(text, m, *_ends(m))) and not _is_beside_the_pay(text, m)
+    )
+    return different_ranges(chain([shown], found))
+
+
 _HYBRID = re.compile(
     r"\bhybrid\b|\b(?:[1-4]|one|two|three|four) days? (?:a|per) week (?:in|at) (?:the|our) office"
     r"|\bdays? (?:a|per) week in(?:-| )office\b",
@@ -340,14 +398,25 @@ def _safe_salary(text: str) -> Salary | None:
         return None  # odd number formats must never fail a run
 
 
+def _safe_count(text: str, shown: Salary | None) -> int | None:
+    if shown is None:
+        return None
+    try:
+        return count_ranges(text, shown)
+    except (ValueError, ArithmeticError):
+        return None
+
+
 def analyse(description: str | None) -> DescriptionFacts:
     text = to_text(description)
     if not text:
         return DescriptionFacts(None, None, None, None, None)
+    salary = _safe_salary(text)
     return DescriptionFacts(
-        salary=_safe_salary(text),
+        salary=salary,
         remote_hint=remote_hint(text),
         seniority_hint=seniority_hint(text),
         sha256=hashlib.sha256(text.encode("utf-8", "replace")).hexdigest(),
         chars=len(text),
+        salary_ranges=_safe_count(text, salary),
     )

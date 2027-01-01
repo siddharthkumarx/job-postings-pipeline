@@ -3,6 +3,7 @@
         materialized='incremental',
         incremental_strategy='delete+insert',
         unique_key='run_date',
+        on_schema_change='append_new_columns',
     )
 }}
 {#
@@ -69,7 +70,8 @@ select
         p.title, coalesce(p.location_raw, ''), coalesce(cast(p.salary_min as varchar), ''),
         coalesce(cast(p.salary_max as varchar), ''), coalesce(p.salary_currency, ''),
         coalesce(p.salary_period, '')
-    )) as attr_hash
+    )) as attr_hash,
+    p.salary_ranges
 from p
 left join {{ ref('int_title_labels') }} as t on t.title = p.title
 left join {{ ref('int_locations') }} as l

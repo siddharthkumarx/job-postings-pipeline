@@ -52,8 +52,8 @@ API fields minus free text and personal fields, plus derived fields extracted in
 memory: `provider, board, posting_id, requisition_id, title, department, team,
 location_raw, locations_all, workplace_type_raw, employment_type, country_hint,
 is_listed, published_at, updated_at, job_url, api_salary_min, api_salary_max,
-api_salary_currency, api_salary_period, desc_salary_min, desc_salary_max,
-desc_salary_currency, desc_salary_period, desc_remote_hint, desc_seniority_hint,
+api_salary_currency, api_salary_period, api_salary_ranges, desc_salary_min, desc_salary_max,
+desc_salary_currency, desc_salary_period, desc_salary_ranges, desc_remote_hint, desc_seniority_hint,
 description_sha256, description_chars, run_date, fetched_at, schema_version`.
 
 Never stored: description text/HTML, Greenhouse `metadata` custom fields,

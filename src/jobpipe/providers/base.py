@@ -106,14 +106,20 @@ def possible_date(value: datetime | None, run_date: date) -> datetime | None:
 
 def api_salary(
     low: Any, high: Any, currency: Any, period: str | None
-) -> dict[str, float | str | None]:
+) -> dict[str, float | str | int | None]:
     """The provider's pay fields as one range, or all empty when they cannot be a salary.
 
     "From" and "to" in the wrong order are put right. A zero, a negative number, a missing
     unit or a currency that is not a three-letter code is no salary: the fields stay empty
     (so a range in the description can still count) and the posting itself is kept."""
-    empty: dict[str, float | str | None] = dict.fromkeys(
-        ("api_salary_min", "api_salary_max", "api_salary_currency", "api_salary_period")
+    empty: dict[str, float | str | int | None] = dict.fromkeys(
+        (
+            "api_salary_min",
+            "api_salary_max",
+            "api_salary_currency",
+            "api_salary_period",
+            "api_salary_ranges",
+        )
     )
     try:
         a = float(low)
@@ -130,6 +136,7 @@ def api_salary(
         "api_salary_max": max(a, b),
         "api_salary_currency": code,
         "api_salary_period": period,
+        "api_salary_ranges": 1,
     }
 
 
@@ -219,6 +226,7 @@ def to_postings(
             desc_salary_max=sal.max if sal else None,
             desc_salary_currency=sal.currency if sal else None,
             desc_salary_period=sal.period if sal else None,
+            desc_salary_ranges=facts.salary_ranges if sal else None,
             desc_remote_hint=facts.remote_hint,
             desc_seniority_hint=facts.seniority_hint,
             description_sha256=facts.sha256,

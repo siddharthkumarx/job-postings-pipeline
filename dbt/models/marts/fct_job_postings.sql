@@ -92,7 +92,8 @@ select
     lc.left_censored,
     cast(coalesce(v.version_count, 1) as integer) as version_count,
     c.taxonomy_version,
-    lc.board_gone_on
+    lc.board_gone_on,
+    case when c.salary_ok then c.salary_ranges end as salary_ranges
 from checked as c
 inner join lc on lc.posting_key = c.posting_key
 left join versions as v on v.posting_key = c.posting_key

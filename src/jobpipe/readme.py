@@ -125,6 +125,8 @@ PLAIN_MEANINGS = {
     "taxonomy_version": "Version of the rules used for role type and level",
     "board_gone_on": "Day from which the company's job board no longer exists; the job then counts "
     "neither as open nor as closed",
+    "salary_ranges": "How many different pay ranges the ad names (by level, by place, or a total "
+    "beside the base); above 1, read the ad before you quote the salary",
 }
 
 

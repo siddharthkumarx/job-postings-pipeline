@@ -12,9 +12,14 @@
   vars run_from/run_to) are deleted and re-inserted, so re-running a day is idempotent.
 #}
 with src as (
-    select *
-    from {{ source('bronze', 'postings') }}
+    -- a day written before 2 Jan 2027 has no number of pay ranges (D-034)
+    select * from {{ source('bronze', 'postings') }}
     where {{ run_window() }} and {{ not_removed() }}
+    union all by name
+    select
+        cast(null as integer) as api_salary_ranges,
+        cast(null as integer) as desc_salary_ranges
+    where false
 ),
 
 dedup as (
@@ -72,5 +77,7 @@ select
     description_sha256,
     run_date,
     fetched_at,
-    schema_version
+    schema_version,
+    case salary_source when 'api' then api_salary_ranges when 'description' then desc_salary_ranges end
+        as salary_ranges
 from chosen_salary

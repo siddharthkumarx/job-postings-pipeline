@@ -52,7 +52,7 @@ def root(tmp_path_factory: pytest.TempPathFactory) -> Path:
             "companies_hiring": s.companies_hiring, "open_postings": s.open_postings,
             "postings_listed": s.postings_listed, "boards_gone": 0,
             "ingest": {"boards": 3, "boards_ok": 3, "requests": 3, "duration_s": 500.0},
-            "dbt": {"pass": 106, "success": 23},
+            "dbt": {"pass": 107, "success": 23},
             "started_at": at.isoformat(), "finished_at": (at + timedelta(minutes=10)).isoformat(),
         })  # fmt: skip
     publish.write_status(r / "public", today=days[-1])

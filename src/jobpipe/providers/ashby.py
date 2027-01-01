@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
+from jobpipe.extract import Salary, different_ranges
 from jobpipe.geo import classify_segment
 from jobpipe.providers.base import ReconJob, api_salary, parse_ts
 from jobpipe.providers.base import s as clean
@@ -80,6 +81,31 @@ class Ashby:
             return None
         return rj.country_hints[0] if rj.country_hints else None
 
+    def _pay_ranges(self, comp: dict[str, Any]) -> int:
+        """The ranges behind the one that the board sums up: one for each level, place or kind of
+        pay. The sum runs from the lowest to the highest amount of them, in one currency."""
+        found: list[Salary] = []
+        tiers = comp.get("compensationTiers")
+        for tier in tiers if isinstance(tiers, list) else []:
+            parts = tier.get("components") if isinstance(tier, dict) else None
+            for part in parts if isinstance(parts, list) else []:
+                if not isinstance(part, dict) or part.get("compensationType") != "Salary":
+                    continue
+                period = ASHBY_PERIODS.get(str(part.get("interval") or "").upper())
+                pay = api_salary(
+                    part.get("minValue"), part.get("maxValue"), part.get("currencyCode"), period
+                )
+                if pay["api_salary_min"] is not None and period is not None:
+                    found.append(
+                        Salary(
+                            float(pay["api_salary_min"]),
+                            float(pay["api_salary_max"] or 0),
+                            str(pay["api_salary_currency"]),
+                            period,
+                        )
+                    )
+        return max(1, different_ranges(found))
+
     def posting_fields(self, job: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
         rj = self.recon_job(job)
         salary: dict[str, Any] = {}
@@ -95,7 +121,7 @@ class Ashby:
                 period,
             )
             if found["api_salary_min"] is not None:
-                salary = found
+                salary = {**found, "api_salary_ranges": self._pay_ranges(comp)}
                 break
         fields: dict[str, Any] = {
             "posting_id": str(job.get("id") or ""),

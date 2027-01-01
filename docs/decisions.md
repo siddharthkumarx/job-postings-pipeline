@@ -356,3 +356,13 @@ Not added on purpose: Dependabot. It would open pull requests and spend CI minut
 - **A damaged `day.json` costs a sentence, not the README.** It counts as missing, with a line in the log.
 - **No gate changes.** The limits that hold a run (D-012, D-023, D-025) are what they were.
 - **Rejected:** publishing the page again on a held day. It needs the monthly files of the last good run, which are not in git (D-026), so a mistake there could take the downloads away on the very day something is wrong.
+
+## D-034 An ad with several pay ranges says so in its row (2027-01-02)
+
+- **Problem.** "$184,000 - $230,000 in New York, the Bay Area and Seattle, $163,600 - $204,500 for the rest of the US": the row of this ad had the first range and no sign of the second. Somebody who reads the row for a job in Texas takes the wrong one.
+- **How often.** All ads of 100 boards drawn by lot (60 Greenhouse, 40 Ashby, one request each, 2,636 ads): 200 of the 1,626 ads with a pay in their text name more than one range (12 %), and 145 of the 887 with a pay in the job board's own field (16 %). Most of them differ by place or by level; in sales jobs the second is often the total beside the base.
+- **Now.** New column `salary_ranges`, the last one of `fct_job_postings`: how many different ranges the ad names for the pay that is shown. Nothing is chosen: `salary_min` and `salary_max` are what they were, the first range of the text or the whole span of the board's own field.
+- **What counts as different.** The same range written twice, or by the hour and by the year (2 % room), is one. Equity, bonuses and other money on top of the pay are none. Where a sentence is in doubt the range is not counted, so the true number can be higher.
+- **Checked.** The pay of all 2,636 ads is the same with the old and the new reader. One or two ads of each of the 25 boards with several ranges were read: 44 of 44 name more than one.
+- **Old days.** A day stored before has no number, and neither has a job that was last read then. The column is null there.
+- **Rejected:** taking the range that fits the place of the job (the place of most remote jobs is a country, and many ads name cities that have no state), and leaving the pay empty (one pay in eight would be gone).

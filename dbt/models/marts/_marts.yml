@@ -276,6 +276,17 @@ models:
     data_type: date
     description: day from which the company's job board no longer exists or is no longer on our list; the job then counts
       neither as open nor as closed, because nobody saw it close (D-023); null otherwise
+  - name: salary_ranges
+    data_type: integer
+    description: 'how many different pay ranges the ad names, by level, by place or as a total beside its base, counted up
+      to 50; null without a pay, and for a job last read before 2 January 2027. Above 1, `salary_min` and `salary_max` are
+      the first range of the text (`salary_source` = `description`) or run from the lowest to the highest amount of the board''s
+      own field (`api`): read the ad before you quote them (D-034)'
+    data_tests:
+    - column_between:
+        arguments:
+          min_value: 1
+          max_value: 1000
 - name: dim_company
   description: One row per tracked company with the latest fetch status and posting counts. Public; contract enforced.
   config:
@@ -644,3 +655,9 @@ models:
     data_type: date
     description: day from which the company's job board no longer exists or is no longer on our list; the job then counts
       neither as open nor as closed, because nobody saw it close (D-023); null otherwise
+  - name: salary_ranges
+    data_type: integer
+    description: 'how many different pay ranges the ad names, by level, by place or as a total beside its base, counted up
+      to 50; null without a pay, and for a job last read before 2 January 2027. Above 1, `salary_min` and `salary_max` are
+      the first range of the text (`salary_source` = `description`) or run from the lowest to the highest amount of the board''s
+      own field (`api`): read the ad before you quote them (D-034)'

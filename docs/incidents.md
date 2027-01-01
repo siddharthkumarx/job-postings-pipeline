@@ -15,7 +15,7 @@ What broke, the impact, and the fix, newest first. Every entry has the same fiel
 ### 2026-12-31 · About one job in twenty stood in the wrong group
 
 - **Run / check:** daily runs 2026-11-04 to 2026-12-31; found by reading 300 open roles drawn by lot (`checks/results/jobs-audit-0101/roles-300.csv`)
-- **In plain words:** Security guards were counted with information security, and some lawyers, IT engineers and chip engineers stood in the wrong group. On 31 December that was 3,226 of 61,416 open roles. The total of open roles was right.
+- **In plain words:** Security guards were counted with information security, and some lawyers, IT engineers and chip engineers stood in the wrong group. On 31 December that was 3,226 of the 61,416 roles then open. The total of open roles was right.
 - **Fix in plain words:** The rules that read a job title were repaired, and every day since the start was read again. Every job that moved is listed with its old and its new group.
 - **Symptom:** Of 300 roles, 24 had the wrong job family, 4 the wrong level and 11 a wrong or missing place outside the remote jobs.
 - **Root cause:** Rules that look for one word ("security", "hardware", "manager" next to "engineering") without the words around it.

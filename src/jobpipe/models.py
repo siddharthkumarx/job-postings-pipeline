@@ -47,10 +47,12 @@ class Posting(BaseModel):
     api_salary_max: float | None = Field(default=None, ge=0)
     api_salary_currency: str | None = Field(default=None, min_length=3, max_length=3)
     api_salary_period: SalaryPeriod | None = None
+    api_salary_ranges: int | None = Field(default=None, ge=1)
     desc_salary_min: float | None = Field(default=None, ge=0)
     desc_salary_max: float | None = Field(default=None, ge=0)
     desc_salary_currency: str | None = Field(default=None, min_length=3, max_length=3)
     desc_salary_period: SalaryPeriod | None = None
+    desc_salary_ranges: int | None = Field(default=None, ge=1)
     desc_remote_hint: Literal["remote", "hybrid", "onsite"] | None = None
     desc_seniority_hint: str | None = Field(default=None, max_length=30)
     description_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
@@ -99,6 +101,7 @@ PARQUET_FIELDS: list[tuple[str, str]] = [
     ("desc_remote_hint", "string"), ("desc_seniority_hint", "string"),
     ("description_sha256", "string"), ("description_chars", "int32"), ("run_date", "date"),
     ("fetched_at", "timestamp"), ("schema_version", "int16"),
+    ("api_salary_ranges", "int32"), ("desc_salary_ranges", "int32"),
 ]  # fmt: skip
 
 

@@ -73,6 +73,7 @@ Open jobs at 1,445 US tech companies, collected every day from the public Greenh
 | `version_count` | whole number | How many times the title, location or salary changed, plus one |
 | `taxonomy_version` | text | Version of the rules used for role type and level |
 | `board_gone_on` | date | Day from which the company's job board no longer exists; the job then counts neither as open nor as closed |
+| `salary_ranges` | whole number | How many different pay ranges the ad names (by level, by place, or a total beside the base); above 1, read the ad before you quote the salary |
 
 The full contract (types, keys, guarantees, versioning policy) is in [docs/data-contracts.md](https://github.com/siddharthkumarx/job-postings-pipeline/blob/main/docs/data-contracts.md).
 

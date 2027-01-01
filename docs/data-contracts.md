@@ -72,6 +72,7 @@ One row per posting ever seen. Primary key `posting_key`.
 | version_count | INTEGER | number of SCD2 versions (title/location/salary changes + 1) |
 | taxonomy_version | VARCHAR | version of role/seniority rules applied |
 | board_gone_on | DATE | day from which the company's job board no longer exists or is no longer on our list; the job then counts neither as open nor as closed, because nobody saw it close (D-023); null otherwise |
+| salary_ranges | INTEGER | how many different pay ranges the ad names, by level, by place or as a total beside its base, counted up to 50; null without a pay, and for a job last read before 2 January 2027. Above 1, `salary_min` and `salary_max` are the first range of the text (`salary_source` = `description`) or run from the lowest to the highest amount of the board's own field (`api`): read the ad before you quote them (D-034) |
 
 Accepted `role_family` values: `software_engineer`, `data_engineer`, `analytics_engineer`, `data_analyst`, `data_scientist`, `ml_engineer`, `devops_sre`, `security`, `product_manager`, `design`, `qa_test`, `it_support`, `hardware_engineer`, `solutions_engineer`, `engineering_manager`, `sales`, `marketing`, `customer_success`, `operations`, `finance`, `people_hr`, `legal`, `other_engineer`, `other`.
 

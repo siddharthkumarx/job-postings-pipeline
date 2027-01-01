@@ -85,6 +85,7 @@ FCT_TESTS: dict[str, list[Any]] = {
     "is_open": ["not_null"],
     "days_open": ["not_null", between(1, 5000)],
     "version_count": [between(1, 100000)],
+    "salary_ranges": [between(1, 1000)],
 }
 COLUMN_TESTS: dict[str, dict[str, list[Any]]] = {
     "fct_job_postings": FCT_TESTS,

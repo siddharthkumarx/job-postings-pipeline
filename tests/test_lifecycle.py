@@ -71,7 +71,7 @@ def jobs(n: int) -> list[dict[str, Any]]:
                 published_at=None)]  # fmt: skip
     # one that opened and closed within these days, and one that states its pay and workplace
     out += [job(CALM, "short", "Welder", "c")] if 6 <= n < 12 else []
-    pay = {"min": 100_000, "max": 120_000, "currency": "USD", "period": "year"}
+    pay = {"min": 100_000, "max": 120_000, "currency": "USD", "period": "year", "ranges": 1}
     stated = {f"api_salary_{k}": v for k, v in pay.items()} | {"workplace_type_raw": "Remote"}
     out += [job(CALM, "paid", text="b", **stated)]
     # listed, closed, listed again
