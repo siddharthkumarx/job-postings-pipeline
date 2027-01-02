@@ -1,19 +1,19 @@
 {
-  "run_date": "2027-01-01",
-  "run_before": "2026-12-31",
-  "runs": 56,
+  "run_date": "2027-01-02",
+  "run_before": "2027-01-01",
+  "runs": 57,
   "days_without_a_run": [
     "2026-12-01",
     "2026-12-10",
     "2026-12-14"
   ],
-  "open": 61148,
-  "open_before": 61416,
-  "new": 163,
-  "closed": 438,
-  "reopened": 9,
+  "open": 60973,
+  "open_before": 61148,
+  "new": 18,
+  "closed": 195,
+  "reopened": 2,
   "on_first_read_boards": 0,
-  "on_gone_boards": 2,
+  "on_gone_boards": 0,
   "on_returned_boards": 0,
   "providers": {
     "ashby": {

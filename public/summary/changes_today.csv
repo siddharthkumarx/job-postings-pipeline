@@ -1,10 +1,10 @@
 kind,company,count,detail
-new_total,,163,2026-12-31
-closed_total,,438,2026-12-31
-most_new,Esri,27,
-most_new,SpaceX,15,
-most_new,The Flex,10,
-most_closed,Rocket Lab Corporation,31,
-most_closed,Esri,28,
-salary_changed,,100,
-title_changed,,34,
+new_total,,18,2027-01-01
+closed_total,,195,2027-01-01
+most_new,Better Money,4,
+most_new,CoreWeave,3,
+most_new,Woolpert,3,
+most_closed,Robinhood,17,
+most_closed,SpaceX,16,
+salary_changed,,15,
+title_changed,,3,
